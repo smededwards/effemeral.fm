@@ -5,25 +5,25 @@
         <div>
             <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Playlists</p>
             <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Effemeral Playlists</h1>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-[#9aa39d]">Build, arrange, and sync full-album playlists.
-                Your drafts stay here until you choose to send them to Spotify.</p>
+            <p class="mt-4 max-w-2xl text-base leading-7 text-[#9aa39d]">Create, arrange, and review full-album playlists
+                before sending them to Spotify.</p>
         </div>
         <a class="border border-ef-line px-5 py-3 text-sm font-semibold text-ef-accent-soft hover:border-ef-accent"
-            href="{{ route('spotify-playlists.index', [], false) }}">Browse Spotify Archive</a>
+            href="{{ route('spotify-playlists.index', [], false) }}">Spotify Archive</a>
     </header>
 
     <section class="border border-ef-accent-line bg-ef-surface p-6 sm:p-8" aria-labelledby="create-playlist">
         <div class="flex flex-col gap-4 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Create</p>
-                <h2 id="create-playlist" class="mt-2 text-2xl font-semibold">Effemeral Album Playlists</h2>
-                <p class="mt-2 text-sm text-ef-muted">Add albums in Effemeral, review the order, then sync when it is ready.
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">New playlist</p>
+                <h2 id="create-playlist" class="mt-2 text-2xl font-semibold">Create an album playlist</h2>
+                <p class="mt-2 text-sm text-ef-muted">Add albums, set the order, and review the Spotify sync when it is ready.
                 </p>
             </div>
             <form class="flex w-full sm:w-auto" method="POST" action="{{ route('album-playlists.store', [], false) }}">
                 @csrf
                 <button class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Create Playlist</button>
+                    type="submit">Create playlist</button>
             </form>
         </div>
     </section>
@@ -31,14 +31,14 @@
     <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="playlist-list">
         <div class="flex flex-col gap-3 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Your Collection</p>
-                <h2 id="playlist-list" class="mt-2 text-2xl font-semibold">Your Playlists</h2>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Effemeral</p>
+                <h2 id="playlist-list" class="mt-2 text-2xl font-semibold">Your playlists</h2>
             </div>
             <form class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row" method="GET"
                 action="{{ route('playlists.index', [], false) }}">
                 <label class="sr-only" for="playlist-search">Search playlists</label>
                 <input id="playlist-search" name="playlist_search" value="{{ $playlistSearch }}"
-                    placeholder="Search playlists" type="search">
+                    placeholder="Search by playlist name" type="search">
                 <label class="sr-only" for="playlist-sort">Sort playlists</label>
                 <select id="playlist-sort" class="min-w-48" name="playlist_sort">
                     <option value="recent" @selected($playlistSort === 'recent')>Recently Updated</option>
@@ -48,7 +48,7 @@
                 </select>
                 <button
                     class="border border-ef-line px-4 py-2 text-sm font-semibold text-ef-accent-strong hover:border-ef-accent"
-                    type="submit">Apply</button>
+                    type="submit">Search</button>
             </form>
         </div>
         @if ($playlistSearch !== '')

@@ -5,17 +5,17 @@
         <div>
             <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Spotify Archive</p>
             <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Spotify Playlist Archive</h1>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-[#9aa39d]">Browse imported playlists, audit album coverage, and
-                keep your Spotify library available as reference data.</p>
+            <p class="mt-4 max-w-2xl text-base leading-7 text-[#9aa39d]">Browse imported Spotify playlists and keep their
+                album and track data available as reference.</p>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row">
             <a class="border border-ef-line px-5 py-3 text-sm font-semibold text-ef-accent-soft hover:border-ef-accent"
-                href="{{ route('playlists.index', [], false) }}">Manage Effemeral Playlists</a>
+                href="{{ route('playlists.index', [], false) }}">Effemeral Playlists</a>
             <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">
                 @csrf
                 <button
                     class="w-full bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover sm:w-auto"
-                    type="submit">Import All Playlists</button>
+                    type="submit">Import Spotify playlists</button>
             </form>
         </div>
     </header>
@@ -79,8 +79,8 @@
     <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="playlist-list">
         <div class="flex flex-col gap-2 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Imported Spotify Data</p>
-                <h2 id="playlist-list" class="mt-2 text-2xl font-semibold">All Playlists</h2>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Spotify</p>
+                <h2 id="playlist-list" class="mt-2 text-2xl font-semibold">Imported playlists</h2>
             </div>
             <span class="text-sm text-ef-muted">{{ number_format($playlists->total()) }} playlists</span>
         </div>
@@ -90,7 +90,7 @@
             <input id="playlist-search"
                 class="min-w-0 flex-1 border border-ef-line bg-ef-surface px-4 py-3 text-sm text-ef-text placeholder:text-ef-muted focus:border-ef-accent"
                 type="search" name="playlist_search" value="{{ $playlistSearch }}"
-                placeholder="Search imported playlists">
+                placeholder="Search by playlist name">
             <label class="sr-only" for="spotify-playlist-sort">Sort playlists</label>
             <select id="spotify-playlist-sort" class="min-w-48" name="playlist_sort">
                 <option value="recent" @selected($playlistSort === 'recent')>Recently Updated</option>

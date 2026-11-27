@@ -29,11 +29,11 @@ class DashboardTest extends TestCase
         $this->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Album Playlists')
-            ->assertSee('Your Playlists')
+            ->assertSee('Your playlists')
             ->assertSee('Fossil Gardens')
             ->assertSee('0 albums · Draft')
             ->assertSee(route('album-playlists.show', $playlist, false), false)
-            ->assertSee('Create Playlist')
+            ->assertSee('Create playlist')
             ->assertSee('Discover Albums')
             ->assertSee('Manage Imports');
     }
