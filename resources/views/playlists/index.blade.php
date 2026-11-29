@@ -64,7 +64,7 @@
                             </h3>
                             <p class="mt-1 text-sm text-ef-muted">{{ $albumPlaylist->albums_count }}
                                 {{ $albumPlaylist->albums_count === 1 ? 'album' : 'albums' }} ·
-                                {{ ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) }}</p>
+                                Status: {{ ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) }}</p>
                         </div>
                         <a class="font-semibold text-ef-accent-strong hover:underline"
                             href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Manage</a>
@@ -73,7 +73,7 @@
             </ul>
         @else
             <p class="mt-5 text-sm text-ef-muted">
-                {{ $playlistSearch !== '' ? 'No playlists match your search.' : 'No Effemeral playlists yet. Create one to start arranging full albums.' }}
+                {{ $playlistSearch !== '' ? 'No playlists match your search.' : 'No Effemeral playlists yet. Create a playlist to start arranging full albums.' }}
             </p>
         @endif
     </section>

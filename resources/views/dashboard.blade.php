@@ -61,10 +61,10 @@
                         <div class="min-w-0">
                             <h3 class="truncate text-lg font-semibold">{{ $albumPlaylist->name }}</h3>
                             <p class="mt-1 text-sm text-ef-muted">
-                                {{ $albumPlaylist->albums_count . ' ' . ($albumPlaylist->albums_count === 1 ? 'album' : 'albums') . ' · ' . ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) . ($albumPlaylist->spotify_synced_at ? ' · Synced ' . $albumPlaylist->spotify_synced_at->format('Y.m.d H:i') : '') }}
+                                {{ $albumPlaylist->albums_count . ' ' . ($albumPlaylist->albums_count === 1 ? 'album' : 'albums') . ' · Status: ' . ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) . ($albumPlaylist->spotify_synced_at ? ' · Synced ' . $albumPlaylist->spotify_synced_at->format('Y.m.d H:i') : '') }}
                             </p>
                             @if ($albumPlaylist->spotify_sync_error)
-                                <p class="mt-2 text-sm text-red-300">Spotify sync needs attention:
+                                <p class="mt-2 text-sm text-red-300">Spotify sync failed. Review this playlist before retrying:
                                     {{ $albumPlaylist->spotify_sync_error }}</p>
                             @endif
                         </div>
@@ -76,7 +76,7 @@
             </ul>
         @else
             <div class="mt-6 border border-dashed border-ef-line p-8 text-center">
-                <h3 class="text-lg font-semibold">Start Your First Playlist</h3>
+                <h3 class="text-lg font-semibold">Start your first playlist</h3>
                 <p class="mt-2 text-sm text-ef-muted">Create a playlist above, then discover albums and add them in full.
                 </p>
             </div>

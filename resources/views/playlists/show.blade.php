@@ -37,7 +37,7 @@
             </div>
             <p class="mt-3 text-sm text-ef-muted">{{ $albumPlaylist->albums->count() }}
                 {{ $albumPlaylist->albums->count() === 1 ? 'album' : 'albums' }} ·
-                {{ ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) }}</p>
+                Status: {{ ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-4 sm:justify-end">
             <button class="font-semibold text-ef-accent-strong hover:underline" type="button" data-playlist-name-edit>Edit
