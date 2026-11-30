@@ -69,7 +69,7 @@
             <p class="mt-2 text-sm text-ef-muted">Add albums, review the order, then prepare the Spotify sync.</p>
         </header>
 
-        <div class="grid gap-8 pt-6 lg:grid-cols-2">
+        <div class="grid gap-8 pt-6 xl:grid-cols-2">
             <div aria-labelledby="add-albums">
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Catalogue</p>
                 <h3 id="add-albums" class="mt-2 text-xl font-semibold">Add Full Albums</h3>
@@ -148,7 +148,7 @@
                 @endif
             </div>
 
-            <div class="mt-6 border-t border-ef-line pt-6 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+            <div class="mt-6 border-t border-ef-line pt-6 xl:mt-0 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0"
                 aria-labelledby="spotify-sync">
                 <div class="flex flex-col gap-3 border-b border-ef-line pb-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
@@ -304,7 +304,7 @@
                 @foreach ($albumPlaylist->albums as $album)
                     @php($isFirst = $loop->first)
                     @php($isLast = $loop->last)
-                    <li class="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
+                    <li class="flex flex-col gap-4 py-4 sm:flex-row sm:items-start lg:items-center">
                         <span
                             class="w-8 text-sm font-semibold tabular-nums text-ef-accent-strong">{{ $loop->iteration }}</span>
                         @if ($album->cover_image_url)
@@ -316,7 +316,7 @@
                             <p class="mt-1 text-sm text-ef-muted">
                                 {{ $album->artists->pluck('name')->implode(', ') ?: 'Unknown artist' }}</p>
                         </div>
-                        <div class="flex flex-wrap gap-2">
+                        <div class="flex flex-wrap gap-2 sm:ml-auto sm:shrink-0">
                             @foreach (['up' => 'Move Up', 'down' => 'Move Down'] as $direction => $label)
                                 @if (($direction === 'up' && !$isFirst) || ($direction === 'down' && !$isLast))
                                     <form method="POST"

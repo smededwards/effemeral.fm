@@ -134,7 +134,7 @@
         </ol>
     </section>
 
-    <div class="grid gap-6 lg:grid-cols-2">
+    <div class="grid gap-6 xl:grid-cols-2">
         <section class="border border-ef-accent-line bg-ef-surface p-5 sm:p-6" aria-labelledby="albums-to-add">
             <h2 id="albums-to-add" class="text-xl font-semibold">Albums to Add <span
                     class="text-ef-accent-soft">({{ count($preview['add_albums']) }})</span></h2>
