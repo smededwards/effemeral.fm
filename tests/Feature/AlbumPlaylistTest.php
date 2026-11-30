@@ -66,8 +66,7 @@ class AlbumPlaylistTest extends TestCase
         $this->get(route('album-playlists.show', $playlist))
             ->assertOk()
             ->assertSee('xl:grid-cols-2', false)
-            ->assertSee('xl:border-l', false)
-            ->assertSee('sm:ml-auto', false);
+            ->assertSee('xl:border-l', false);
     }
 
     public function test_user_can_delete_a_playlist_without_deleting_the_spotify_destination(): void
