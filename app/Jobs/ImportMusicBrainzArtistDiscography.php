@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Console\ImportProgress;
 use App\Models\Album;
 use App\Models\Artist;
 use App\Models\MusicBrainzDiscographyImportRun;
@@ -29,7 +30,7 @@ class ImportMusicBrainzArtistDiscography implements ShouldQueue
      *
      * @param  MusicBrainzClient  $musicBrainz  The MusicBrainz API client.
      */
-    public function handle(MusicBrainzClient $musicBrainz): void
+    public function handle(MusicBrainzClient $musicBrainz, ?ImportProgress $progress = null): void
     {
         $run = MusicBrainzDiscographyImportRun::query()->findOrFail($this->importRunId);
         $artist = Artist::query()->findOrFail($run->artist_id);
@@ -38,6 +39,7 @@ class ImportMusicBrainzArtistDiscography implements ShouldQueue
         try {
             $releaseGroups = $musicBrainz->artistReleaseGroups($artist);
             $run->update(['fetched_count' => count($releaseGroups)]);
+            $progress?->info('MusicBrainz returned '.count($releaseGroups).' release group(s) for '.$artist->name.'.');
             $matched = 0;
             $unmatched = 0;
 
@@ -46,8 +48,15 @@ class ImportMusicBrainzArtistDiscography implements ShouldQueue
                 $title = trim((string) ($releaseGroup['title'] ?? ''));
 
                 if (! is_string($releaseGroupId) || $releaseGroupId === '' || $title === '') {
+                    $progress?->line('Skipped incomplete MusicBrainz release group.');
+
                     continue;
                 }
+
+                $progress?->line('Release group: '.$title.' | MBID '.$releaseGroupId
+                    .' | '.($releaseGroup['primary-type'] ?? 'unknown')
+                    .' | '.collect($releaseGroup['secondary-types'] ?? [])->implode(', ')
+                    .' | '.($releaseGroup['first-release-date'] ?? 'unknown release date').'.');
 
                 $album = Album::query()->withSourceEvidence()->where('musicbrainz_release_group_mbid', $releaseGroupId)->first()
                     ?? Album::query()
@@ -58,6 +67,7 @@ class ImportMusicBrainzArtistDiscography implements ShouldQueue
 
                 if ($album === null) {
                     $unmatched++;
+                    $progress?->warn('Unmatched existing album: '.$title.'.');
                     $run->update([
                         'matched_count' => $matched,
                         'unmatched_count' => $unmatched,
@@ -78,6 +88,8 @@ class ImportMusicBrainzArtistDiscography implements ShouldQueue
                 $album->artists()->syncWithoutDetaching([$artist->id]);
 
                 $matched++;
+                $progress?->info('Matched existing album: '.$album->displayTitle()
+                    .' | type '.$album->canonical_release_type.'.');
                 $run->update([
                     'matched_count' => $matched,
                     'unmatched_count' => $unmatched,

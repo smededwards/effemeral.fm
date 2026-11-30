@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\ImportProgress;
 use App\Jobs\ImportMusicBrainzArtistDiscography;
 use App\Models\Artist;
 use App\Models\MusicBrainzDiscographyImportRun;
@@ -16,7 +17,7 @@ use Throwable;
  * Enriches existing catalogue albums with MusicBrainz release metadata.
  */
 #[Signature('artists:enrich-musicbrainz {--artist-id= : Only process one artist ID} {--after-id=0 : Start after this artist ID} {--limit=10 : Stop after this many artists} {--refresh : Include artists with a completed discography run} {--dry-run : List eligible artists without requesting provider data}')]
-#[Description('Match existing albums with MusicBrainz release metadata')]
+#[Description('Classify existing albums with MusicBrainz release metadata')]
 class EnrichMusicBrainzDiscographies extends Command
 {
     /**
@@ -26,6 +27,8 @@ class EnrichMusicBrainzDiscographies extends Command
      */
     public function handle(): int
     {
+        app(ImportProgress::class)->attach($this->output);
+
         $lock = Cache::lock('musicbrainz-discography-enrichment', 3600);
         if (! $lock->get()) {
             $this->error('A MusicBrainz discography enrichment is already in progress.');
@@ -45,7 +48,7 @@ class EnrichMusicBrainzDiscographies extends Command
             }
 
             $this->info('MusicBrainz enrichment batch: '.$artists->count().' artist(s).');
-            $this->line('Each artist will record its own resumable import run.');
+            $this->line('Only matching existing albums are updated; MusicBrainz will not create albums or tracks.');
 
             if ($this->option('dry-run')) {
                 $artists->each(fn (Artist $artist) => $this->line($artist->id.' '.$artist->name));

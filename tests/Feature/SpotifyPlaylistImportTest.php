@@ -154,7 +154,7 @@ class SpotifyPlaylistImportTest extends TestCase
             'requested_limit' => null,
         ]);
 
-        $job = new ImportSpotifyPlaylists($run->id, null, false, true);
+        $job = new ImportSpotifyPlaylists($run->id);
         $job->handle(app(SpotifyClient::class));
         $job->handle(app(SpotifyClient::class));
 

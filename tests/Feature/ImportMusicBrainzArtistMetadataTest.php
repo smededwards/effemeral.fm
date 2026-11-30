@@ -12,6 +12,53 @@ class ImportMusicBrainzArtistMetadataTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_metadata_dry_run_lists_source_backed_artists_without_requesting_musicbrainz(): void
+    {
+        Sleep::fake();
+        Http::preventStrayRequests();
+        $artist = Artist::query()->create([
+            'name' => 'Source Backed Artist',
+            'normalised_name' => 'source backed artist',
+            'spotify_id' => 'spotify-artist',
+        ]);
+
+        $this->artisan('artists:import-musicbrainz --dry-run --limit=1')
+            ->expectsOutput($artist->id.' Source Backed Artist')
+            ->assertSuccessful();
+
+        $this->assertNull($artist->fresh()->musicbrainz_checked_at);
+        Http::assertNothingSent();
+    }
+
+    public function test_artist_can_be_targeted_by_efm_id_even_when_already_checked(): void
+    {
+        Sleep::fake();
+        Http::fake([
+            'musicbrainz.org/ws/2/artist/artist-mbid*' => Http::response([
+                'id' => 'artist-mbid',
+                'name' => 'Target Artist',
+                'begin-area' => ['name' => 'Bristol'],
+                'country' => 'GB',
+                'genres' => [],
+            ]),
+        ]);
+        $artist = Artist::query()->create([
+            'name' => 'Target Artist',
+            'normalised_name' => 'target artist',
+            'spotify_id' => 'spotify-target-artist',
+            'musicbrainz_mbid' => 'artist-mbid',
+            'musicbrainz_checked_at' => now(),
+        ]);
+
+        $this->artisan('artists:import-musicbrainz --efm-id='.$artist->efm_id)->assertSuccessful();
+
+        $this->assertDatabaseHas('artists', [
+            'id' => $artist->id,
+            'location' => 'Bristol',
+            'musicbrainz_checked_at' => $artist->fresh()->musicbrainz_checked_at,
+        ]);
+    }
+
     /**
      * It does not enrich an artist whose only identity is MusicBrainz.
      */
@@ -190,7 +237,7 @@ class ImportMusicBrainzArtistMetadataTest extends TestCase
             'spotify_id' => 'spotify-the-artist',
         ]);
 
-        $this->artisan('artists:import-musicbrainz --limit=2')->assertSuccessful();
+        $this->artisan('artists:import-musicbrainz --limit=2')->assertExitCode(1);
 
         $this->assertNull(Artist::query()->where('name', 'Blocked Artist')->value('musicbrainz_checked_at'));
         $this->assertNotNull($artist->fresh()->musicbrainz_checked_at);

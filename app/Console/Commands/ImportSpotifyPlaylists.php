@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\ImportProgress;
 use App\Jobs\ImportSpotifyPlaylists as ImportSpotifyPlaylistsJob;
 use App\Models\SpotifyPlaylistImportRun;
 use App\Services\Spotify\SpotifyClient;
@@ -16,7 +17,7 @@ use Throwable;
 /**
  * Imports Spotify playlists through the resumable playlist job.
  */
-#[Signature('spotify:import-playlists {--limit=0 : Maximum playlists, or 0 for all} {--resume : Resume the latest failed run} {--only-new : Skip playlists already imported locally} {--enrich : Fetch missing album tracks and artist genres}')]
+#[Signature('spotify:import-playlists {--limit=0 : Maximum playlists, or 0 for all} {--resume : Resume the latest failed run} {--only-new : Skip playlists already imported locally}')]
 #[Description('Import Spotify playlists')]
 class ImportSpotifyPlaylists extends Command
 {
@@ -33,6 +34,8 @@ class ImportSpotifyPlaylists extends Command
         SpotifyImportPolicy $policy,
         SpotifyPlaylistPurgeService $purge,
     ): int {
+        app(ImportProgress::class)->attach($this->output);
+
         $lock = Cache::lock('spotify-playlist-import-command', 3600);
         if (! $lock->get()) {
             $this->error('A Spotify playlist import is already in progress.');
@@ -65,11 +68,16 @@ class ImportSpotifyPlaylists extends Command
                 $run->id,
                 null,
                 (bool) $this->option('only-new'),
-                (bool) $this->option('enrich'),
             );
             $result = $run->fresh();
             $this->info('Completed: '.$result->fetched_count.' tracks across '.$result->imported_count.' imported playlists, '
                 .$result->updated_count.' updated, '.$result->skipped_count.' skipped.');
+
+            if ($result->status === 'failed' || $result->error !== null) {
+                $this->warn('Run #'.$result->id.' completed with errors. Review the run status before retrying.');
+
+                return self::FAILURE;
+            }
 
             return self::SUCCESS;
         } catch (Throwable $exception) {

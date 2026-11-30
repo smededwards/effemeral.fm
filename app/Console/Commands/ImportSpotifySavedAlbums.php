@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\ImportProgress;
 use App\Jobs\ImportSpotifySavedAlbums as ImportSpotifySavedAlbumsJob;
 use App\Models\SpotifyImportRun;
 use Illuminate\Console\Attributes\Description;
@@ -13,7 +14,7 @@ use Throwable;
 /**
  * Imports Spotify saved albums through the resumable saved-album job.
  */
-#[Signature('spotify:import-albums {--limit=100 : Maximum saved albums} {--resume : Resume the latest failed run} {--enrich : Fetch album tracks and artist genres during import}')]
+#[Signature('spotify:import-albums {--limit=100 : Maximum saved albums} {--resume : Resume the latest failed run}')]
 #[Description('Import Spotify saved albums')]
 class ImportSpotifySavedAlbums extends Command
 {
@@ -24,6 +25,8 @@ class ImportSpotifySavedAlbums extends Command
      */
     public function handle(): int
     {
+        app(ImportProgress::class)->attach($this->output);
+
         return $this->runImport('spotify saved albums', function (): SpotifyImportRun {
             $run = $this->resumeRun();
             if ($run !== null) {
@@ -58,12 +61,12 @@ class ImportSpotifySavedAlbums extends Command
             $run = $createRun();
             $run->update(['status' => 'queued', 'error' => null, 'completed_at' => null]);
             $this->info('Starting '.$label.' import run #'.$run->id);
-            ImportSpotifySavedAlbumsJob::dispatchSync($run->id, (bool) $this->option('enrich'));
+            ImportSpotifySavedAlbumsJob::dispatchSync($run->id);
             $result = $run->fresh();
             $this->info('Completed: '.$result->fetched_count.' fetched, '.$result->imported_count.' imported, '
                 .$result->updated_count.' updated, '.$result->skipped_count.' skipped.');
 
-            return self::SUCCESS;
+            return $result->status === 'completed' ? self::SUCCESS : self::FAILURE;
         } catch (Throwable $exception) {
             $this->error($exception->getMessage());
 

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\ImportProgress;
 use App\Jobs\ImportLastFmScrobbles;
 use App\Models\LastFmImportRun;
 use Carbon\CarbonImmutable;
@@ -25,6 +26,8 @@ class ImportLastFm extends Command
      */
     public function handle(): int
     {
+        app(ImportProgress::class)->attach($this->output);
+
         $lock = Cache::lock('lastfm-import-command', 3600);
         if (! $lock->get()) {
             $this->error('A Last.fm import is already in progress.');
@@ -52,6 +55,12 @@ class ImportLastFm extends Command
             $this->info('Completed: '.$result->fetched_count.' fetched, '.$result->imported_count.' imported, '
                 .$result->skipped_count.' skipped, '.$result->failed_count.' failed.');
 
+            if ($result->failed_count > 0) {
+                $this->warn('Run #'.$result->id.' completed with failures. Use --resume after reviewing the run details.');
+
+                return self::FAILURE;
+            }
+
             return self::SUCCESS;
         } catch (Throwable $exception) {
             $this->error($exception->getMessage());
@@ -71,6 +80,14 @@ class ImportLastFm extends Command
             return null;
         }
 
-        return LastFmImportRun::query()->where('status', 'failed')->latest()->first();
+        return LastFmImportRun::query()
+            ->where(function ($query): void {
+                $query->where('status', 'failed')
+                    ->orWhere(function ($completed): void {
+                        $completed->where('status', 'completed')->where('failed_count', '>', 0);
+                    });
+            })
+            ->latest()
+            ->first();
     }
 }

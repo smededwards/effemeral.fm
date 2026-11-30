@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Console\ImportProgress;
 use App\Models\Album;
 use App\Models\Artist;
 use App\Models\LastFmImportRun;
@@ -35,8 +36,12 @@ class ImportLastFmScrobbles implements ShouldQueue
      * @param  CatalogWriter|null  $catalog  The canonical catalogue writer.
      * @param  GenreWriter|null  $genreWriter  The genre persistence service.
      */
-    public function handle(LastFmClient $client, ?CatalogWriter $catalog = null, ?GenreWriter $genreWriter = null): void
-    {
+    public function handle(
+        LastFmClient $client,
+        ?CatalogWriter $catalog = null,
+        ?GenreWriter $genreWriter = null,
+        ?ImportProgress $progress = null,
+    ): void {
         $catalog ??= app(CatalogWriter::class);
         $genreWriter ??= app(GenreWriter::class);
         $run = LastFmImportRun::query()->findOrFail($this->importRunId);
@@ -50,12 +55,13 @@ class ImportLastFmScrobbles implements ShouldQueue
             $failed = 0;
             $artistIds = [];
             $errors = [];
+            $progress?->info('Last.fm range: '.$from->toDateString().' to '.$to->toDateString().'.');
 
             $client->eachRecentTrack(
                 $from,
                 $to,
                 $run->requested_limit === null ? null : (int) $run->requested_limit,
-                function (array $track) use (&$imported, &$skipped, &$failed, &$artistIds, &$errors, $catalog): void {
+                function (array $track) use (&$imported, &$skipped, &$failed, &$artistIds, &$errors, $catalog, $progress): void {
                     try {
                         if ((bool) data_get($track, '@attr.nowplaying', false) || ! data_get($track, 'date.uts')) {
                             $skipped++;
@@ -69,6 +75,11 @@ class ImportLastFmScrobbles implements ShouldQueue
                             data_get($track, 'artist.#text', ''),
                             data_get($track, 'name', ''),
                         ]));
+
+                        $progress?->line('Scrobble: '.data_get($track, 'artist.#text', 'Unknown artist')
+                            .' — '.data_get($track, 'name', 'Unknown track')
+                            .' | Album: '.(data_get($track, 'album.#text') ?: 'Unknown album')
+                            .' | '.CarbonImmutable::createFromTimestampUTC((int) data_get($track, 'date.uts'))->toIso8601String().'.');
 
                         $scrobble = Scrobble::query()->firstOrCreate(
                             ['source_key' => $sourceKey],
@@ -105,9 +116,12 @@ class ImportLastFmScrobbles implements ShouldQueue
                         ]);
 
                         $scrobble->wasRecentlyCreated ? $imported++ : $skipped++;
+                        $progress?->info(($scrobble->wasRecentlyCreated ? 'Imported' : 'Skipped existing')
+                            .' scrobble: '.$scrobble->track_name.'.');
                     } catch (Throwable $exception) {
                         $failed++;
                         $errors[] = 'Track import failed: '.$exception->getMessage();
+                        $progress?->warn('Failed scrobble: '.$exception->getMessage());
                     }
                 },
                 function (int $fetched) use ($run, &$imported, &$skipped, &$failed): void {
@@ -122,10 +136,14 @@ class ImportLastFmScrobbles implements ShouldQueue
 
             foreach (Artist::query()->whereIn('id', array_keys($artistIds))->get() as $artist) {
                 try {
-                    $genreWriter->syncLastFm($artist, $client->artistTags($artist->name, $artist->lastfm_mbid));
+                    $tags = $client->artistTags($artist->name, $artist->lastfm_mbid);
+                    $progress?->line('Artist tags: '.$artist->name.' | '
+                        .collect($tags)->pluck('name')->filter()->implode(', '));
+                    $genreWriter->syncLastFm($artist, $tags);
                 } catch (Throwable $exception) {
                     $failed++;
                     $errors[] = 'Genre import failed for '.$artist->name.': '.$exception->getMessage();
+                    $progress?->warn('Failed artist tags for '.$artist->name.': '.$exception->getMessage());
                 }
             }
 

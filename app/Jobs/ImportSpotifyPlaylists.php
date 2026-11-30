@@ -2,12 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Models\Album;
-use App\Models\Artist;
+use App\Console\ImportProgress;
 use App\Models\SpotifyPlaylist;
 use App\Models\SpotifyPlaylistImportRun;
 use App\Services\Catalog\CatalogWriter;
-use App\Services\Catalog\GenreWriter;
 use App\Services\Spotify\SpotifyClient;
 use App\Services\Spotify\SpotifyImportPolicy;
 use App\Services\Spotify\SpotifyRateLimitException;
@@ -17,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Imports Spotify playlists in resumable pages and enriches their albums.
+ * Imports approved Spotify playlists in resumable pages.
  */
 class ImportSpotifyPlaylists implements ShouldQueue
 {
@@ -29,13 +27,11 @@ class ImportSpotifyPlaylists implements ShouldQueue
      * @param  int  $importRunId  The persisted import run to update.
      * @param  string|null  $playlistId  A single playlist ID for an individual retry.
      * @param  bool  $onlyNew  Whether to skip playlists already in the local catalogue.
-     * @param  bool  $enrich  Whether to request additional Spotify album and artist metadata.
      */
     public function __construct(
         public int $importRunId,
         public ?string $playlistId = null,
         public bool $onlyNew = false,
-        public bool $enrich = false,
     ) {}
 
     /**
@@ -51,17 +47,15 @@ class ImportSpotifyPlaylists implements ShouldQueue
      *
      * @param  SpotifyClient  $client  The Spotify API client.
      * @param  CatalogWriter|null  $catalog  The canonical catalogue writer.
-     * @param  GenreWriter|null  $genreWriter  The genre persistence service.
      * @param  SpotifyImportPolicy|null  $policy  The Spotify import policy.
      */
     public function handle(
         SpotifyClient $client,
         ?CatalogWriter $catalog = null,
-        ?GenreWriter $genreWriter = null,
         ?SpotifyImportPolicy $policy = null,
+        ?ImportProgress $progress = null,
     ): void {
         $catalog ??= app(CatalogWriter::class);
-        $genreWriter ??= app(GenreWriter::class);
         $policy ??= app(SpotifyImportPolicy::class);
         $run = SpotifyPlaylistImportRun::query()->findOrFail($this->importRunId);
         $resume = in_array($run->status, ['failed', 'running'], true) && (int) $run->next_offset > 0;
@@ -84,7 +78,6 @@ class ImportSpotifyPlaylists implements ShouldQueue
             $imported = (int) $run->imported_count;
             $updated = (int) $run->updated_count;
             $skipped = (int) $run->skipped_count;
-            $artistIds = [];
             $trackIdsByAlbum = [];
             $errors = [];
 
@@ -111,6 +104,8 @@ class ImportSpotifyPlaylists implements ShouldQueue
                     $page = $client->playlistsPage($offset, $remaining);
                     $playlists = $page['items'];
                     $run->update(['total_count' => $page['total']]);
+                    $progress?->info('Spotify playlist page: offset '.$offset.', received '.count($playlists)
+                        .' of '.$page['total'].'.');
                 }
 
                 foreach ($playlists as $playlistData) {
@@ -124,6 +119,7 @@ class ImportSpotifyPlaylists implements ShouldQueue
 
                     if (! $policy->allowsPlaylist($playlistData, $ownerId)) {
                         $skipped++;
+                        $progress?->line('Skipped unapproved playlist: '.($playlistData['name'] ?? 'Untitled playlist').'.');
 
                         continue;
                     }
@@ -133,9 +129,15 @@ class ImportSpotifyPlaylists implements ShouldQueue
                         ->exists()) {
                         // Do not fetch items for playlists already represented locally.
                         $skipped++;
+                        $progress?->line('Skipped existing playlist: '.($playlistData['name'] ?? 'Untitled playlist').'.');
 
                         continue;
                     }
+
+                    $progress?->line('Playlist: '.($playlistData['name'] ?? 'Untitled playlist')
+                        .' | Owner '.(data_get($playlistData, 'owner.id') ?? 'unknown')
+                        .' | '.data_get($playlistData, 'items.total', data_get($playlistData, 'tracks.total', 0))
+                        .' track(s) | Snapshot '.($playlistData['snapshot_id'] ?? 'unknown').'.');
 
                     $playlist = SpotifyPlaylist::query()->firstOrNew(['spotify_playlist_id' => $playlistId]);
                     $wasExisting = $playlist->exists;
@@ -161,6 +163,7 @@ class ImportSpotifyPlaylists implements ShouldQueue
                     if ($snapshotUnchanged) {
                         $fetched += $playlist->items()->count();
                         $updated++;
+                        $progress?->info('Skipped unchanged playlist contents: '.$playlist->name.'.');
 
                         continue;
                     }
@@ -168,8 +171,9 @@ class ImportSpotifyPlaylists implements ShouldQueue
                     try {
                         $items = $client->playlistItems($playlistId);
                         $playlistFetched = 0;
+                        $progress?->info('Received '.count($items).' track item(s) for '.$playlist->name.'.');
 
-                        DB::transaction(function () use ($catalog, $items, $playlist, $policy, &$artistIds, &$playlistFetched, &$skipped, &$trackIdsByAlbum): void {
+                        DB::transaction(function () use ($catalog, $items, $playlist, $policy, &$playlistFetched, &$skipped, &$trackIdsByAlbum): void {
                             $playlist->items()->delete();
 
                             foreach ($items as $position => $item) {
@@ -190,18 +194,13 @@ class ImportSpotifyPlaylists implements ShouldQueue
                                     continue;
                                 }
 
-                                foreach ($albumArtists as $artist) {
-                                    if (is_array($artist) && is_string($artist['id'] ?? null) && $artist['id'] !== '') {
-                                        $artistIds[$artist['id']] = true;
-                                    }
-                                }
-
                                 $album = $catalog->spotifyAlbum(
                                     $track['album'],
                                     null,
                                     'playlist',
                                     $playlist->spotify_playlist_id,
                                 );
+                                $catalog->spotifyAlbumTracks($album, [$track]);
                                 $spotifyTrackId = $track['id'] ?? null;
                                 if (! array_key_exists($album->id, $trackIdsByAlbum)) {
                                     $trackIdsByAlbum[$album->id] = $album->releaseTracks()->pluck('tracks.id', 'tracks.spotify_id')->all();
@@ -220,31 +219,14 @@ class ImportSpotifyPlaylists implements ShouldQueue
                             }
                         });
 
-                        if ($this->enrich) {
-                            // Album track lookups are optional because they increase Spotify API usage.
-                            $albumIds = collect($items)
-                                ->map(fn (array $item): mixed => data_get($item, 'track.album.id'))
-                                ->filter(fn (mixed $albumId): bool => is_string($albumId) && $albumId !== '')
-                                ->unique()
-                                ->values();
-
-                            foreach ($albumIds as $albumId) {
-                                $album = Album::query()->where('spotify_id', $albumId)->first();
-                                if ($album === null || ($album->total_tracks !== null
-                                    && $album->releaseTracks()->whereNotNull('tracks.spotify_uri')->count() === $album->total_tracks)) {
-                                    continue;
-                                }
-
-                                $catalog->spotifyAlbumTracks($album, $client->albumTracks($albumId));
-                            }
-                        }
-
                         $playlist->update([
                             'last_synced_at' => now(),
                             'last_import_error' => null,
                         ]);
                         $fetched += $playlistFetched;
                         $wasExisting ? $updated++ : $imported++;
+                        $progress?->info(($wasExisting ? 'Updated' : 'Imported').' playlist '.$playlist->name
+                            .' with '.$playlistFetched.' catalogue track(s).');
                         $run->update([
                             'fetched_count' => $fetched,
                             'imported_count' => $imported,
@@ -256,6 +238,7 @@ class ImportSpotifyPlaylists implements ShouldQueue
                     } catch (Throwable $exception) {
                         $playlist->update(['last_import_error' => $exception->getMessage()]);
                         $errors[] = $playlist->name.': '.$exception->getMessage();
+                        $progress?->warn('Failed playlist '.$playlist->name.': '.$exception->getMessage());
                         $run->update([
                             'fetched_count' => $fetched,
                             'imported_count' => $imported,
@@ -272,16 +255,6 @@ class ImportSpotifyPlaylists implements ShouldQueue
                 && $playlists !== []
                 && $offset < $page['total']
                 && (! $this->onlyNew || $run->requested_limit === null || $imported < $run->requested_limit));
-
-            if ($this->enrich) {
-                // Enrichment is opt-in so import-only runs avoid extra Spotify requests.
-                foreach ($client->artists(array_keys($artistIds)) as $artistData) {
-                    $artist = Artist::query()->where('spotify_id', $artistData['id'])->first();
-                    if ($artist !== null) {
-                        $genreWriter->syncSpotify($artist, $artistData['genres'] ?? []);
-                    }
-                }
-            }
 
             $run->update([
                 'status' => 'completed',
