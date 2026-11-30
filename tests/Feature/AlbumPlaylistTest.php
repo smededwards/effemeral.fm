@@ -48,6 +48,43 @@ class AlbumPlaylistTest extends TestCase
             ->assertSee('value="a_z"', false);
     }
 
+    public function test_playlist_index_prioritises_pinned_playlists_and_hides_archived_playlists_by_default(): void
+    {
+        $archived = AlbumPlaylist::query()->create(['name' => 'Archived Playlist', 'archived_at' => now()]);
+        $regular = AlbumPlaylist::query()->create(['name' => 'Regular Playlist']);
+        $pinned = AlbumPlaylist::query()->create(['name' => 'Pinned Playlist', 'is_pinned' => true]);
+
+        $response = $this->get(route('playlists.index'));
+
+        $response->assertOk()->assertSee('Pinned Playlist')->assertSee('Regular Playlist')
+            ->assertDontSee('Archived Playlist');
+        $content = (string) $response->getContent();
+        $this->assertLessThan(strpos($content, $regular->name), strpos($content, $pinned->name));
+
+        $this->get(route('playlists.index', ['playlist_view' => 'archived']))
+            ->assertSee($archived->name)
+            ->assertDontSee($regular->name);
+    }
+
+    public function test_playlist_can_be_pinned_and_archived_without_changing_spotify(): void
+    {
+        $playlist = AlbumPlaylist::query()->create([
+            'name' => 'Night Set',
+            'spotify_playlist_id' => 'spotify-playlist-id',
+        ]);
+
+        $this->post(route('album-playlists.pin', $playlist))->assertRedirect();
+        $this->post(route('album-playlists.archive', $playlist))->assertRedirect(route('playlists.index'));
+
+        $playlist->refresh();
+        $this->assertTrue($playlist->is_pinned === false);
+        $this->assertNotNull($playlist->archived_at);
+        $this->assertSame('spotify-playlist-id', $playlist->spotify_playlist_id);
+
+        $this->post(route('album-playlists.archive', $playlist))->assertRedirect(route('playlists.index'));
+        $this->assertNull($playlist->fresh()->archived_at);
+    }
+
     public function test_playlist_index_explains_the_effemeral_playlist_workflow(): void
     {
         $this->get(route('playlists.index'))

@@ -40,6 +40,18 @@
                 Status: {{ ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-4 sm:justify-end">
+            <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
+                @csrf
+                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                    {{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}
+                </button>
+            </form>
+            <form method="POST" action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
+                @csrf
+                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                    {{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}
+                </button>
+            </form>
             <button class="font-semibold text-ef-accent-strong hover:underline" type="button" data-playlist-name-edit>Edit
                 Name</button>
             @if ($albumPlaylist->spotify_playlist_url)

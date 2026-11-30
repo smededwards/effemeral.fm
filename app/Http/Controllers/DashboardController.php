@@ -317,6 +317,8 @@ class DashboardController extends Controller
     {
         $albumPlaylists = AlbumPlaylist::query()
             ->withCount('albums')
+            ->whereNull('archived_at')
+            ->orderByDesc('is_pinned')
             ->orderBy('name')
             ->get();
 
@@ -356,18 +358,37 @@ class DashboardController extends Controller
     {
         $playlistSearch = trim((string) $request->query('playlist_search'));
         $playlistSort = $this->playlistSort($request->query('playlist_sort'));
+        $playlistView = $this->playlistView($request->query('playlist_view'));
         $albumPlaylists = AlbumPlaylist::query()
             ->withCount('albums')
+            ->when($playlistView === 'active', fn ($query) => $query->whereNull('archived_at'))
+            ->when($playlistView === 'archived', fn ($query) => $query->whereNotNull('archived_at'))
             ->when(
                 $playlistSearch !== '',
                 fn ($query) => $query->where('name', 'like', '%'.$playlistSearch.'%'),
             );
 
         return view('playlists.index', [
-            'albumPlaylists' => $this->sortPlaylists($albumPlaylists, $playlistSort, 'updated_at')->get(),
+            'albumPlaylists' => $this->sortPlaylists($albumPlaylists->orderByDesc('is_pinned'), $playlistSort, 'updated_at')->get(),
             'playlistSearch' => $playlistSearch,
             'playlistSort' => $playlistSort,
+            'playlistView' => $playlistView,
         ]);
+    }
+
+    /**
+     * Resolve the supported Effemeral playlist views.
+     *
+     * @param  mixed  $view  The requested playlist view.
+     * @return string The normalised playlist view.
+     */
+    private function playlistView(mixed $view): string
+    {
+        return match ($view) {
+            'archived' => 'archived',
+            'all' => 'all',
+            default => 'active',
+        };
     }
 
     /**
