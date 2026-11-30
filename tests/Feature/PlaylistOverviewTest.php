@@ -87,4 +87,14 @@ class PlaylistOverviewTest extends TestCase
             ->assertSeeInOrder([$oldPlaylist->name, $recentPlaylist->name])
             ->assertSee('A–Z');
     }
+
+    public function test_spotify_archive_labels_imported_data_separately_from_effemeral_playlists(): void
+    {
+        $this->get(route('spotify-playlists.index'))
+            ->assertOk()
+            ->assertSee('Imported playlists')
+            ->assertSee('Import Spotify playlists')
+            ->assertSee('Effemeral Playlists')
+            ->assertDontSee('Manage Effemeral Playlists');
+    }
 }

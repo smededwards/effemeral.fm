@@ -48,6 +48,17 @@ class AlbumPlaylistTest extends TestCase
             ->assertSee('value="a_z"', false);
     }
 
+    public function test_playlist_index_explains_the_effemeral_playlist_workflow(): void
+    {
+        $this->get(route('playlists.index'))
+            ->assertOk()
+            ->assertSee('Create an album playlist')
+            ->assertSee('Create playlist')
+            ->assertSee('Search by playlist name')
+            ->assertSee('Spotify Archive')
+            ->assertDontSee('Browse Spotify Archive');
+    }
+
     public function test_user_can_delete_a_playlist_without_deleting_the_spotify_destination(): void
     {
         $playlist = AlbumPlaylist::query()->create([
@@ -215,7 +226,7 @@ class AlbumPlaylistTest extends TestCase
 
         $this->get(route('playlists.index'))
             ->assertOk()
-            ->assertSee('Effemeral Album Playlists')
+            ->assertSee('Create an album playlist')
             ->assertSee('Listening Queue')
             ->assertSee('Manage')
             ->assertDontSee('Delete')

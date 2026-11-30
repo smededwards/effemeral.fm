@@ -24,14 +24,14 @@ class PageRoutingTest extends TestCase
         $this->get(route('playlists.index'))
             ->assertOk()
             ->assertSee('Effemeral Playlists')
-            ->assertSee('Create Playlist')
+            ->assertSee('Create playlist')
             ->assertSee(route('spotify-playlists.index', [], false), false)
             ->assertDontSee('Import All Playlists');
 
         $this->get(route('spotify-playlists.index'))
             ->assertOk()
             ->assertSee('Spotify Playlist Archive')
-            ->assertSee('Import All Playlists');
+            ->assertSee('Import Spotify playlists');
 
         $this->get(route('listening.index'))
             ->assertOk()

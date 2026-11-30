@@ -39,14 +39,14 @@
         <div class="flex flex-col gap-5 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Your collection</p>
-                <h2 id="saved-playlists-heading" class="mt-2 text-2xl font-semibold tracking-[-0.03em]">Your Playlists</h2>
+                <h2 id="saved-playlists-heading" class="mt-2 text-2xl font-semibold tracking-[-0.03em]">Your playlists</h2>
                 <p class="mt-2 text-sm text-ef-muted">Open any playlist to add, remove, arrange, and sync albums.</p>
             </div>
             <form class="flex w-full sm:w-auto" method="POST" action="{{ route('album-playlists.store', [], false) }}">
                 @csrf
                 <button
                     class="whitespace-nowrap bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Create Playlist</button>
+                    type="submit">Create playlist</button>
             </form>
         </div>
 
@@ -61,10 +61,10 @@
                         <div class="min-w-0">
                             <h3 class="truncate text-lg font-semibold">{{ $albumPlaylist->name }}</h3>
                             <p class="mt-1 text-sm text-ef-muted">
-                                {{ $albumPlaylist->albums_count . ' ' . ($albumPlaylist->albums_count === 1 ? 'album' : 'albums') . ' · ' . ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) . ($albumPlaylist->spotify_synced_at ? ' · Synced ' . $albumPlaylist->spotify_synced_at->format('Y.m.d H:i') : '') }}
+                                {{ $albumPlaylist->albums_count . ' ' . ($albumPlaylist->albums_count === 1 ? 'album' : 'albums') . ' · Status: ' . ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) . ($albumPlaylist->spotify_synced_at ? ' · Synced ' . $albumPlaylist->spotify_synced_at->format('Y.m.d H:i') : '') }}
                             </p>
                             @if ($albumPlaylist->spotify_sync_error)
-                                <p class="mt-2 text-sm text-red-300">Spotify sync needs attention:
+                                <p class="mt-2 text-sm text-red-300">Spotify sync failed. Review this playlist before retrying:
                                     {{ $albumPlaylist->spotify_sync_error }}</p>
                             @endif
                         </div>
@@ -76,7 +76,7 @@
             </ul>
         @else
             <div class="mt-6 border border-dashed border-ef-line p-8 text-center">
-                <h3 class="text-lg font-semibold">Start Your First Playlist</h3>
+                <h3 class="text-lg font-semibold">Start your first playlist</h3>
                 <p class="mt-2 text-sm text-ef-muted">Create a playlist above, then discover albums and add them in full.
                 </p>
             </div>
@@ -85,7 +85,7 @@
 
     <nav class="flex flex-wrap gap-x-6 gap-y-3 border-t border-ef-line pt-5 text-sm" aria-label="Supporting Tools">
         <a class="font-semibold text-ef-muted hover:text-ef-accent-strong"
-            href="{{ route('spotify-playlists.index', [], false) }}">Browse Imported Spotify Playlists</a>
+            href="{{ route('spotify-playlists.index', [], false) }}">Spotify Archive</a>
         <a class="font-semibold text-ef-muted hover:text-ef-accent-strong"
             href="{{ route('imports.index', [], false) }}">Manage Imports</a>
         <a class="font-semibold text-ef-muted hover:text-ef-accent-strong"
