@@ -150,6 +150,18 @@ class CatalogueTest extends TestCase
             'spotify_uri' => 'spotify:track:matching',
         ]);
 
+        $single = Album::query()->create([
+            'title' => 'Matching Single',
+            'normalised_title' => 'matching single',
+            'album_type' => 'single',
+        ]);
+        $single->artists()->attach($artist->id);
+        $single->tracks()->create([
+            'title' => 'Matching single track',
+            'normalised_title' => 'matching single track',
+            'spotify_uri' => 'spotify:track:matching-single',
+        ]);
+
         $unmatchedArtist = Artist::query()->create([
             'name' => 'Unfiltered Artist',
             'normalised_name' => 'unfiltered artist',
@@ -176,6 +188,22 @@ class CatalogueTest extends TestCase
             ->assertDontSee('Unfiltered Artist')
             ->assertSee('Clear filters')
             ->assertSee('catalogue-select-all');
+
+        $this->get(route('catalogue.index', [
+            'filter' => 1,
+            'release_type' => 'single',
+        ]))
+            ->assertOk()
+            ->assertSee('Matching Single')
+            ->assertDontSee('Matching Album');
+
+        $this->get(route('catalogue.index', [
+            'filter' => 1,
+            'release_type' => 'all',
+        ]))
+            ->assertOk()
+            ->assertSee('Matching Album')
+            ->assertSee('Matching Single');
     }
 
     public function test_catalogue_styles_page_browses_accepted_genres(): void
