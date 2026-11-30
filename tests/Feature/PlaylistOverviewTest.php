@@ -97,4 +97,51 @@ class PlaylistOverviewTest extends TestCase
             ->assertSee('Effemeral Playlists')
             ->assertDontSee('Manage Effemeral Playlists');
     }
+
+    public function test_spotify_archive_defaults_to_active_and_supports_local_archive_views(): void
+    {
+        $active = SpotifyPlaylist::query()->create([
+            'spotify_playlist_id' => 'active-playlist-id',
+            'name' => 'Active Playlist',
+        ]);
+        $archived = SpotifyPlaylist::query()->create([
+            'spotify_playlist_id' => 'archived-playlist-id',
+            'name' => 'Archived Playlist',
+            'archived_at' => now(),
+        ]);
+
+        $this->get(route('spotify-playlists.index'))
+            ->assertSee($active->name)
+            ->assertDontSee($archived->name)
+            ->assertSee('Active');
+
+        $this->get(route('spotify-playlists.index', ['playlist_view' => 'archived']))
+            ->assertSee($archived->name)
+            ->assertDontSee($active->name)
+            ->assertSee('Archived');
+
+        $this->get(route('spotify-playlists.index', ['playlist_view' => 'all']))
+            ->assertSee($active->name)
+            ->assertSee($archived->name)
+            ->assertSee('All');
+    }
+
+    public function test_spotify_playlist_can_be_archived_locally_without_changing_spotify_identity(): void
+    {
+        $playlist = SpotifyPlaylist::query()->create([
+            'spotify_playlist_id' => 'spotify-playlist-id',
+            'name' => 'Local Archive Test',
+        ]);
+
+        $this->post(route('spotify-playlists.archive', $playlist))
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Spotify playlist archived locally. Spotify was not changed.');
+
+        $playlist->refresh();
+        $this->assertNotNull($playlist->archived_at);
+        $this->assertSame('spotify-playlist-id', $playlist->spotify_playlist_id);
+
+        $this->post(route('spotify-playlists.archive', $playlist))->assertRedirect();
+        $this->assertNull($playlist->fresh()->archived_at);
+    }
 }
