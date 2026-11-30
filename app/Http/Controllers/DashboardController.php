@@ -19,6 +19,7 @@ use App\Services\Imports\ImportStatusPageService;
 use App\Services\Library\LibraryPageService;
 use App\Services\Playlists\SpotifyPlaylistOverviewService;
 use App\Services\Recommendations\AlbumCompletionService;
+use App\Services\Recommendations\AlbumDiscoveryService;
 use App\Services\Recommendations\RecommendationListeningWindow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -57,10 +58,10 @@ class DashboardController extends Controller
      * Create a reviewable draft from matching incomplete catalogue albums.
      *
      * @param  Request  $request  The discovery criteria.
-     * @param  RecommendationListeningWindow  $listeningWindow  The selected listening window.
+     * @param  AlbumDiscoveryService  $discoveryService  The album discovery ranking service.
      * @return RedirectResponse The recommendation review redirect.
      */
-    public function discoverRecommendations(Request $request, RecommendationListeningWindow $listeningWindow): RedirectResponse
+    public function discoverRecommendations(Request $request, AlbumDiscoveryService $discoveryService): RedirectResponse
     {
         $validated = $request->validate([
             'artist_id' => ['nullable', 'integer', 'exists:artists,id'],
@@ -75,74 +76,15 @@ class DashboardController extends Controller
         }
 
         $selectedAlbum = isset($validated['album_id'])
-            ? Album::query()->with('artists')->findOrFail($validated['album_id'])
+            ? Album::query()->with(['artists.acceptedGenres'])->findOrFail($validated['album_id'])
             : null;
         $selectedArtist = isset($validated['artist_id'])
-            ? Artist::query()->findOrFail($validated['artist_id'])
+            ? Artist::query()->with('acceptedGenres')->findOrFail($validated['artist_id'])
             : null;
-        $contextArtistIds = $selectedAlbum?->artists->pluck('id')->all() ?? [$selectedArtist->id];
         $genre = $this->normalise($validated['genre']);
         $window = $validated['listened_within'] ?? RecommendationListeningWindow::DEFAULT;
-        $heardTrackIds = Scrobble::query()
-            ->whereNotNull('track_id')
-            ->when($listeningWindow->cutoff($window), fn ($query, $cutoff) => $query->where('listened_at', '>=', $cutoff))
-            ->pluck('track_id')
-            ->flip();
-        /**
-         * @var \Illuminate\Database\Eloquent\Collection<int, Album> $albums
-         */
-        $albums = Album::query()
-            ->with(['artists.acceptedGenres', 'releaseTracks'])
-            ->where('release_date', 'like', $validated['year'].'%')
-            ->get();
-        $savedAlbums = SpotifySavedAlbum::query()
-            ->whereIn('spotify_album_id', $albums->pluck('spotify_id')->filter())
-            ->get()
-            ->keyBy('spotify_album_id');
-
-        $candidates = $albums
-            ->map(function (Album $album) use ($contextArtistIds, $genre, $heardTrackIds, $savedAlbums, $validated): ?array {
-                /**
-                 * @var \Illuminate\Database\Eloquent\Collection<int, Artist> $artists
-                 */
-                $artists = $album->artists;
-                /**
-                 * @var \Illuminate\Database\Eloquent\Collection<int, Track> $tracks
-                 */
-                $tracks = $album->releaseTracks;
-
-                if ($artists->pluck('id')->intersect($contextArtistIds)->isNotEmpty()) {
-                    return null;
-                }
-
-                $hasGenre = $artists
-                    ->flatMap(fn (Artist $artist) => $artist->acceptedGenres->pluck('normalised_name'))
-                    ->contains($genre);
-                $savedAlbum = $savedAlbums->get($album->spotify_id);
-
-                if (! $hasGenre || $savedAlbum?->completion_override === true
-                    || $tracks->isEmpty() || ($album->total_tracks !== null && $tracks->count() !== $album->total_tracks)) {
-                    return null;
-                }
-
-                $heard = $tracks->filter(fn (Track $track): bool => $heardTrackIds->has($track->id))->count();
-                if ($savedAlbum?->completion_override !== false && $heard === $tracks->count()) {
-                    return null;
-                }
-
-                return [
-                    'album' => $album,
-                    'saved_album' => $savedAlbum,
-                    'heard' => $heard,
-                    'total' => $tracks->count(),
-                    'percentage' => (int) floor(($heard / $tracks->count()) * 100),
-                    'match_reason' => 'Genre: '.$validated['genre'].' · Release year: '.$validated['year'].($savedAlbum?->completion_override === false ? ' · Manual incomplete override' : ''),
-                ];
-            })
-            ->filter()
-            ->sortBy(fn (array $candidate): string => sprintf('%03d-%s', $candidate['percentage'], $candidate['album']->title))
-            ->take(10)
-            ->values();
+        $context = $selectedAlbum ?? $selectedArtist;
+        $candidates = $discoveryService->discover($context, $genre, (int) $validated['year'], $window);
 
         if ($candidates->isEmpty()) {
             return back()->with('error', 'No incomplete catalogue albums matched that style and year.');

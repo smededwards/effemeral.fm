@@ -92,13 +92,24 @@ class CatalogueDiscoveryTest extends TestCase
             'album_id' => $playlistAlbum->id,
             'title' => 'Playlist Track',
             'normalised_title' => 'playlist track',
-            'spotify_id' => 'playlist-track',
-            'spotify_uri' => 'spotify:track:playlist-track',
         ]);
         SpotifyAlbumCollection::query()->create([
             'album_id' => $playlistAlbum->id,
             'collection_type' => 'playlist',
             'spotify_playlist_id' => 'imported-playlist-id',
+        ]);
+        $liveAlbum = Album::query()->create([
+            'title' => 'Live 2024 Release',
+            'normalised_title' => 'live 2024 release',
+            'album_type' => 'album',
+            'canonical_release_type' => 'live',
+            'release_date' => '2024-09-01',
+        ]);
+        $liveAlbum->artists()->attach($candidateArtist->id);
+        Track::query()->create([
+            'album_id' => $liveAlbum->id,
+            'title' => 'Live Track',
+            'normalised_title' => 'live track',
         ]);
 
         $completedArtist = Artist::query()->create([
@@ -154,14 +165,18 @@ class CatalogueDiscoveryTest extends TestCase
         $response->assertRedirect(route('recommendations.review.page', $run));
         $this->assertSame('catalogue_discovery', $run->source);
         $this->assertSame(
-            [null, $savedAlbum->id],
+            [$savedAlbum->id, null],
             $run->albumRecommendations->pluck('spotify_saved_album_id')->all(),
         );
         $this->assertSame(
-            ['A Playlist Album', 'A Similar Album'],
+            ['A Similar Album', 'A Playlist Album'],
             $run->albumRecommendations->map(fn ($recommendation) => $recommendation->album->title)->all(),
         );
-        $this->assertSame('Genre: post metal · Release year: 2024', $run->albumRecommendations->firstOrFail()->match_reason);
+        $this->assertFalse($run->albumRecommendations->contains(fn ($recommendation): bool => $recommendation->album->title === 'Live 2024 Release'));
+        $this->assertSame(
+            'Score: 100 · Genre: post metal · Release year: 2024 · 2 of 2 tracks unheard · Spotify tracks complete',
+            $run->albumRecommendations->firstOrFail()->match_reason,
+        );
     }
 
     public function test_discovery_can_use_catalogue_albums_without_spotify_collections(): void
