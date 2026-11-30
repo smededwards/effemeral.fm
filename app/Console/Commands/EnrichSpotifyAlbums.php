@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\ImportProgress;
 use App\Models\Album;
 use App\Models\SpotifyAlbumEnrichmentRun;
 use App\Models\SpotifyPlaylist;
@@ -33,6 +34,8 @@ class EnrichSpotifyAlbums extends Command
      */
     public function handle(SpotifyClient $client, CatalogWriter $catalog): int
     {
+        app(ImportProgress::class)->attach($this->output);
+
         $lock = null;
         if (! $this->option('dry-run')) {
             $lock = Cache::lock('spotify-album-enrichment', 86400);
@@ -191,6 +194,12 @@ class EnrichSpotifyAlbums extends Command
                     .$album->displayTitle().' (ID '.$album->id.').');
                 $tracks = $client->albumTracks((string) $album->spotify_id);
                 $this->line('Received '.count($tracks).' Spotify track(s); writing catalogue associations.');
+                foreach ($tracks as $track) {
+                    $this->line('Track: '.($track['name'] ?? 'Unknown track').' — '
+                        .collect($track['artists'] ?? [])->pluck('name')->filter()->implode(', ')
+                        .' | Spotify ID '.($track['id'] ?? 'unknown')
+                        .' | Duration '.($track['duration_ms'] ?? 'unknown').' ms.');
+                }
                 $catalog->spotifyAlbumTracks($album, $tracks);
                 $run->enriched_count++;
                 $run->failed_album_ids = array_values(array_diff($run->failed_album_ids ?? [], [$album->id]));

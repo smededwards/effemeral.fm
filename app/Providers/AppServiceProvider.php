@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Console\ImportProgress;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -17,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(ImportProgress::class);
     }
 
     /**

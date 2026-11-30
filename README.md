@@ -62,7 +62,19 @@ Enrichment can be run in small, resumable batches from the application container
     docker compose exec laravel.test php artisan albums:enrich-spotify --scope=priority --limit=10 --pause-every=3 --pause=10
     docker compose exec laravel.test php artisan artists:enrich-musicbrainz --limit=10
 
-Use `--after-id=ID` to continue after a known record, `--artist-id=ID` to target one artist, and `--dry-run` to list eligible records without creating a run or making provider requests. Spotify album enrichment defaults to priority ordering, persists progress, supports `--resume`, and can run continuously with `--continuous`. Its `priority` and `canonical` scopes exclude obvious live, demo, compilation, bootleg, remix, soundtrack, sampler, session, radio, unplugged, box-set, and special-release titles. MusicBrainz discography enrichment also accepts `--refresh` to include artists with a completed run. Spotify enrichment stops when its shared rate-limit or quota protection is active.
+Use `--after-id=ID` to continue after a known record, `--artist-id=ID` to target one artist, and `--dry-run` to list eligible records without creating a run or making provider requests. MusicBrainz metadata enrichment is limited to artists with Spotify or Last.fm source evidence; it stores identity, country, location, aliases, and artist relationships. MusicBrainz discography enrichment only classifies matching albums already in Effemeral and never creates albums or tracks. Spotify album enrichment defaults to priority ordering, persists progress, supports `--resume`, and can run continuously with `--continuous`. Its `priority` and `canonical` scopes exclude obvious live, demo, compilation, bootleg, remix, soundtrack, sampler, session, radio, unplugged, box-set, and special-release titles. MusicBrainz discography enrichment also accepts `--refresh` to include artists with a completed run. Spotify enrichment stops when its shared rate-limit or quota protection is active.
+
+Targeted MusicBrainz identity enrichment is available for existing artists and genres:
+
+```bash
+docker compose exec laravel.test php artisan artists:import-musicbrainz --artist-id=123
+docker compose exec laravel.test php artisan artists:import-musicbrainz --efm-id=EFM-ART-001-065-001
+docker compose exec laravel.test php artisan artists:import-musicbrainz --musicbrainz-mbid=artist-mbid
+docker compose exec laravel.test php artisan genres:import-musicbrainz --genre-id=123 --musicbrainz-mbid=genre-mbid
+docker compose exec laravel.test php artisan genres:import-musicbrainz --efm-id=EFM-GEN-001-013-001
+```
+
+These commands only enrich records already in the catalogue. Artist targeting can use the local ID, EFMID, or stored MusicBrainz ID. Genre targeting can use the local ID or EFMID, with `--musicbrainz-mbid` when the local genre has not been linked yet. A genre is never created or renamed by the command.
 
 Import operations are also available from the CLI:
 
@@ -75,7 +87,7 @@ Import operations are also available from the CLI:
     docker compose exec laravel.test php artisan playlists:sync 12
     docker compose exec laravel.test php artisan playlists:sync 12 --destination=existing --spotify-playlist-id=spotify-id --confirm
 
-Use `--resume` for failed resumable Last.fm, saved-album, or playlist imports. Import commands run synchronously so progress and provider errors remain visible in the terminal.
+Use `--resume` for failed or partially failed resumable Last.fm, saved-album, or playlist imports. Spotify imports only write source collection and track data; they do not trigger enrichment requests. Run `albums:enrich-spotify` or the MusicBrainz enrichment commands separately so provider quotas and source ownership remain explicit. Import commands run synchronously so progress and provider errors remain visible in the terminal.
 
 Playlist syncing previews changes by default. It only writes to Spotify when `--confirm` is supplied, and it refuses to sync incomplete albums.
 

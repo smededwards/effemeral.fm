@@ -2,11 +2,10 @@
 
 namespace App\Jobs;
 
-use App\Models\Artist;
+use App\Console\ImportProgress;
 use App\Models\SpotifyImportRun;
 use App\Models\SpotifySavedAlbum;
 use App\Services\Catalog\CatalogWriter;
-use App\Services\Catalog\GenreWriter;
 use App\Services\Spotify\SpotifyClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -21,21 +20,21 @@ class ImportSpotifySavedAlbums implements ShouldQueue
 
     /**
      * @param  int  $importRunId  The persisted import run to update.
-     * @param  bool  $enrich  Whether to request additional Spotify album and artist metadata.
      */
-    public function __construct(public int $importRunId, public bool $enrich = false) {}
+    public function __construct(public int $importRunId) {}
 
     /**
      * Process the next saved-album page and persist its offset.
      *
      * @param  SpotifyClient  $client  The Spotify API client.
      * @param  CatalogWriter|null  $catalog  The canonical catalogue writer.
-     * @param  GenreWriter|null  $genreWriter  The genre persistence service.
      */
-    public function handle(SpotifyClient $client, ?CatalogWriter $catalog = null, ?GenreWriter $genreWriter = null): void
-    {
+    public function handle(
+        SpotifyClient $client,
+        ?CatalogWriter $catalog = null,
+        ?ImportProgress $progress = null,
+    ): void {
         $catalog ??= app(CatalogWriter::class);
-        $genreWriter ??= app(GenreWriter::class);
         $run = SpotifyImportRun::query()->findOrFail($this->importRunId);
         $resume = in_array($run->status, ['failed', 'running'], true) && (int) $run->next_offset > 0;
         if (! $resume) {
@@ -55,8 +54,6 @@ class ImportSpotifySavedAlbums implements ShouldQueue
             $imported = (int) $run->imported_count;
             $updated = (int) $run->updated_count;
             $skipped = (int) $run->skipped_count;
-            $artistIds = [];
-
             do {
                 $remaining = $run->requested_limit === null
                     ? 50
@@ -68,16 +65,12 @@ class ImportSpotifySavedAlbums implements ShouldQueue
                 $page = $client->savedAlbumsPage($offset, $remaining);
                 $items = $page['items'];
                 $run->update(['total_count' => $page['total']]);
+                $progress?->info('Spotify saved albums page: offset '.$offset.', received '.count($items)
+                    .' of '.$page['total'].'.');
 
                 foreach ($items as $item) {
                     $album = $item['album'];
                     $albumId = (string) ($album['id'] ?? '');
-
-                    foreach ($album['artists'] ?? [] as $artist) {
-                        if (is_array($artist) && is_string($artist['id'] ?? null) && $artist['id'] !== '') {
-                            $artistIds[$artist['id']] = true;
-                        }
-                    }
 
                     if ($albumId === '') {
                         $skipped++;
@@ -85,12 +78,14 @@ class ImportSpotifySavedAlbums implements ShouldQueue
                         continue;
                     }
 
-                    $canonicalAlbum = $catalog->spotifyAlbum($album, $item['added_at'] ?? null);
-                    if ($this->enrich) {
-                        // Track pages are deferred during import-only runs to reduce API usage.
-                        $catalog->spotifyAlbumTracks($canonicalAlbum, $client->albumTracks($albumId));
-                    }
+                    $progress?->line('Album: '.($album['name'] ?? 'Unknown album').' — '
+                        .collect($album['artists'] ?? [])->pluck('name')->filter()->implode(', ')
+                        .' | Spotify ID '.$albumId
+                        .' | '.($album['album_type'] ?? 'unknown')
+                        .' | '.($album['release_date'] ?? 'unknown release date')
+                        .' | '.count(data_get($album, 'tracks.items', [])).' track(s).');
 
+                    $catalog->spotifyAlbum($album, $item['added_at'] ?? null);
                     $savedAlbum = SpotifySavedAlbum::query()->firstOrNew(['spotify_album_id' => $albumId]);
                     $wasExisting = $savedAlbum->exists;
                     $savedAlbum->fill([
@@ -113,8 +108,11 @@ class ImportSpotifySavedAlbums implements ShouldQueue
                         $savedAlbum->last_synced_at = now();
                         $savedAlbum->save();
                         $wasExisting ? $updated++ : $imported++;
+                        $progress?->info(($wasExisting ? 'Updated' : 'Imported').' saved album: '
+                            .($album['name'] ?? 'Unknown album').'.');
                     } else {
                         $skipped++;
+                        $progress?->line('Skipped unchanged saved album: '.($album['name'] ?? 'Unknown album').'.');
                     }
                 }
 
@@ -127,16 +125,6 @@ class ImportSpotifySavedAlbums implements ShouldQueue
                     'skipped_count' => $skipped,
                 ]);
             } while ($items !== [] && $offset < $page['total']);
-
-            if ($this->enrich) {
-                // Artist genre enrichment is optional and can be run after the import.
-                foreach ($client->artists(array_keys($artistIds)) as $artistData) {
-                    $artist = Artist::query()->where('spotify_id', $artistData['id'])->first();
-                    if ($artist !== null) {
-                        $genreWriter->syncSpotify($artist, $artistData['genres'] ?? []);
-                    }
-                }
-            }
 
             $run->update([
                 'status' => 'completed',
