@@ -21,6 +21,20 @@ use Illuminate\Validation\Rule;
 class CataloguePageService
 {
     /**
+     * The release types exposed by the catalogue filter.
+     *
+     * @var array<string, string>
+     */
+    private const RELEASE_TYPES = [
+        'album' => 'Albums',
+        'ep' => 'EPs',
+        'single' => 'Singles',
+        'live' => 'Live releases',
+        'compilation' => 'Compilations',
+        'all' => 'All release types',
+    ];
+
+    /**
      * @param  RecommendationListeningWindow  $recommendationListeningWindow  The listening-window resolver.
      * @param  SearchTermNormalizer  $searchTermNormalizer  The search term normalizer.
      */
@@ -40,6 +54,16 @@ class CataloguePageService
             ->withCount(['artists' => fn ($query) => $query->where('artist_genre.suppressed', false)])
             ->orderBy('normalised_name')
             ->get();
+    }
+
+    /**
+     * Return the release types available to the catalogue filter.
+     *
+     * @return array<string, string> The release type options.
+     */
+    public function releaseTypes(): array
+    {
+        return self::RELEASE_TYPES;
     }
 
     /**
@@ -98,11 +122,14 @@ class CataloguePageService
             'country' => ['nullable', 'string', 'size:2', Rule::in(array_keys(config('countries')))],
             'year' => ['nullable', 'integer', 'between:1900,2100'],
             'completion' => ['nullable', 'in:incomplete,partial,complete'],
+            'release_type' => ['nullable', Rule::in(array_keys(self::RELEASE_TYPES))],
             'include_non_albums' => ['nullable', 'boolean'],
         ]);
+        $filters['release_type'] = $filters['release_type']
+            ?? (empty($filters['include_non_albums']) ? 'album' : 'all');
         $filteredAlbums = null;
 
-        if ($request->hasAny(['filter', 'genre', 'country', 'year', 'completion', 'include_completed', 'include_non_albums'])) {
+        if ($request->hasAny(['filter', 'genre', 'country', 'year', 'completion', 'include_completed', 'release_type', 'include_non_albums'])) {
             $catalogueQuery = Album::query()
                 ->withCount('releaseTracks as tracks_count')
                 ->whereHas('releaseTracks')
@@ -121,8 +148,11 @@ class CataloguePageService
             if (! empty($filters['year'])) {
                 $catalogueQuery->where('release_date', 'like', $filters['year'].'%');
             }
-            if (empty($filters['include_non_albums'])) {
-                $catalogueQuery->where(fn ($query) => $query->whereNull('album_type')->orWhere('album_type', 'album'));
+            if ($filters['release_type'] !== 'all') {
+                $catalogueQuery->whereRaw(
+                    "COALESCE(canonical_release_type, album_type, 'album') = ?",
+                    [$filters['release_type']],
+                );
             }
 
             $completionQuery = DB::query()
@@ -160,6 +190,7 @@ class CataloguePageService
             'albums' => $albums,
             'filteredAlbums' => $filteredAlbums,
             'catalogueGenres' => $this->genres(),
+            'releaseTypes' => $this->releaseTypes(),
             'catalogueCountries' => Artist::query()->whereNotNull('country_code')->distinct()->orderBy('country_code')->pluck('country_code'),
             'albumPlaylists' => AlbumPlaylist::query()->orderBy('name')->get(['id', 'name']),
             'recommendationListeningWindows' => $this->recommendationListeningWindow->options(),

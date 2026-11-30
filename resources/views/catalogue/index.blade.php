@@ -64,9 +64,14 @@
                 <input type="checkbox" name="include_completed" value="1" @checked(request()->boolean('include_completed'))>
                 <span>Include completed alongside other results</span>
             </label>
-            <label class="flex items-center gap-2 text-sm text-ef-muted">
-                <input type="checkbox" name="include_non_albums" value="1" @checked(!empty($filters['include_non_albums']))>
-                <span>Include singles and other non-album releases</span>
+            <label class="text-sm text-ef-muted">Release type
+                <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
+                    name="release_type">
+                    @foreach ($releaseTypes as $value => $label)
+                        <option value="{{ $value }}" @selected(($filters['release_type'] ?? 'album') === $value)>
+                            {{ $label }}</option>
+                    @endforeach
+                </select>
             </label>
             <div class="sm:col-span-2 lg:col-span-3">
                 <button class="rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
