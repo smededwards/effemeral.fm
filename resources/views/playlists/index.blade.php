@@ -17,7 +17,8 @@
             <div>
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">New playlist</p>
                 <h2 id="create-playlist" class="mt-2 text-2xl font-semibold">Create an album playlist</h2>
-                <p class="mt-2 text-sm text-ef-muted">Add albums, set the order, and review the Spotify sync when it is ready.
+                <p class="mt-2 text-sm text-ef-muted">Add albums, set the order, and review the Spotify sync when it is
+                    ready.
                 </p>
             </div>
             <form class="flex w-full sm:w-auto" method="POST" action="{{ route('album-playlists.store', [], false) }}">
@@ -46,6 +47,12 @@
                     <option value="a_z" @selected($playlistSort === 'a_z')>A–Z</option>
                     <option value="z_a" @selected($playlistSort === 'z_a')>Z–A</option>
                 </select>
+                <label class="sr-only" for="playlist-view">Playlist view</label>
+                <select id="playlist-view" class="min-w-48" name="playlist_view">
+                    <option value="active" @selected($playlistView === 'active')>Active playlists</option>
+                    <option value="archived" @selected($playlistView === 'archived')>Archived playlists</option>
+                    <option value="all" @selected($playlistView === 'all')>All playlists</option>
+                </select>
                 <button
                     class="border border-ef-line px-4 py-2 text-sm font-semibold text-ef-accent-strong hover:border-ef-accent"
                     type="submit">Search</button>
@@ -59,15 +66,36 @@
                 @foreach ($albumPlaylists as $albumPlaylist)
                     <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <h3 class="font-semibold"><a class="hover:text-ef-accent-strong hover:underline"
+                            <h3 class="font-semibold">
+                                @if ($albumPlaylist->is_pinned)
+                                    <span class="mr-2 text-ef-accent-strong" title="Pinned playlist">Pinned</span>
+                                @endif
+                                @if ($albumPlaylist->archived_at)
+                                    <span class="mr-2 text-ef-muted">Archived</span>
+                                @endif
+                                <a class="hover:text-ef-accent-strong hover:underline"
                                     href="{{ route('album-playlists.show', $albumPlaylist, false) }}">{{ $albumPlaylist->name }}</a>
                             </h3>
                             <p class="mt-1 text-sm text-ef-muted">{{ $albumPlaylist->albums_count }}
                                 {{ $albumPlaylist->albums_count === 1 ? 'album' : 'albums' }} ·
                                 Status: {{ ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) }}</p>
                         </div>
-                        <a class="font-semibold text-ef-accent-strong hover:underline"
-                            href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Manage</a>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
+                                @csrf
+                                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                                    {{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
+                                @csrf
+                                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                                    {{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}
+                                </button>
+                            </form>
+                            <a class="font-semibold text-ef-accent-strong hover:underline"
+                                href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Manage</a>
+                        </div>
                     </li>
                 @endforeach
             </ul>

@@ -40,6 +40,18 @@
                 Status: {{ ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-4 sm:justify-end">
+            <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
+                @csrf
+                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                    {{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}
+                </button>
+            </form>
+            <form method="POST" action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
+                @csrf
+                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                    {{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}
+                </button>
+            </form>
             <button class="font-semibold text-ef-accent-strong hover:underline" type="button" data-playlist-name-edit>Edit
                 Name</button>
             @if ($albumPlaylist->spotify_playlist_url)
@@ -121,8 +133,9 @@
                             <ul class="divide-y divide-ef-line">
                                 @foreach ($albums as $album)
                                     <li class="flex items-start gap-3 py-4">
-                                        <input class="playlist-album-checkbox mt-1" id="playlist-album-{{ $album->id }}"
-                                            type="checkbox" name="album_ids[]" value="{{ $album->id }}">
+                                        <input class="playlist-album-checkbox mt-1"
+                                            id="playlist-album-{{ $album->id }}" type="checkbox" name="album_ids[]"
+                                            value="{{ $album->id }}">
                                         <label class="min-w-0 flex-1 cursor-pointer"
                                             for="playlist-album-{{ $album->id }}">
                                             <span class="font-semibold">{{ $album->displayTitle() }}</span>

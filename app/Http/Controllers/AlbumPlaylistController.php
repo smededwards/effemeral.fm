@@ -241,6 +241,47 @@ class AlbumPlaylistController extends Controller
     }
 
     /**
+     * Toggle whether a playlist is kept at the top of the active playlist list.
+     *
+     * @param  AlbumPlaylist  $albumPlaylist  The playlist being organised.
+     * @return RedirectResponse The playlist detail redirect.
+     */
+    public function togglePin(AlbumPlaylist $albumPlaylist): RedirectResponse
+    {
+        if ($response = $this->syncInProgress($albumPlaylist)) {
+            return $response;
+        }
+
+        $albumPlaylist->update(['is_pinned' => ! $albumPlaylist->is_pinned]);
+
+        return back()->with('success', $albumPlaylist->is_pinned ? 'Playlist pinned.' : 'Playlist unpinned.');
+    }
+
+    /**
+     * Archive or restore a playlist without changing its Spotify destination.
+     *
+     * @param  AlbumPlaylist  $albumPlaylist  The playlist being organised.
+     * @return RedirectResponse The playlist index redirect.
+     */
+    public function toggleArchive(AlbumPlaylist $albumPlaylist): RedirectResponse
+    {
+        if ($response = $this->syncInProgress($albumPlaylist)) {
+            return $response;
+        }
+
+        $isArchived = $albumPlaylist->archived_at !== null;
+        $albumPlaylist->update([
+            'archived_at' => $isArchived ? null : CarbonImmutable::now(),
+            'is_pinned' => $isArchived ? $albumPlaylist->is_pinned : false,
+        ]);
+
+        return to_route('playlists.index')->with(
+            'success',
+            $isArchived ? 'Playlist restored.' : 'Playlist archived. Spotify was not changed.',
+        );
+    }
+
+    /**
      * Delete a local Effemeral playlist without changing its Spotify destination.
      *
      * @param  AlbumPlaylist  $albumPlaylist  The playlist being deleted.
