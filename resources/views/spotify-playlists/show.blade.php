@@ -22,6 +22,12 @@
             </p>
         </div>
         <div class="flex flex-wrap gap-4">
+            <form method="POST" action="{{ route('spotify-playlists.archive', $spotifyPlaylist, false) }}">
+                @csrf
+                <button class="text-sm font-semibold text-ef-accent-strong hover:underline" type="submit">
+                    {{ $spotifyPlaylist->archived_at ? 'Restore from archive' : 'Archive locally' }}
+                </button>
+            </form>
             <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
                 href="{{ route('recommendations.audit', ['playlist' => $spotifyPlaylist->id], false) }}">Audit Coverage</a>
             @if ($spotifyPlaylist->spotify_url)
@@ -30,6 +36,12 @@
             @endif
         </div>
     </header>
+
+    @if ($spotifyPlaylist->archived_at)
+        <p class="border-l-4 border-ef-accent-strong bg-ef-surface px-4 py-3 text-sm text-ef-muted" role="status">
+            Archived locally. The Spotify playlist and its data have not been changed.
+        </p>
+    @endif
 
     @if ($spotifyPlaylist->description)
         <p class="max-w-3xl text-sm leading-6 text-ef-muted">{{ $spotifyPlaylist->description }}</p>

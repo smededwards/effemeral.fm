@@ -400,13 +400,16 @@ class DashboardController extends Controller
     {
         $search = trim((string) $request->query('playlist_search'));
         $playlistSort = $this->playlistSort($request->query('playlist_sort'));
+        $playlistView = $this->spotifyPlaylistView($request->query('playlist_view'));
         $spotifyPlaylists = SpotifyPlaylist::query()
             ->with(['items.album'])
             ->withCount([
                 'items',
                 'items as album_items_count' => fn ($query) => $query->whereNotNull('album_id'),
             ])
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'));
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
+            ->when($playlistView === 'active', fn ($query) => $query->whereNull('archived_at'))
+            ->when($playlistView === 'archived', fn ($query) => $query->whereNotNull('archived_at'));
         $playlists = $this->sortPlaylists($spotifyPlaylists, $playlistSort, 'last_synced_at')
             ->paginate(25)
             ->withQueryString();
@@ -423,9 +426,29 @@ class DashboardController extends Controller
             'playlists' => $playlists,
             'playlistSearch' => $search,
             'playlistSort' => $playlistSort,
+            'playlistView' => $playlistView,
             'latestPlaylistImport' => SpotifyPlaylistImportRun::query()->latest()->first(),
             'failedPlaylists' => SpotifyPlaylist::query()->whereNotNull('last_import_error')->latest('last_import_attempted_at')->get(),
         ]);
+    }
+
+    /**
+     * Toggle the local archive state without changing the Spotify playlist.
+     *
+     * @param  SpotifyPlaylist  $spotifyPlaylist  The imported Spotify playlist.
+     * @return RedirectResponse The archive page redirect.
+     */
+    public function toggleSpotifyPlaylistArchive(SpotifyPlaylist $spotifyPlaylist): RedirectResponse
+    {
+        $isArchived = $spotifyPlaylist->archived_at !== null;
+        $spotifyPlaylist->update(['archived_at' => $isArchived ? null : now()]);
+
+        return back()->with(
+            'success',
+            $isArchived
+                ? 'Spotify playlist restored to the active archive.'
+                : 'Spotify playlist archived locally. Spotify was not changed.',
+        );
     }
 
     /**
@@ -441,6 +464,21 @@ class DashboardController extends Controller
             'a_z' => 'a_z',
             'z_a' => 'z_a',
             default => 'recent',
+        };
+    }
+
+    /**
+     * Resolve the supported local Spotify archive views.
+     *
+     * @param  mixed  $view  The requested archive view.
+     * @return string The normalised archive view.
+     */
+    private function spotifyPlaylistView(mixed $view): string
+    {
+        return match ($view) {
+            'archived' => 'archived',
+            'all' => 'all',
+            default => 'active',
         };
     }
 

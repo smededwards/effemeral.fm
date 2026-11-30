@@ -89,14 +89,19 @@
             <label class="sr-only" for="playlist-search">Search playlists</label>
             <input id="playlist-search"
                 class="min-w-0 flex-1 border border-ef-line bg-ef-surface px-4 py-3 text-sm text-ef-text placeholder:text-ef-muted focus:border-ef-accent"
-                type="search" name="playlist_search" value="{{ $playlistSearch }}"
-                placeholder="Search by playlist name">
+                type="search" name="playlist_search" value="{{ $playlistSearch }}" placeholder="Search by playlist name">
             <label class="sr-only" for="spotify-playlist-sort">Sort playlists</label>
             <select id="spotify-playlist-sort" class="min-w-48" name="playlist_sort">
                 <option value="recent" @selected($playlistSort === 'recent')>Recently Updated</option>
                 <option value="oldest" @selected($playlistSort === 'oldest')>Oldest Updated</option>
                 <option value="a_z" @selected($playlistSort === 'a_z')>A–Z</option>
                 <option value="z_a" @selected($playlistSort === 'z_a')>Z–A</option>
+            </select>
+            <label class="sr-only" for="spotify-playlist-view">Show playlists</label>
+            <select id="spotify-playlist-view" class="min-w-40" name="playlist_view">
+                <option value="active" @selected($playlistView === 'active')>Active</option>
+                <option value="archived" @selected($playlistView === 'archived')>Archived</option>
+                <option value="all" @selected($playlistView === 'all')>All</option>
             </select>
             <button class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
                 type="submit">Search</button>
@@ -120,6 +125,11 @@
                                 @if ($playlist->collaborative)
                                     <span class="border border-ef-line px-2 py-1 text-xs text-ef-muted">Collaborative</span>
                                 @endif
+                                @if ($playlist->archived_at)
+                                    <span
+                                        class="border border-ef-accent-strong px-2 py-1 text-xs text-ef-accent-strong">Archived
+                                        locally</span>
+                                @endif
                             </div>
                             <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-ef-muted">
                                 <span>{{ number_format($playlist->items_count) }} imported tracks ·
@@ -142,6 +152,12 @@
                                 <a class="font-semibold text-ef-accent-strong hover:underline"
                                     href="{{ $playlist->spotify_url }}" target="_blank" rel="noreferrer">Open Spotify</a>
                             @endif
+                            <form method="POST" action="{{ route('spotify-playlists.archive', $playlist, false) }}">
+                                @csrf
+                                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                                    {{ $playlist->archived_at ? 'Restore' : 'Archive locally' }}
+                                </button>
+                            </form>
                         </div>
                     </article>
                 </li>
