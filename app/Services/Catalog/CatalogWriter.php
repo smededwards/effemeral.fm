@@ -272,6 +272,13 @@ class CatalogWriter
         }
 
         if ($track instanceof Track && $track->spotify_id !== null) {
+            $lastFmMbid = $data['track_mbid'] ?? null;
+            $lastFmMbidBelongsToAnotherTrack = $lastFmMbid !== null
+                && Track::query()
+                    ->where('lastfm_mbid', $lastFmMbid)
+                    ->where('id', '!=', $track->id)
+                    ->exists();
+
             TrackAlias::query()->updateOrCreate(
                 [
                     'track_id' => $track->id,
@@ -280,11 +287,13 @@ class CatalogWriter
                 ],
                 [
                     'name' => $trackName,
-                    'provider_id' => $data['track_mbid'] ?? null,
+                    'provider_id' => $lastFmMbidBelongsToAnotherTrack ? null : $lastFmMbid,
                 ],
             );
-            $track->lastfm_mbid ??= $data['track_mbid'] ?? null;
-            $track->save();
+
+            if ($track->lastfm_mbid === null && ! $lastFmMbidBelongsToAnotherTrack) {
+                $track->update(['lastfm_mbid' => $lastFmMbid]);
+            }
 
             return $track;
         }

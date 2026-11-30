@@ -77,7 +77,7 @@ class CatalogWriterTest extends TestCase
         /** @var Artist $artist */
         $artist = Artist::query()->create([
             'name' => 'The Kilimanjaro Darkjazz Ensemble',
-            'normalised_name' => 'the kilimanjaro darkjazz ensemble',
+            'normalised_name' => Artist::normaliseName('The Kilimanjaro Darkjazz Ensemble'),
         ]);
         /** @var Album $album */
         $album = Album::query()->create([
@@ -108,6 +108,58 @@ class CatalogWriterTest extends TestCase
             'name' => 'Caravan!',
             'source' => 'lastfm',
             'provider_id' => 'lastfm-track-id',
+        ]);
+    }
+
+    public function test_last_fm_mbid_collision_does_not_overwrite_a_spotify_track_identity(): void
+    {
+        $existingAlbum = Album::query()->create([
+            'title' => 'Last.fm Release',
+            'normalised_title' => 'lastfm release',
+        ]);
+        $existingTrack = $existingAlbum->tracks()->create([
+            'title' => 'Caravan!',
+            'normalised_title' => 'caravan',
+            'lastfm_mbid' => 'lastfm-track-id',
+        ]);
+        $spotifyAlbum = Album::query()->create([
+            'title' => 'Spotify Release',
+            'normalised_title' => 'spotify release',
+            'spotify_id' => 'spotify-album-id',
+        ]);
+        $spotifyTrack = $spotifyAlbum->tracks()->create([
+            'title' => 'Caravan',
+            'normalised_title' => 'caravan',
+            'spotify_id' => 'spotify-track-id',
+        ]);
+        $artist = Artist::query()->create([
+            'name' => 'The Kilimanjaro Darkjazz Ensemble',
+            'normalised_name' => Artist::normaliseName('The Kilimanjaro Darkjazz Ensemble'),
+        ]);
+        $spotifyAlbum->artists()->attach($artist);
+
+        $result = app(CatalogWriter::class)->lastFmScrobble([
+            'artist_name' => $artist->name,
+            'album_name' => $spotifyAlbum->title,
+            'track_name' => 'Caravan!',
+            'track_mbid' => $existingTrack->lastfm_mbid,
+        ]);
+
+        $this->assertSame($spotifyTrack->id, $result?->id);
+        $this->assertDatabaseHas('tracks', [
+            'id' => $existingTrack->id,
+            'lastfm_mbid' => 'lastfm-track-id',
+        ]);
+        $this->assertDatabaseHas('tracks', [
+            'id' => $spotifyTrack->id,
+            'spotify_id' => 'spotify-track-id',
+            'lastfm_mbid' => null,
+        ]);
+        $this->assertDatabaseHas('track_aliases', [
+            'track_id' => $spotifyTrack->id,
+            'source' => 'lastfm',
+            'normalised_name' => 'caravan',
+            'provider_id' => null,
         ]);
     }
 
