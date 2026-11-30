@@ -7,6 +7,7 @@ use App\Models\SpotifyImportRun;
 use App\Models\SpotifySavedAlbum;
 use App\Services\Catalog\CatalogWriter;
 use App\Services\Spotify\SpotifyClient;
+use App\Services\Spotify\SpotifyReleaseDateNormalizer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -33,8 +34,10 @@ class ImportSpotifySavedAlbums implements ShouldQueue
         SpotifyClient $client,
         ?CatalogWriter $catalog = null,
         ?ImportProgress $progress = null,
+        ?SpotifyReleaseDateNormalizer $releaseDateNormalizer = null,
     ): void {
         $catalog ??= app(CatalogWriter::class);
+        $releaseDateNormalizer ??= app(SpotifyReleaseDateNormalizer::class);
         $run = SpotifyImportRun::query()->findOrFail($this->importRunId);
         $resume = in_array($run->status, ['failed', 'running'], true) && (int) $run->next_offset > 0;
         if (! $resume) {
@@ -88,14 +91,17 @@ class ImportSpotifySavedAlbums implements ShouldQueue
                     $catalog->spotifyAlbum($album, $item['added_at'] ?? null);
                     $savedAlbum = SpotifySavedAlbum::query()->firstOrNew(['spotify_album_id' => $albumId]);
                     $wasExisting = $savedAlbum->exists;
+                    $releaseDate = $releaseDateNormalizer->normalize($album['release_date'] ?? null);
                     $savedAlbum->fill([
                         'spotify_uri' => $album['uri'] ?? 'spotify:album:'.$albumId,
                         'spotify_url' => data_get($album, 'external_urls.spotify'),
                         'name' => $album['name'] ?? 'Unknown album',
                         'album_type' => $album['album_type'] ?? 'album',
                         'total_tracks' => $album['total_tracks'] ?? null,
-                        'release_date' => $album['release_date'] ?? null,
-                        'release_date_precision' => $album['release_date_precision'] ?? null,
+                        'release_date' => $releaseDate ?? $savedAlbum->release_date,
+                        'release_date_precision' => $releaseDate === null
+                            ? $savedAlbum->release_date_precision
+                            : ($album['release_date_precision'] ?? null),
                         'primary_artist_id' => data_get($album, 'artists.0.id'),
                         'primary_artist_name' => data_get($album, 'artists.0.name'),
                         'artists' => $album['artists'] ?? [],

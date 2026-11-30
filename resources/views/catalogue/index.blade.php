@@ -48,9 +48,22 @@
                     @endforeach
                 </select>
             </label>
+            <label class="text-sm text-ef-muted">Release type
+                <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text" name="release_type">
+                    @foreach ($releaseTypes as $value => $label)
+                        <option value="{{ $value }}" @selected(($filters['release_type'] ?? 'album') === $value)>
+                            {{ $label }}</option>
+                    @endforeach
+                </select>
+            </label>
             <label class="text-sm text-ef-muted">Release year
-                <input class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text" type="number"
-                    name="year" min="1900" max="2100" value="{{ $filters['year'] ?? '' }}">
+                <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text" name="year">
+                    <option value="">Any release year</option>
+                    @foreach ($releaseYears as $year)
+                        <option value="{{ $year }}" @selected((string) ($filters['year'] ?? '') === (string) $year)>
+                            {{ $year }}</option>
+                    @endforeach
+                </select>
             </label>
             <label class="text-sm text-ef-muted">Listening completion
                 <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text" name="completion">
@@ -60,18 +73,17 @@
                     <option value="complete" @selected(($filters['completion'] ?? '') === 'complete')>Completed</option>
                 </select>
             </label>
-            <label class="flex items-center gap-2 text-sm text-ef-muted">
-                <input type="checkbox" name="include_completed" value="1" @checked(request()->boolean('include_completed'))>
-                <span>Include completed alongside other results</span>
-            </label>
-            <label class="text-sm text-ef-muted">Release type
-                <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
-                    name="release_type">
-                    @foreach ($releaseTypes as $value => $label)
-                        <option value="{{ $value }}" @selected(($filters['release_type'] ?? 'album') === $value)>
+            <label class="text-sm text-ef-muted">Order albums by
+                <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text" name="album_sort">
+                    @foreach ($albumSorts as $value => $label)
+                        <option value="{{ $value }}" @selected(($filters['album_sort'] ?? 'release_newest') === $value)>
                             {{ $label }}</option>
                     @endforeach
                 </select>
+            </label>
+            <label class="flex items-center gap-2 text-sm text-ef-muted">
+                <input type="checkbox" name="include_completed" value="1" @checked(request()->boolean('include_completed'))>
+                <span>Include completed alongside other results</span>
             </label>
             <div class="sm:col-span-2 lg:col-span-3">
                 <button class="rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
@@ -103,7 +115,8 @@
                                 name="destination">
                                 <option value="existing" @selected($albumPlaylists->isNotEmpty())>Add to an existing Effemeral playlist
                                 </option>
-                                <option value="new" @selected($albumPlaylists->isEmpty())>Create a new Effemeral playlist</option>
+                                <option value="new" @selected($albumPlaylists->isEmpty())>Create a new Effemeral playlist
+                                </option>
                             </select>
                         </label>
                         <label class="text-sm text-ef-muted">Existing playlist
@@ -343,16 +356,18 @@
                 <div class="flex flex-wrap items-end gap-3">
                     <span class="text-sm text-ef-muted">{{ number_format($artists->total()) }}
                         {{ $artists->total() === 1 ? 'artist' : 'artists' }}</span>
-                    <form class="flex items-end gap-2" method="GET" action="{{ route('catalogue.index', [], false) }}">
+                    <form class="flex items-end gap-2" method="GET"
+                        action="{{ route('catalogue.index', [], false) }}">
                         <label class="text-sm text-ef-muted" for="artist-sort">Sort artists
-                            <select id="artist-sort" class="mt-1 block rounded-md border-ef-line bg-ef-canvas text-ef-text"
-                                name="artist_sort">
+                            <select id="artist-sort"
+                                class="mt-1 block rounded-md border-ef-line bg-ef-canvas text-ef-text" name="artist_sort">
                                 <option value="recent" @selected($artistSort === 'recent')>Recently added</option>
                                 <option value="updated" @selected($artistSort === 'updated')>Recently updated</option>
                                 <option value="name" @selected($artistSort === 'name')>Alphabetical</option>
                             </select>
                         </label>
-                        <button class="rounded-md border border-ef-line px-3 py-2 text-sm font-medium text-ef-text hover:border-ef-accent"
+                        <button
+                            class="rounded-md border border-ef-line px-3 py-2 text-sm font-medium text-ef-text hover:border-ef-accent"
                             type="submit">Apply</button>
                     </form>
                 </div>

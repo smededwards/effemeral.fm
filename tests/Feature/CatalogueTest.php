@@ -206,6 +206,65 @@ class CatalogueTest extends TestCase
             ->assertSee('Matching Single');
     }
 
+    public function test_catalogue_album_results_support_release_and_catalogue_ordering(): void
+    {
+        $artist = Artist::query()->create([
+            'name' => 'Sorting Artist',
+            'normalised_name' => 'sorting artist',
+        ]);
+        $oldAlbum = Album::query()->create([
+            'title' => 'Older Album',
+            'normalised_title' => 'older album',
+            'album_type' => 'album',
+            'release_date' => '2020-01-01',
+        ]);
+        $newAlbum = Album::query()->create([
+            'title' => 'Newer Album',
+            'normalised_title' => 'newer album',
+            'album_type' => 'album',
+            'release_date' => '2025-01-01',
+        ]);
+        $oldAlbum->artists()->attach($artist->id);
+        $newAlbum->artists()->attach($artist->id);
+        $oldAlbum->tracks()->create([
+            'title' => 'Older track',
+            'normalised_title' => 'older track',
+            'spotify_uri' => 'spotify:track:older',
+        ]);
+        $newAlbum->tracks()->create([
+            'title' => 'Newer track',
+            'normalised_title' => 'newer track',
+            'spotify_uri' => 'spotify:track:newer',
+        ]);
+
+        $newAlbum->forceFill(['created_at' => now()->subDay()])->saveQuietly();
+        $oldAlbum->forceFill(['created_at' => now()->subDays(2)])->saveQuietly();
+
+        $newestResponse = $this->get(route('catalogue.index', ['filter' => 1]));
+        $this->assertSame($newAlbum->id, $newestResponse->viewData('filteredAlbums')->first()->id);
+        $releaseYears = $newestResponse->viewData('releaseYears');
+        $this->assertSame(now()->year, $releaseYears[0]);
+        $this->assertSame(2020, end($releaseYears));
+
+        $oldestResponse = $this->get(route('catalogue.index', [
+            'filter' => 1,
+            'album_sort' => 'release_oldest',
+        ]));
+        $this->assertSame($oldAlbum->id, $oldestResponse->viewData('filteredAlbums')->first()->id);
+
+        $titleResponse = $this->get(route('catalogue.index', [
+            'filter' => 1,
+            'album_sort' => 'title',
+        ]));
+        $this->assertSame($newAlbum->id, $titleResponse->viewData('filteredAlbums')->first()->id);
+
+        $addedResponse = $this->get(route('catalogue.index', [
+            'filter' => 1,
+            'album_sort' => 'added_newest',
+        ]));
+        $this->assertSame($newAlbum->id, $addedResponse->viewData('filteredAlbums')->first()->id);
+    }
+
     public function test_catalogue_styles_page_browses_accepted_genres(): void
     {
         $artist = Artist::query()->create([
