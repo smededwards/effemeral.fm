@@ -133,6 +133,25 @@ class MusicBrainzClient
     }
 
     /**
+     * Fetch an existing MusicBrainz genre by its provider identifier.
+     *
+     * @return array{musicbrainz_mbid: string, name: string}|null The genre metadata.
+     */
+    public function genreMetadata(string $musicbrainzMbid): ?array
+    {
+        $payload = $this->get('genre/'.rawurlencode($musicbrainzMbid), ['fmt' => 'json']);
+
+        if ($payload === null || ! is_string($payload['id'] ?? null) || ! is_string($payload['name'] ?? null)) {
+            return null;
+        }
+
+        return [
+            'musicbrainz_mbid' => $payload['id'],
+            'name' => trim($payload['name']),
+        ];
+    }
+
+    /**
      * Keep release groups that can classify an existing catalogue record.
      *
      * @param  array<string, mixed>  $group  The MusicBrainz release group.

@@ -18,7 +18,7 @@ class Genre extends Model
     /** EFMID entity type used in generated identifiers. */
     protected const EFM_TYPE = 'GEN';
 
-    protected $fillable = ['name', 'normalised_name'];
+    protected $fillable = ['name', 'normalised_name', 'musicbrainz_mbid'];
 
     protected function name(): Attribute
     {
