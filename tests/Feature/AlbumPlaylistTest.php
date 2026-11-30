@@ -59,6 +59,17 @@ class AlbumPlaylistTest extends TestCase
             ->assertDontSee('Browse Spotify Archive');
     }
 
+    public function test_playlist_workflow_stacks_before_wide_desktop_layout(): void
+    {
+        $playlist = AlbumPlaylist::query()->create(['name' => 'Responsive Queue']);
+
+        $this->get(route('album-playlists.show', $playlist))
+            ->assertOk()
+            ->assertSee('xl:grid-cols-2', false)
+            ->assertSee('xl:border-l', false)
+            ->assertSee('sm:ml-auto', false);
+    }
+
     public function test_user_can_delete_a_playlist_without_deleting_the_spotify_destination(): void
     {
         $playlist = AlbumPlaylist::query()->create([
