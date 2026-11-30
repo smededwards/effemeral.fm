@@ -7,6 +7,7 @@ use App\Models\Artist;
 use App\Models\SpotifyAlbumCollection;
 use App\Models\Track;
 use App\Models\TrackAlias;
+use App\Services\Spotify\SpotifyReleaseDateNormalizer;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
@@ -21,7 +22,10 @@ class CatalogWriter
      *
      * @param  CatalogIdentityWriter  $identityWriter  The provider identity writer.
      */
-    public function __construct(private readonly CatalogIdentityWriter $identityWriter) {}
+    public function __construct(
+        private readonly CatalogIdentityWriter $identityWriter,
+        private readonly SpotifyReleaseDateNormalizer $releaseDateNormalizer,
+    ) {}
 
     /**
      * Upsert a Spotify album and its credited artists, tracks, and membership.
@@ -51,6 +55,7 @@ class CatalogWriter
             ->whereHas('artists', fn ($query) => $query->where('normalised_name', $primaryArtist))
             ->first();
         $album ??= new Album;
+        $releaseDate = $this->releaseDateNormalizer->normalize($albumData['release_date'] ?? null);
         $album->fill([
             'title' => $title,
             'normalised_title' => $normalisedTitle,
@@ -59,8 +64,10 @@ class CatalogWriter
             'spotify_uri' => $albumData['uri'] ?? null,
             'spotify_url' => data_get($albumData, 'external_urls.spotify'),
             'total_tracks' => $albumData['total_tracks'] ?? null,
-            'release_date' => $albumData['release_date'] ?? null,
-            'release_date_precision' => $albumData['release_date_precision'] ?? null,
+            'release_date' => $releaseDate ?? $album->release_date,
+            'release_date_precision' => $releaseDate === null
+                ? $album->release_date_precision
+                : ($albumData['release_date_precision'] ?? null),
             'cover_image_url' => data_get($albumData, 'images.0.url'),
         ]);
         $album->save();

@@ -10,6 +10,7 @@ use App\Models\Scrobble;
 use App\Models\SpotifySavedAlbum;
 use App\Services\Recommendations\RecommendationListeningWindow;
 use App\Services\Search\SearchTermNormalizer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,19 @@ class CataloguePageService
         'live' => 'Live releases',
         'compilation' => 'Compilations',
         'all' => 'All release types',
+    ];
+
+    /**
+     * The album ordering options exposed by the catalogue filter.
+     *
+     * @var array<string, string>
+     */
+    private const ALBUM_SORTS = [
+        'release_newest' => 'Newest release',
+        'release_oldest' => 'Oldest release',
+        'added_newest' => 'Recently added',
+        'title' => 'Title',
+        'relevance' => 'Relevance and edition quality',
     ];
 
     /**
@@ -64,6 +78,37 @@ class CataloguePageService
     public function releaseTypes(): array
     {
         return self::RELEASE_TYPES;
+    }
+
+    /**
+     * Return the album ordering options available to the catalogue filter.
+     *
+     * @return array<string, string> The album ordering options.
+     */
+    public function albumSorts(): array
+    {
+        return self::ALBUM_SORTS;
+    }
+
+    /**
+     * Return the release years available to the catalogue filter.
+     *
+     * @return array<int, int> Years ordered from newest to oldest.
+     */
+    public function releaseYears(): array
+    {
+        $oldestReleaseDate = Album::query()
+            ->whereNotNull('release_date')
+            ->where('release_date', '>=', '1900')
+            ->where('release_date', '<=', now()->year.'-12-31')
+            ->orderBy('release_date')
+            ->value('release_date');
+        $oldestYear = (int) substr((string) $oldestReleaseDate, 0, 4);
+        $oldestYear = $oldestYear >= 1900 && $oldestYear <= now()->year
+            ? $oldestYear
+            : now()->year;
+
+        return array_reverse(range($oldestYear, now()->year));
     }
 
     /**
@@ -123,13 +168,15 @@ class CataloguePageService
             'year' => ['nullable', 'integer', 'between:1900,2100'],
             'completion' => ['nullable', 'in:incomplete,partial,complete'],
             'release_type' => ['nullable', Rule::in(array_keys(self::RELEASE_TYPES))],
+            'album_sort' => ['nullable', Rule::in(array_keys(self::ALBUM_SORTS))],
             'include_non_albums' => ['nullable', 'boolean'],
         ]);
         $filters['release_type'] = $filters['release_type']
             ?? (empty($filters['include_non_albums']) ? 'album' : 'all');
+        $filters['album_sort'] = $filters['album_sort'] ?? 'release_newest';
         $filteredAlbums = null;
 
-        if ($request->hasAny(['filter', 'genre', 'country', 'year', 'completion', 'include_completed', 'release_type', 'include_non_albums'])) {
+        if ($request->hasAny(['filter', 'genre', 'country', 'year', 'completion', 'include_completed', 'release_type', 'album_sort', 'include_non_albums'])) {
             $catalogueQuery = Album::query()
                 ->withCount('releaseTracks as tracks_count')
                 ->whereHas('releaseTracks')
@@ -169,14 +216,8 @@ class CataloguePageService
                 ->fromSub($completionQuery, 'albums')
                 ->with(['artists.acceptedGenres', 'artists'])
                 ->when(isset($filters['completion']), fn ($query) => $query->where('completion_status', $filters['completion']))
-                ->when(! isset($filters['completion']) && ! $request->boolean('include_completed'), fn ($query) => $query->where('completion_status', '!=', 'complete'))
-                ->orderByRaw("CASE
-                    WHEN LOWER(title) LIKE '%anniversary%' THEN 3
-                    WHEN LOWER(title) LIKE '%deluxe%' OR LOWER(title) LIKE '%expanded%' OR LOWER(title) LIKE '%special edition%' OR LOWER(title) LIKE '%bonus track%' THEN 2
-                    WHEN LOWER(title) LIKE '%remaster%' THEN 1
-                    ELSE 0
-                END")
-                ->orderBy('title');
+                ->when(! isset($filters['completion']) && ! $request->boolean('include_completed'), fn ($query) => $query->where('completion_status', '!=', 'complete'));
+            $this->sortAlbums($albumQuery, $filters['album_sort']);
             $filteredAlbums = $albumQuery->paginate(24)->withQueryString();
             $filteredAlbums->getCollection()->each(function (Album $album): void {
                 $album->setAttribute('completion_summary', (int) $album->getAttribute('heard_tracks').' of '.($album->total_tracks ?? $album->tracks_count).' tracks heard');
@@ -191,6 +232,8 @@ class CataloguePageService
             'filteredAlbums' => $filteredAlbums,
             'catalogueGenres' => $this->genres(),
             'releaseTypes' => $this->releaseTypes(),
+            'albumSorts' => $this->albumSorts(),
+            'releaseYears' => $this->releaseYears(),
             'catalogueCountries' => Artist::query()->whereNotNull('country_code')->distinct()->orderBy('country_code')->pluck('country_code'),
             'albumPlaylists' => AlbumPlaylist::query()->orderBy('name')->get(['id', 'name']),
             'recommendationListeningWindows' => $this->recommendationListeningWindow->options(),
@@ -202,5 +245,35 @@ class CataloguePageService
                 ? Album::query()->with('artists.acceptedGenres', 'releaseTracks')->find($albumId)
                 : null,
         ];
+    }
+
+    /**
+     * Apply the selected ordering to a filtered album query.
+     *
+     * @param  Builder  $query  The filtered album query.
+     * @param  string  $sort  The validated ordering key.
+     */
+    private function sortAlbums(Builder $query, string $sort): void
+    {
+        match ($sort) {
+            'release_oldest' => $query
+                ->orderByRaw('CASE WHEN release_date IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('release_date')
+                ->orderBy('title'),
+            'added_newest' => $query->orderByDesc('created_at')->orderBy('title'),
+            'title' => $query->orderBy('title'),
+            'relevance' => $query
+                ->orderByRaw("CASE
+                    WHEN LOWER(title) LIKE '%anniversary%' THEN 3
+                    WHEN LOWER(title) LIKE '%deluxe%' OR LOWER(title) LIKE '%expanded%' OR LOWER(title) LIKE '%special edition%' OR LOWER(title) LIKE '%bonus track%' THEN 2
+                    WHEN LOWER(title) LIKE '%remaster%' THEN 1
+                    ELSE 0
+                END")
+                ->orderBy('title'),
+            default => $query
+                ->orderByRaw('CASE WHEN release_date IS NULL THEN 1 ELSE 0 END')
+                ->orderByDesc('release_date')
+                ->orderBy('title'),
+        };
     }
 }

@@ -64,7 +64,8 @@
                                 {{ $albumPlaylist->albums_count . ' ' . ($albumPlaylist->albums_count === 1 ? 'album' : 'albums') . ' · Status: ' . ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) . ($albumPlaylist->spotify_synced_at ? ' · Synced ' . $albumPlaylist->spotify_synced_at->format('Y.m.d H:i') : '') }}
                             </p>
                             @if ($albumPlaylist->spotify_sync_error)
-                                <p class="mt-2 text-sm text-red-300">Spotify sync failed. Review this playlist before retrying:
+                                <p class="mt-2 text-sm text-red-300">Spotify sync failed. Review this playlist before
+                                    retrying:
                                     {{ $albumPlaylist->spotify_sync_error }}</p>
                             @endif
                         </div>
