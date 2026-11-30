@@ -338,18 +338,16 @@
                 <div class="flex flex-wrap items-end gap-3">
                     <span class="text-sm text-ef-muted">{{ number_format($artists->total()) }}
                         {{ $artists->total() === 1 ? 'artist' : 'artists' }}</span>
-                    <form class="flex items-end gap-2" method="GET"
-                        action="{{ route('catalogue.index', [], false) }}">
+                    <form class="flex items-end gap-2" method="GET" action="{{ route('catalogue.index', [], false) }}">
                         <label class="text-sm text-ef-muted" for="artist-sort">Sort artists
-                            <select id="artist-sort"
-                                class="mt-1 block rounded-md border-ef-line bg-ef-canvas text-ef-text" name="artist_sort">
+                            <select id="artist-sort" class="mt-1 block rounded-md border-ef-line bg-ef-canvas text-ef-text"
+                                name="artist_sort">
                                 <option value="recent" @selected($artistSort === 'recent')>Recently added</option>
                                 <option value="updated" @selected($artistSort === 'updated')>Recently updated</option>
                                 <option value="name" @selected($artistSort === 'name')>Alphabetical</option>
                             </select>
                         </label>
-                        <button
-                            class="rounded-md border border-ef-line px-3 py-2 text-sm font-medium text-ef-text hover:border-ef-accent"
+                        <button class="rounded-md border border-ef-line px-3 py-2 text-sm font-medium text-ef-text hover:border-ef-accent"
                             type="submit">Apply</button>
                     </form>
                 </div>
