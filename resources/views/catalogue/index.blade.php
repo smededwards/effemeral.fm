@@ -109,19 +109,18 @@
             @if ($filteredAlbums->isNotEmpty())
                 <form class="mt-5" method="POST" action="{{ route('album-playlists.albums.bulk-store', [], false) }}">
                     @csrf
-                    <div class="mb-5 grid gap-3 rounded-lg border border-ef-line p-4 sm:grid-cols-3">
+                    <div class="mb-5 grid gap-3 rounded-lg border border-ef-line p-4 sm:grid-cols-2 lg:grid-cols-3">
                         <label class="text-sm text-ef-muted">Destination
                             <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
-                                name="destination">
-                                <option value="existing" @selected($albumPlaylists->isNotEmpty())>Add to an existing Effemeral playlist
-                                </option>
-                                <option value="new" @selected($albumPlaylists->isEmpty())>Create a new Effemeral playlist
-                                </option>
+                                name="destination" data-catalogue-playlist-destination>
+                                <option value="new" selected>Create a new Effemeral playlist</option>
+                                <option value="existing">Add to an existing Effemeral playlist</option>
                             </select>
                         </label>
-                        <label class="text-sm text-ef-muted">Existing playlist
+                        <label class="text-sm text-ef-muted" data-catalogue-existing-playlist hidden aria-hidden="true">
+                            Existing playlist
                             <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
-                                name="playlist_id">
+                                name="playlist_id" disabled>
                                 <option value="">Choose playlist</option>
                                 @foreach ($albumPlaylists as $playlist)
                                     <option value="{{ $playlist->id }}">{{ $playlist->name }}</option>

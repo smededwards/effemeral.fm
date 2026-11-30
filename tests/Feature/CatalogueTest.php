@@ -204,6 +204,16 @@ class CatalogueTest extends TestCase
             ->assertOk()
             ->assertSee('Matching Album')
             ->assertSee('Matching Single');
+
+        $this->get(route('catalogue.index', [
+            'filter' => 1,
+        ]))
+            ->assertOk()
+            ->assertSee('value="new" selected', false)
+            ->assertSee('data-catalogue-playlist-destination', false)
+            ->assertSee('data-catalogue-existing-playlist', false)
+            ->assertSee('hidden aria-hidden="true"', false)
+            ->assertSee('New playlist name');
     }
 
     public function test_catalogue_album_results_support_release_and_catalogue_ordering(): void

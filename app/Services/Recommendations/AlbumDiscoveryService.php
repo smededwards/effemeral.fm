@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Services\Recommendations;
+
+use App\Models\Album;
+use App\Models\Artist;
+use App\Models\Scrobble;
+use App\Models\SpotifySavedAlbum;
+use App\Models\Track;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
+
+/**
+ * Ranks existing catalogue albums for a reviewable discovery draft.
+ */
+class AlbumDiscoveryService
+{
+    /**
+     * Create the discovery service.
+     *
+     * @param  RecommendationListeningWindow  $listeningWindow  The listening-window resolver.
+     */
+    public function __construct(private readonly RecommendationListeningWindow $listeningWindow) {}
+
+    /**
+     * Find incomplete albums matching a discovery context.
+     *
+     * @param  Album|Artist  $context  The selected album or artist.
+     * @param  string  $genre  The normalised genre to match.
+     * @param  int  $year  The requested release year.
+     * @param  string  $window  The listening window used to exclude completed albums.
+     * @return Collection<int, array{album: Album, saved_album: SpotifySavedAlbum|null, heard: int, total: int, percentage: int, score: int, match_reason: string}> The ranked candidates.
+     */
+    public function discover(Album|Artist $context, string $genre, int $year, string $window): Collection
+    {
+        $contextArtistIds = $this->contextArtistIds($context);
+        $contextGenres = $this->contextGenres($context);
+        $heardTrackIds = $this->heardTrackIds($window);
+        $albums = Album::query()
+            ->with(['artists.acceptedGenres', 'releaseTracks'])
+            ->where('release_date', 'like', $year.'%')
+            ->whereHas('releaseTracks')
+            ->whereDoesntHave('artists', fn ($query) => $query->whereIn('artists.id', $contextArtistIds))
+            ->where(function ($query): void {
+                $query
+                    ->whereIn('canonical_release_type', ['album', 'ep'])
+                    ->orWhere(function ($query): void {
+                        $query->whereNull('canonical_release_type')
+                            ->where(function ($query): void {
+                                $query->whereNull('album_type')
+                                    ->orWhereIn('album_type', ['album', 'ep']);
+                            });
+                    });
+            })
+            ->get();
+        $savedAlbums = SpotifySavedAlbum::query()
+            ->whereIn('spotify_album_id', $albums->pluck('spotify_id')->filter())
+            ->get()
+            ->keyBy('spotify_album_id');
+
+        return $albums
+            ->map(function (Album $album) use ($contextGenres, $genre, $heardTrackIds, $savedAlbums, $year): ?array {
+                /** @var EloquentCollection<int, Artist> $artists */
+                $artists = $album->getRelation('artists');
+                /** @var EloquentCollection<int, Track> $tracks */
+                $tracks = $album->getRelation('releaseTracks');
+                $albumGenres = $artists->flatMap(fn (Artist $artist) => $artist->acceptedGenres->pluck('normalised_name'))
+                    ->unique()
+                    ->values();
+
+                if (! $albumGenres->contains($genre)) {
+                    return null;
+                }
+
+                $savedAlbum = $savedAlbums->get($album->spotify_id);
+                $heard = $tracks->filter(fn (Track $track): bool => $heardTrackIds->has($track->id))->count();
+                if ($savedAlbum?->completion_override === true
+                    || ($album->total_tracks !== null && $tracks->count() !== $album->total_tracks)
+                    || ($savedAlbum?->completion_override !== false && $heard === $tracks->count())) {
+                    return null;
+                }
+
+                $percentage = (int) floor(($heard / $tracks->count()) * 100);
+                $spotifyTracks = $tracks->filter(fn (Track $track): bool => $this->hasSpotifyIdentity($track))->count();
+                $contextGenreMatch = $albumGenres
+                    ->intersect($contextGenres)
+                    ->reject(fn (string $name): bool => $name === $genre)
+                    ->isNotEmpty();
+                $score = 50 + ($contextGenreMatch ? 10 : 0) + 20 + max(0, 20 - (int) floor($percentage / 5));
+                $score += $spotifyTracks === $tracks->count() ? 10 : ($spotifyTracks > 0 ? 5 : 0);
+
+                return [
+                    'album' => $album,
+                    'saved_album' => $savedAlbum,
+                    'heard' => $heard,
+                    'total' => $tracks->count(),
+                    'percentage' => $percentage,
+                    'score' => $score,
+                    'match_reason' => $this->matchReason(
+                        $genre,
+                        $year,
+                        $heard,
+                        $tracks->count(),
+                        $spotifyTracks,
+                        $contextGenreMatch,
+                        $score,
+                    ),
+                ];
+            })
+            ->filter()
+            ->sortBy(fn (array $candidate): string => sprintf('%03d-%s', 100 - $candidate['score'], $candidate['album']->title))
+            ->take(10)
+            ->values();
+    }
+
+    /**
+     * Resolve the artists that define the discovery context.
+     *
+     * @param  Album|Artist  $context  The selected album or artist.
+     * @return list<int> The context artist IDs.
+     */
+    private function contextArtistIds(Album|Artist $context): array
+    {
+        if ($context instanceof Artist) {
+            return [$context->id];
+        }
+
+        return $context->artists->modelKeys();
+    }
+
+    /**
+     * Resolve the styles attached to the discovery context.
+     *
+     * @param  Album|Artist  $context  The selected album or artist.
+     * @return Collection<int, string> The normalised context styles.
+     */
+    private function contextGenres(Album|Artist $context): Collection
+    {
+        $artists = $context instanceof Artist ? collect([$context]) : $context->artists;
+
+        return $artists
+            ->flatMap(fn (Artist $artist) => $artist->acceptedGenres->pluck('normalised_name'))
+            ->unique()
+            ->values();
+    }
+
+    /**
+     * Resolve track IDs heard within the selected listening window.
+     *
+     * @param  string  $window  The requested listening window.
+     * @return Collection<int, int> Heard canonical track IDs keyed for lookup.
+     */
+    private function heardTrackIds(string $window): Collection
+    {
+        return Scrobble::query()
+            ->whereNotNull('track_id')
+            ->when($this->listeningWindow->cutoff($window), fn ($query, $cutoff) => $query->where('listened_at', '>=', $cutoff))
+            ->pluck('track_id')
+            ->flip();
+    }
+
+    /**
+     * Determine whether a canonical track can be used by Spotify.
+     *
+     * @param  Track  $track  The canonical track to inspect.
+     * @return bool Whether the track has a Spotify identity.
+     */
+    private function hasSpotifyIdentity(Track $track): bool
+    {
+        return is_string($track->spotify_uri) && str_starts_with($track->spotify_uri, 'spotify:track:')
+            || is_string($track->spotify_id) && $track->spotify_id !== '';
+    }
+
+    /**
+     * Explain the signals used to rank a candidate.
+     *
+     * @param  string  $genre  The matching genre.
+     * @param  int  $year  The matching release year.
+     * @param  int  $heard  The number of heard tracks.
+     * @param  int  $total  The total canonical track count.
+     * @param  int  $spotifyTracks  The number of Spotify-linked tracks.
+     * @param  bool  $contextGenreMatch  Whether another context genre also matched.
+     * @param  int  $score  The deterministic candidate score.
+     * @return string The human-readable match explanation.
+     */
+    private function matchReason(
+        string $genre,
+        int $year,
+        int $heard,
+        int $total,
+        int $spotifyTracks,
+        bool $contextGenreMatch,
+        int $score,
+    ): string {
+        $spotify = $spotifyTracks === $total
+            ? 'Spotify tracks complete'
+            : ($spotifyTracks > 0 ? $spotifyTracks.' of '.$total.' Spotify tracks' : 'No Spotify tracks');
+        $context = $contextGenreMatch ? ' · Related to the selected style' : '';
+
+        return 'Score: '.$score.' · Genre: '.$genre.' · Release year: '.$year.' · '
+            .($total - $heard).' of '.$total.' tracks unheard · '.$spotify.$context;
+    }
+}

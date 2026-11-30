@@ -1,4 +1,5 @@
 import './catalogue-selection';
+import './catalogue-playlist-destination';
 import './playlist-album-selection';
 import './confirmations';
 
