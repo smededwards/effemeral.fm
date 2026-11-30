@@ -133,8 +133,9 @@
                             <ul class="divide-y divide-ef-line">
                                 @foreach ($albums as $album)
                                     <li class="flex items-start gap-3 py-4">
-                                        <input class="playlist-album-checkbox mt-1" id="playlist-album-{{ $album->id }}"
-                                            type="checkbox" name="album_ids[]" value="{{ $album->id }}">
+                                        <input class="playlist-album-checkbox mt-1"
+                                            id="playlist-album-{{ $album->id }}" type="checkbox" name="album_ids[]"
+                                            value="{{ $album->id }}">
                                         <label class="min-w-0 flex-1 cursor-pointer"
                                             for="playlist-album-{{ $album->id }}">
                                             <span class="font-semibold">{{ $album->displayTitle() }}</span>

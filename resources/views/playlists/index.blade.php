@@ -17,7 +17,8 @@
             <div>
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">New playlist</p>
                 <h2 id="create-playlist" class="mt-2 text-2xl font-semibold">Create an album playlist</h2>
-                <p class="mt-2 text-sm text-ef-muted">Add albums, set the order, and review the Spotify sync when it is ready.
+                <p class="mt-2 text-sm text-ef-muted">Add albums, set the order, and review the Spotify sync when it is
+                    ready.
                 </p>
             </div>
             <form class="flex w-full sm:w-auto" method="POST" action="{{ route('album-playlists.store', [], false) }}">
