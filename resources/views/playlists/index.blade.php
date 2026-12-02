@@ -19,7 +19,7 @@
         </div>
         <form method="POST" action="{{ route('album-playlists.store', [], false) }}">
             @csrf
-            <button class="archive-primary-action" type="submit">Create playlist <span aria-hidden="true">→</span></button>
+            <x-ui.button variant="primary" type="submit">Create playlist <span aria-hidden="true">→</span></x-ui.button>
         </form>
     </section>
 
@@ -55,7 +55,7 @@
                 <option value="archived" @selected($playlistView === 'archived')>Archived playlists</option>
                 <option value="all" @selected($playlistView === 'all')>All playlists</option>
             </select>
-            <button class="archive-filter-action" type="submit">Apply filters</button>
+            <x-ui.button variant="default" type="submit">Apply filters</x-ui.button>
             @if ($playlistSearch !== '' || $playlistSort !== 'recent' || $playlistView !== 'active')
                 <a class="archive-filter-reset" href="{{ route('playlists.index', [], false) }}">Clear filters</a>
             @endif
@@ -86,7 +86,7 @@
                                         href="{{ route('album-playlists.show', $albumPlaylist, false) }}">{{ $albumPlaylist->name }}</a>
                                 </h3>
                                 @if ($albumPlaylist->is_pinned)
-                                    <span class="playlist-state playlist-state--pinned">Pinned</span>
+                                    <x-ui.badge variant="accent">Pinned</x-ui.badge>
                                 @endif
                             </div>
                             <p>{{ $albumPlaylist->albums_count }}
@@ -105,8 +105,14 @@
                             </div>
                         </div>
                         <div class="playlist-row-controls">
-                            <span
-                                class="playlist-state playlist-state--{{ $playlistState }}">{{ $playlistStateLabel }}</span>
+                            @php
+                                $playlistBadgeVariant = match ($playlistState) {
+                                    'synced' => 'accent',
+                                    'syncing', 'attention' => 'warning',
+                                    default => 'default',
+                                };
+                            @endphp
+                            <x-ui.badge variant="{{ $playlistBadgeVariant }}">{{ $playlistStateLabel }}</x-ui.badge>
                             <div class="playlist-row-actions">
                                 <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
                                     @csrf

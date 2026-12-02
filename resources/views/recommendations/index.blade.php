@@ -12,7 +12,7 @@
             href="{{ route('recommendations.audit', [], false) }}">Audit Playlists →</a>
     </header>
 
-    <section class="border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="incomplete-albums-heading">
+    <section class="ef-card p-6 sm:p-8" aria-labelledby="incomplete-albums-heading">
         <div class="flex flex-col gap-4 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Next Listens</p>
@@ -25,17 +25,14 @@
                     action="{{ route('recommendations.index', [], false) }}">
                     <x-recommendation-listening-dial id="recommendation-listening-window" :windows="$recommendationListeningWindows"
                         :selected="$selectedListeningWindow" />
-                    <button
-                        class="border border-ef-line px-4 py-3 text-sm font-semibold text-ef-text hover:border-ef-accent-line"
-                        type="submit">Apply period</button>
+                    <x-ui.button variant="default" type="submit">Apply period</x-ui.button>
                 </form>
                 <form method="POST" action="{{ route('recommendations.generate', [], false) }}">
                     @csrf
                     <input type="hidden" name="listened_within"
                         data-listening-window-target="recommendation-listening-window"
                         value="{{ $selectedListeningWindow }}">
-                    <button class="bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                        type="submit">Generate Draft</button>
+                    <x-ui.button variant="primary" type="submit">Generate Draft</x-ui.button>
                 </form>
             </div>
         </div>
@@ -78,7 +75,7 @@
         </ol>
     </section>
 
-    <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="latest-draft-heading">
+    <section class="ef-card ef-card--raised p-6 sm:p-8" aria-labelledby="latest-draft-heading">
         <div class="flex flex-col gap-3 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-muted">Latest work</p>

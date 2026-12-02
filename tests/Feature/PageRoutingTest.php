@@ -58,6 +58,9 @@ class PageRoutingTest extends TestCase
             ->assertSee('>Spotify Archive</a>', false)
             ->assertSee('>Sources</a>', false)
             ->assertSee('>Settings</a>', false)
+            ->assertSee('data-sidebar-toggle', false)
+            ->assertSee('aria-controls="archive-sidebar-panel"', false)
+            ->assertSee('data-sidebar-panel', false)
             ->assertSee('<link rel="manifest" href="/site.webmanifest">', false)
             ->assertSee('href="/favicon-32x32.png"', false);
 

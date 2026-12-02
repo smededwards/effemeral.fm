@@ -8,9 +8,9 @@
             <p class="mt-5 max-w-2xl text-lg leading-8 text-ef-muted">Build lists around full albums, arrange them in
                 Effemeral, then review and sync them to Spotify when you’re ready.</p>
         </div>
-        <a class="inline-flex w-fit items-center border border-ef-accent bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink transition hover:bg-ef-accent-hover"
-            href="{{ route('catalogue.index', [], false) }}">Discover Albums <span class="ml-4"
-                aria-hidden="true">→</span></a>
+        <x-ui.link variant="primary" class="w-fit" href="{{ route('catalogue.index', [], false) }}">Discover Albums
+            <span aria-hidden="true">→</span>
+        </x-ui.link>
     </header>
 
     @if (session('success'))
@@ -21,7 +21,7 @@
         <p class="border border-red-700 bg-ef-surface p-4 text-sm text-ef-text" role="alert">{{ session('error') }}</p>
     @endif
 
-    <dl class="grid border-y border-ef-line bg-ef-surface sm:grid-cols-2">
+    <x-ui.card class="grid sm:grid-cols-2">
         <div class="border-b border-ef-line p-5 sm:border-r sm:border-b-0">
             <dt class="text-xs font-semibold tracking-[0.18em] text-ef-muted uppercase">Effemeral Playlists</dt>
             <dd class="mt-3 text-4xl font-semibold tabular-nums tracking-[-0.04em]">{{ number_format($playlistCount) }}</dd>
@@ -33,7 +33,7 @@
             </dd>
             <dd class="mt-1 text-sm text-ef-muted">Album placements across your playlists</dd>
         </div>
-    </dl>
+    </x-ui.card>
 
     <section class="border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="saved-playlists-heading">
         <div class="flex flex-col gap-5 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
@@ -44,9 +44,7 @@
             </div>
             <form class="flex w-full sm:w-auto" method="POST" action="{{ route('album-playlists.store', [], false) }}">
                 @csrf
-                <button
-                    class="whitespace-nowrap bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Create playlist</button>
+                <x-ui.button variant="primary" type="submit">Create playlist</x-ui.button>
             </form>
         </div>
 

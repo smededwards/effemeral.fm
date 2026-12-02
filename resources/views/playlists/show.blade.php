@@ -21,19 +21,14 @@
                             class="playlist-name-input font-serif text-4xl font-semibold leading-tight tracking-[-0.04em] text-ef-text"
                             type="text" name="name" maxlength="100" value="{{ old('name', $albumPlaylist->name) }}"
                             required>
-                        <button
-                            class="border border-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-strong hover:bg-ef-accent-wash"
-                            type="submit">Save</button>
-                        <button
-                            class="border border-ef-line px-4 py-2 text-sm font-semibold text-ef-muted hover:border-ef-accent hover:text-ef-text"
-                            type="button" data-playlist-name-cancel>Cancel</button>
+                        <x-ui.button variant="default" size="sm" type="submit">Save</x-ui.button>
+                        <x-ui.button variant="ghost" size="sm" type="button"
+                            data-playlist-name-cancel>Cancel</x-ui.button>
                     </form>
                     <form class="contents" method="POST"
                         action="{{ route('album-playlists.name.refresh', $albumPlaylist, false) }}">
                         @csrf
-                        <button
-                            class="border border-ef-line px-4 py-2 text-sm font-semibold text-ef-muted hover:border-ef-accent hover:text-ef-text"
-                            type="submit">Refresh</button>
+                        <x-ui.button variant="ghost" size="sm" type="submit">Refresh</x-ui.button>
                     </form>
                 </div>
             </div>
@@ -76,7 +71,7 @@
             {{ session('success') }}</p>
     @endif
 
-    <section class="border border-ef-line bg-ef-surface p-5 sm:p-6" aria-labelledby="playlist-workflow">
+    <section class="ef-card p-5 sm:p-6" aria-labelledby="playlist-workflow">
         <header class="border-b border-ef-line pb-5">
             <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Playlist Workflow</p>
             <h2 id="playlist-workflow" class="mt-2 text-2xl font-semibold">Build This Playlist</h2>
@@ -101,9 +96,7 @@
                         action="{{ route('album-playlists.discover', $albumPlaylist, false) }}">
                         @csrf
                         <x-recommendation-listening-dial id="playlist-listening-window" :windows="$recommendationListeningWindows" />
-                        <button
-                            class="bg-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                            type="submit">Suggest related albums</button>
+                        <x-ui.button variant="primary" size="sm" type="submit">Suggest related albums</x-ui.button>
                     </form>
                 @endif
             </div>
@@ -130,8 +123,7 @@
                             <option value="recently_added" @selected($sort === 'recently_added')>Recently added</option>
                         </select>
                     </label>
-                    <button class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                        type="submit">Search Catalogue</button>
+                    <x-ui.button variant="primary" type="submit">Search Catalogue</x-ui.button>
                 </form>
                 @if ($search !== '')
                     <div
@@ -152,9 +144,8 @@
                                     <input id="playlist-select-all" type="checkbox" data-playlist-select-all>
                                     <span>Select all albums on this page</span>
                                 </label>
-                                <button
-                                    class="bg-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                                    type="submit">Add selected albums</button>
+                                <x-ui.button variant="primary" size="sm" type="submit">Add selected
+                                    albums</x-ui.button>
                             </div>
                             <p class="mt-3 text-xs text-ef-muted">Showing up to 50 results. Duplicate editions are grouped
                                 with the original preferred. Refine your search for more focused results.</p>
@@ -177,9 +168,8 @@
                                     </li>
                                 @endforeach
                             </ul>
-                            <button
-                                class="mt-4 bg-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                                type="submit">Add selected albums</button>
+                            <x-ui.button class="mt-4" variant="primary" size="sm" type="submit">Add selected
+                                albums</x-ui.button>
                         </form>
                     @else
                         <p class="mt-4 text-sm text-ef-muted">No matching albums found in the catalogue.</p>
