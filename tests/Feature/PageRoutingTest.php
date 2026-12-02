@@ -50,7 +50,7 @@ class PageRoutingTest extends TestCase
 
         $this->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('aria-hidden="true">♪</span>', false)
+            ->assertSee('aria-hidden="true">EFM</span>', false)
             ->assertSee('>Home</a>', false)
             ->assertSee('>Playlists</a>', false)
             ->assertSee('>Explore</a>', false)

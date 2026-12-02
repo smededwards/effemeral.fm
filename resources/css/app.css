@@ -5,27 +5,27 @@
 
 :root {
     color-scheme: dark;
-    --ef-canvas: #0c110d;
-    --ef-surface: #141a16;
-    --ef-surface-raised: #1c241f;
-    --ef-line: #34443b;
-    --ef-text: #ffffff;
-    --ef-muted: #c8d4c8;
-    --ef-accent: #008d63;
-    --ef-accent-hover: #00a978;
-    --ef-accent-strong: #00a978;
-    --ef-accent-soft: #ffffff;
-    --ef-accent-ink: #0c110d;
-    --ef-accent-line: #53644f;
-    --ef-accent-wash: #14271f;
-    --ef-track: #29372f;
+    --ef-canvas: #0b0c0a;
+    --ef-surface: #111411;
+    --ef-surface-raised: #171b17;
+    --ef-line: #2d352e;
+    --ef-text: #f4f7f4;
+    --ef-muted: #a7b1a8;
+    --ef-accent: #00e676;
+    --ef-accent-hover: #33ee93;
+    --ef-accent-strong: #00e676;
+    --ef-accent-soft: #d7ffe7;
+    --ef-accent-ink: #0b0c0a;
+    --ef-accent-line: #356247;
+    --ef-accent-wash: #102518;
+    --ef-track: #202820;
     --ef-color-scheme: dark;
     color-scheme: var(--ef-color-scheme);
 }
 
 @theme inline {
-    --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-serif: 'Noto Serif', ui-serif, Georgia, serif;
+    --font-sans: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+    --font-serif: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
     --color-ef-canvas: var(--ef-canvas);
     --color-ef-surface: var(--ef-surface);
     --color-ef-surface-raised: var(--ef-surface-raised);
@@ -45,12 +45,14 @@
 @layer base {
     body {
         font-family: var(--font-sans);
+        font-variant-numeric: tabular-nums;
     }
 
     h1,
     h2,
     h3 {
         font-family: var(--font-serif);
+        letter-spacing: -0.03em;
     }
 
     :focus-visible {
@@ -134,10 +136,48 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
 }
 
 @layer components {
-    article,
-    section[class*='border'],
-    form[class*='border'] {
-        border-radius: 1rem;
+    .archive-mark {
+        position: relative;
+        overflow: hidden;
+        border-color: var(--ef-accent-line);
+        background-color: var(--ef-surface);
+    }
+
+    .archive-mark::after {
+        position: absolute;
+        right: 0.35rem;
+        bottom: 0.35rem;
+        width: 0.4rem;
+        height: 0.4rem;
+        background-color: var(--ef-accent);
+        content: '';
+    }
+
+    .archive-wordmark {
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .archive-navigation a {
+        border-color: transparent;
+        background-color: transparent;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .archive-navigation a:hover {
+        background-color: var(--ef-surface-raised);
+    }
+
+    .archive-navigation a[aria-current='page'] {
+        border-color: var(--ef-accent);
+        background-color: var(--ef-accent-wash);
+        color: var(--ef-text);
+    }
+
+    .archive-support-navigation a {
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
 }
 
