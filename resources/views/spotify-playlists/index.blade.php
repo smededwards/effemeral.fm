@@ -9,19 +9,16 @@
                 album and track data available as reference.</p>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row">
-            <a class="border border-ef-line px-5 py-3 text-sm font-semibold text-ef-accent-soft hover:border-ef-accent"
-                href="{{ route('playlists.index', [], false) }}">Effemeral Playlists</a>
+            <x-ui.link variant="default" href="{{ route('playlists.index', [], false) }}">Effemeral Playlists</x-ui.link>
             <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">
                 @csrf
-                <button
-                    class="w-full bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover sm:w-auto"
-                    type="submit">Import Spotify playlists</button>
+                <x-ui.button variant="primary" type="submit">Import Spotify playlists</x-ui.button>
             </form>
         </div>
     </header>
 
     @if ($latestPlaylistImport)
-        <section class="border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="playlist-import-status">
+        <section class="ef-card p-6 sm:p-8" aria-labelledby="playlist-import-status">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Latest Import</p>
@@ -49,7 +46,7 @@
     @endif
 
     @if ($failedPlaylists->isNotEmpty())
-        <section class="border border-ef-accent-line bg-ef-surface p-6 sm:p-8" aria-labelledby="playlist-failures">
+        <section class="ef-card ef-card--accent p-6 sm:p-8" aria-labelledby="playlist-failures">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Import Warnings</p>
@@ -76,7 +73,7 @@
         </section>
     @endif
 
-    <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="playlist-list">
+    <section class="ef-card ef-card--raised p-6 sm:p-8" aria-labelledby="playlist-list">
         <div class="flex flex-col gap-2 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Spotify</p>

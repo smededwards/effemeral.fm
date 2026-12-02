@@ -4,6 +4,7 @@ import './playlist-album-selection';
 import './confirmations';
 import './form-feedback';
 import './playlist-preferences';
+import './sidebar';
 import './theme';
 
 document.querySelectorAll('[data-listening-window-dial]').forEach((dial) => {

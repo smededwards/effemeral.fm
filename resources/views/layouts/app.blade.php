@@ -31,8 +31,13 @@
         <div class="archive-app-shell min-h-screen border-t-2 border-ef-accent">
             <a class="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:bg-ef-accent focus:px-4 focus:py-3 focus:text-ef-accent-ink"
                 href="#main-content">Skip to Main Content</a>
-            <header class="archive-sidebar">
-                <div class="archive-sidebar-inner">
+            <header class="archive-sidebar" data-sidebar>
+                <button class="archive-sidebar-toggle ef-button ef-button--default ef-button--sm" type="button"
+                    data-sidebar-toggle aria-expanded="false" aria-controls="archive-sidebar-panel">
+                    <span aria-hidden="true">☰</span>
+                    <span>Menu</span>
+                </button>
+                <div id="archive-sidebar-panel" class="archive-sidebar-inner" data-sidebar-panel>
                     <a class="flex w-fit shrink-0 items-center gap-3" href="{{ route('dashboard', [], false) }}">
                         <span
                             class="archive-mark inline-flex h-12 w-12 items-center justify-center border font-serif text-3xl leading-none text-ef-accent-strong"
@@ -105,25 +110,25 @@
                         </nav>
                     </div>
                 </div>
+                <button class="archive-sidebar-backdrop" type="button" data-sidebar-close tabindex="-1"
+                    aria-label="Close menu"></button>
             </header>
 
             <main id="main-content" class="archive-workspace page-enter" tabindex="-1">
                 @if (session('success'))
-                    <div class="archive-notice archive-notice--success mt-6" role="status">{{ session('success') }}
-                    </div>
+                    <x-ui.alert variant="success" class="mt-6">{{ session('success') }}</x-ui.alert>
                 @endif
                 @if (session('error'))
-                    <div class="archive-notice archive-notice--error mt-6" role="alert">
-                        {{ session('error') }}</div>
+                    <x-ui.alert variant="error" class="mt-6">{{ session('error') }}</x-ui.alert>
                 @endif
                 @if ($errors->any())
-                    <div class="archive-notice archive-notice--error mt-6" role="alert">
+                    <x-ui.alert variant="error" class="mt-6">
                         <ul class="list-disc space-y-1 pl-5">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
                         </ul>
-                    </div>
+                    </x-ui.alert>
                 @endif
 
                 <div class="space-y-10 pt-10">
