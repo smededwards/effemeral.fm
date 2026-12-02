@@ -5,6 +5,8 @@ namespace App\Services\Spotify;
 use App\Models\SpotifyConnection;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
@@ -19,6 +21,8 @@ use Throwable;
 class SpotifyApiTransport
 {
     private const RATE_LIMIT_CACHE_KEY = 'spotify:rate-limit:cooldown';
+
+    private const TOKEN_REFRESH_LOCK_KEY = 'spotify:token-refresh';
 
     /**
      * Send a GET request to Spotify.
@@ -164,23 +168,47 @@ class SpotifyApiTransport
             return $connection->access_token;
         }
 
-        $response = Http::asForm()->acceptJson()->post(config('services.spotify.token_endpoint'), [
-            'grant_type' => 'refresh_token',
-            'refresh_token' => $connection->refresh_token,
-            'client_id' => config('services.spotify.client_id'),
-            'client_secret' => config('services.spotify.client_secret'),
-        ]);
+        /** @var Lock $lock */
+        $lock = Cache::lock(self::TOKEN_REFRESH_LOCK_KEY, 30);
+        $acquired = false;
 
-        if ($response->failed() || ! is_string($response->json('access_token'))) {
-            throw new RuntimeException('Spotify token refresh failed.');
+        try {
+            $lock->block(5);
+            $acquired = true;
+            $connection = SpotifyConnection::query()->latest()->first();
+
+            if ($connection === null) {
+                throw new RuntimeException('Spotify account is not connected.');
+            }
+
+            if ($connection->expires_at === null || CarbonImmutable::parse((string) $connection->expires_at)->isFuture()) {
+                return $connection->access_token;
+            }
+
+            $response = Http::asForm()->acceptJson()->post(config('services.spotify.token_endpoint'), [
+                'grant_type' => 'refresh_token',
+                'refresh_token' => $connection->refresh_token,
+                'client_id' => config('services.spotify.client_id'),
+                'client_secret' => config('services.spotify.client_secret'),
+            ]);
+
+            if ($response->failed() || ! is_string($response->json('access_token'))) {
+                throw new RuntimeException('Spotify token refresh failed.');
+            }
+
+            $connection->update([
+                'access_token' => $response->json('access_token'),
+                'expires_at' => now()->addSeconds((int) $response->json('expires_in', 3600)),
+                'refresh_token' => $response->json('refresh_token', $connection->refresh_token),
+            ]);
+
+            return $connection->access_token;
+        } catch (LockTimeoutException $exception) {
+            throw new RuntimeException('Spotify token refresh is already in progress. Try again shortly.', previous: $exception);
+        } finally {
+            if ($acquired) {
+                $lock->release();
+            }
         }
-
-        $connection->update([
-            'access_token' => $response->json('access_token'),
-            'expires_at' => now()->addSeconds((int) $response->json('expires_in', 3600)),
-            'refresh_token' => $response->json('refresh_token', $connection->refresh_token),
-        ]);
-
-        return $connection->access_token;
     }
 }
