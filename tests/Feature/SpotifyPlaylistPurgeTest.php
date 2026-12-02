@@ -64,6 +64,29 @@ class SpotifyPlaylistPurgeTest extends TestCase
         $this->assertDatabaseHas('albums', ['id' => $sharedAlbum->id]);
     }
 
+    public function test_musicbrainz_only_albums_are_not_protected_from_purge(): void
+    {
+        config()->set('services.spotify.import_allowed_owners', ['trusted-user']);
+        $artist = Artist::query()->create([
+            'name' => 'Test artist',
+            'normalised_name' => 'test artist',
+        ]);
+        $album = $this->createAlbum('MusicBrainz only album', $artist);
+        $album->update(['musicbrainz_release_group_mbid' => 'musicbrainz-only']);
+        $foreignPlaylist = $this->createPlaylist('Foreign playlist', 'other-user');
+        SpotifyPlaylistItem::query()->create([
+            'spotify_playlist_id' => $foreignPlaylist->id,
+            'album_id' => $album->id,
+            'spotify_track_id' => 'musicbrainz-only-track',
+            'position' => 0,
+        ]);
+
+        $summary = app(SpotifyPlaylistPurgeService::class)->purge('smededwards');
+
+        $this->assertSame(1, $summary['albums']);
+        $this->assertDatabaseMissing('albums', ['id' => $album->id]);
+    }
+
     /**
      * Create an album connected to one artist for the purge fixture.
      */
