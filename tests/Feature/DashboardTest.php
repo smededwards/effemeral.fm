@@ -164,6 +164,14 @@ class DashboardTest extends TestCase
         ]);
     }
 
+    public function test_recommendation_period_filter_preserves_the_selected_window(): void
+    {
+        $this->get(route('recommendations.index', ['listened_within' => '7_days']))
+            ->assertOk()
+            ->assertSee('aria-valuetext="Last 7 days"', false)
+            ->assertSee('value="7_days"', false);
+    }
+
     public function test_lastfm_scrobbles_are_summarised_by_artist_and_album(): void
     {
         Scrobble::query()->create([

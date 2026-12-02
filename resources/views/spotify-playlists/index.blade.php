@@ -5,7 +5,7 @@
         <div>
             <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Spotify Archive</p>
             <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Spotify Playlist Archive</h1>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-[#9aa39d]">Browse imported Spotify playlists and keep their
+            <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Browse imported Spotify playlists and keep their
                 album and track data available as reference.</p>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row">

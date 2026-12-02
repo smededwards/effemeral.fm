@@ -11,13 +11,14 @@
     <label class="block text-sm text-ef-muted" for="{{ $id }}">{{ $label }}</label>
     <input id="{{ $id }}" class="listening-window-dial__input mt-3 block w-full" type="range" min="0"
         max="{{ count($values) - 1 }}" step="1" value="{{ $selectedIndex }}"
-        aria-describedby="{{ $id }}-value">
+        aria-describedby="{{ $id }}-value" aria-valuetext="{{ $windows[$selectedValue] }}">
     <input type="hidden" name="listened_within" value="{{ $selectedValue }}">
     <output id="{{ $id }}-value" class="mt-2 block text-sm font-semibold text-ef-text"
-        for="{{ $id }}">{{ $windows[$selectedValue] }}</output>
+        for="{{ $id }}" aria-live="polite">{{ $windows[$selectedValue] }}</output>
     <div class="mt-2 flex justify-between gap-2 text-xs text-ef-muted" aria-hidden="true">
-        @foreach ($windows as $windowLabel)
-            <span>{{ $windowLabel }}</span>
+        @foreach ($windows as $windowValue => $windowLabel)
+            <span data-window-option="{{ $windowValue }}"
+                class="{{ $windowValue === $selectedValue ? 'is-selected' : '' }}">{{ $windowLabel }}</span>
         @endforeach
     </div>
 </div>

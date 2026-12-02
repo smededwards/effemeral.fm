@@ -2,8 +2,10 @@
 
 @section('content')
     <header class="border-b border-ef-line pb-8">
-        <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
-            href="{{ route('catalogue.index', [], false) }}">← Catalogue</a>
+        <x-archive-breadcrumbs :items="[
+            ['label' => 'Catalogue', 'url' => route('catalogue.index', [], false)],
+            ['label' => $album->displayTitle()],
+        ]" />
         <div class="mt-5 flex flex-col gap-6 sm:flex-row sm:items-end">
             @if ($album->cover_image_url)
                 <img class="h-36 w-36 border border-ef-line object-cover" src="{{ $album->cover_image_url }}"
@@ -23,9 +25,12 @@
                         <span>Unknown artist</span>
                     @endforelse
                 </p>
-                <p class="mt-3 text-sm text-ef-muted">{{ $album->release_date ?: 'Release date unknown' }} ·
-                    {{ $album->releaseTracks->count() }} of {{ $album->total_tracks ?? $album->releaseTracks->count() }}
-                    tracks</p>
+                <div class="archive-detail-meta mt-3">
+                    <span>{{ $album->release_date ?: 'Release date unknown' }}</span>
+                    <span>{{ $album->releaseTracks->count() }} of
+                        {{ $album->total_tracks ?? $album->releaseTracks->count() }} tracks</span>
+                    <span>{{ $album->spotify_id ? 'Spotify matched' : 'Spotify unavailable' }}</span>
+                </div>
                 @if ($album->spotify_url)
                     <a class="mt-3 inline-block text-sm font-semibold text-ef-accent-strong hover:underline"
                         href="{{ $album->spotify_url }}" target="_blank" rel="noreferrer">Open in Spotify</a>
