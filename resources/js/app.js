@@ -2,13 +2,18 @@ import './catalogue-selection';
 import './catalogue-playlist-destination';
 import './playlist-album-selection';
 import './confirmations';
+import './form-feedback';
+import './playlist-preferences';
+import './theme';
 
 document.querySelectorAll('[data-listening-window-dial]').forEach((dial) => {
     const input = dial.querySelector('input[type="range"]');
     const hiddenInput = dial.querySelector('input[type="hidden"][name="listened_within"]');
     const output = dial.querySelector('output');
     const values = JSON.parse(dial.dataset.values || '[]');
-    const labels = [...dial.querySelectorAll('[aria-hidden="true"] span')].map((item) => item.textContent);
+    const options = [...dial.querySelectorAll('[data-window-option]')];
+    const labels = options.map((item) => item.textContent);
+    const submitTarget = document.querySelector(`[data-listening-window-target="${dial.id}"]`);
 
     if (!input || !hiddenInput || !output || values.length === 0) {
         return;
@@ -17,7 +22,14 @@ document.querySelectorAll('[data-listening-window-dial]').forEach((dial) => {
     const updateDial = () => {
         const index = Number(input.value);
         hiddenInput.value = values[index] || values[0];
+        if (submitTarget) {
+            submitTarget.value = hiddenInput.value;
+        }
         output.textContent = labels[index] || labels[0];
+        input.setAttribute('aria-valuetext', output.textContent);
+        options.forEach((option, optionIndex) => {
+            option.classList.toggle('is-selected', optionIndex === index);
+        });
     };
 
     input.addEventListener('input', updateDial);

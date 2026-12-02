@@ -3,8 +3,10 @@
 @section('content')
     <header class="flex flex-col gap-5 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
-                href="{{ route('playlists.index', [], false) }}">← All Playlists</a>
+            <x-archive-breadcrumbs :items="[
+                ['label' => 'Playlists', 'url' => route('playlists.index', [], false)],
+                ['label' => $albumPlaylist->name],
+            ]" />
             <p class="mt-5 text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Effemeral Playlist</p>
             <div class="mt-2" data-playlist-name-editor>
                 <h1 class="text-4xl font-semibold leading-tight tracking-[-0.04em]" data-playlist-name-display>

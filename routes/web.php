@@ -7,12 +7,14 @@ use App\Http\Controllers\ListeningArchiveController;
 use App\Http\Controllers\MusicBrainzDiscographyController;
 use App\Http\Controllers\MusicPageController;
 use App\Http\Controllers\RecommendationPlaylistController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SpotifyAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('private')->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/imports', [DashboardController::class, 'imports'])->name('imports.index');
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::get('/library', [DashboardController::class, 'library'])->name('library.index');
     Route::get('/playlists', [DashboardController::class, 'playlists'])->name('playlists.index');
     Route::get('/spotify-playlists', [DashboardController::class, 'spotifyPlaylists'])->name('spotify-playlists.index');

@@ -20,13 +20,24 @@
                 <p class="mt-2 text-sm text-ef-muted">{{ number_format($incompleteAlbums->count()) }} albums ready to
                     continue.</p>
             </div>
-            <form class="flex flex-col gap-3 sm:flex-row sm:items-end" method="POST"
-                action="{{ route('recommendations.generate', [], false) }}">
-                @csrf
-                <x-recommendation-listening-dial id="recommendation-listening-window" :windows="$recommendationListeningWindows" />
-                <button class="bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Generate Draft</button>
-            </form>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <form class="flex flex-col gap-3 sm:flex-row sm:items-end" method="GET"
+                    action="{{ route('recommendations.index', [], false) }}">
+                    <x-recommendation-listening-dial id="recommendation-listening-window" :windows="$recommendationListeningWindows"
+                        :selected="$selectedListeningWindow" />
+                    <button
+                        class="border border-ef-line px-4 py-3 text-sm font-semibold text-ef-text hover:border-ef-accent-line"
+                        type="submit">Apply period</button>
+                </form>
+                <form method="POST" action="{{ route('recommendations.generate', [], false) }}">
+                    @csrf
+                    <input type="hidden" name="listened_within"
+                        data-listening-window-target="recommendation-listening-window"
+                        value="{{ $selectedListeningWindow }}">
+                    <button class="bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
+                        type="submit">Generate Draft</button>
+                </form>
+            </div>
         </div>
 
         <ol class="mt-2 divide-y divide-ef-line" aria-label="Incomplete albums">

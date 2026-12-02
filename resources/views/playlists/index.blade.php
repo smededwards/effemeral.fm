@@ -1,100 +1,126 @@
 @extends('layouts.app', ['title' => 'Effemeral Playlists · Effemeral'])
 
 @section('content')
-    <header class="flex flex-col gap-5 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
+    <header class="playlist-page-header">
         <div>
-            <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Playlists</p>
-            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Effemeral Playlists</h1>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-[#9aa39d]">Create, arrange, and review full-album playlists
-                before sending them to Spotify.</p>
+            <p class="archive-kicker">Your library / Effemeral</p>
+            <h1 class="playlist-page-title">Playlists</h1>
+            <p class="playlist-page-intro">Album-led listening sets you are building, arranging, and keeping.</p>
         </div>
-        <a class="border border-ef-line px-5 py-3 text-sm font-semibold text-ef-accent-soft hover:border-ef-accent"
-            href="{{ route('spotify-playlists.index', [], false) }}">Spotify Archive</a>
+        <a class="archive-secondary-link" href="{{ route('spotify-playlists.index', [], false) }}">Browse Spotify archive
+            <span aria-hidden="true">→</span></a>
     </header>
 
-    <section class="border border-ef-accent-line bg-ef-surface p-6 sm:p-8" aria-labelledby="create-playlist">
-        <div class="flex flex-col gap-4 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">New playlist</p>
-                <h2 id="create-playlist" class="mt-2 text-2xl font-semibold">Create an album playlist</h2>
-                <p class="mt-2 text-sm text-ef-muted">Add albums, set the order, and review the Spotify sync when it is
-                    ready.
-                </p>
-            </div>
-            <form class="flex w-full sm:w-auto" method="POST" action="{{ route('album-playlists.store', [], false) }}">
-                @csrf
-                <button class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Create playlist</button>
-            </form>
+    <section class="playlist-start-panel" aria-labelledby="create-playlist">
+        <div>
+            <p class="archive-kicker">Start here</p>
+            <h2 id="create-playlist">Create an album playlist</h2>
+            <p>Add albums, set the order, and review the Spotify sync when it is ready.</p>
         </div>
+        <form method="POST" action="{{ route('album-playlists.store', [], false) }}">
+            @csrf
+            <button class="archive-primary-action" type="submit">Create playlist <span aria-hidden="true">→</span></button>
+        </form>
     </section>
 
-    <section class="playlist-collection border border-ef-line bg-ef-canvas p-4 sm:p-8" aria-labelledby="playlist-list">
-        <div class="flex flex-col gap-3 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <section class="playlist-collection" aria-labelledby="playlist-list">
+        <div class="playlist-collection-header">
             <div>
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Effemeral</p>
-                <h2 id="playlist-list" class="mt-2 text-2xl font-semibold">Your playlists</h2>
+                <p class="archive-kicker">Your library</p>
+                <h2 id="playlist-list">Effemeral playlists</h2>
             </div>
-            <form class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row" method="GET"
-                action="{{ route('playlists.index', [], false) }}">
-                <label class="sr-only" for="playlist-search">Search playlists</label>
-                <input id="playlist-search" name="playlist_search" value="{{ $playlistSearch }}"
-                    placeholder="Search by playlist name" type="search">
-                <label class="sr-only" for="playlist-sort">Sort playlists</label>
-                <select id="playlist-sort" class="min-w-48" name="playlist_sort">
-                    <option value="recent" @selected($playlistSort === 'recent')>Recently Updated</option>
-                    <option value="oldest" @selected($playlistSort === 'oldest')>Oldest Updated</option>
-                    <option value="a_z" @selected($playlistSort === 'a_z')>A–Z</option>
-                    <option value="z_a" @selected($playlistSort === 'z_a')>Z–A</option>
-                </select>
-                <label class="sr-only" for="playlist-view">Playlist view</label>
-                <select id="playlist-view" class="min-w-48" name="playlist_view">
-                    <option value="active" @selected($playlistView === 'active')>Active playlists</option>
-                    <option value="archived" @selected($playlistView === 'archived')>Archived playlists</option>
-                    <option value="all" @selected($playlistView === 'all')>All playlists</option>
-                </select>
-                <button
-                    class="border border-ef-line px-4 py-2 text-sm font-semibold text-ef-accent-strong hover:border-ef-accent"
-                    type="submit">Search</button>
-            </form>
+            <div class="playlist-summary" aria-label="Playlist summary">
+                <span><strong>{{ $playlistCounts['active'] }}</strong> active</span>
+                <span><strong>{{ $playlistCounts['draft'] }}</strong> drafts</span>
+                <span><strong>{{ $playlistCounts['synced'] }}</strong> synced</span>
+                <span><strong>{{ $playlistCounts['attention'] }}</strong> needs attention</span>
+                <span><strong>{{ $playlistCounts['archived'] }}</strong> archived</span>
+            </div>
         </div>
+        <form class="playlist-filter-bar" method="GET" data-playlist-preferences
+            action="{{ route('playlists.index', [], false) }}">
+            <label class="sr-only" for="playlist-search">Search playlists</label>
+            <input id="playlist-search" name="playlist_search" value="{{ $playlistSearch }}"
+                placeholder="Search by playlist name" type="search">
+            <label class="sr-only" for="playlist-sort">Sort playlists</label>
+            <select id="playlist-sort" class="min-w-48" name="playlist_sort">
+                <option value="recent" @selected($playlistSort === 'recent')>Recently Updated</option>
+                <option value="oldest" @selected($playlistSort === 'oldest')>Oldest Updated</option>
+                <option value="a_z" @selected($playlistSort === 'a_z')>A–Z</option>
+                <option value="z_a" @selected($playlistSort === 'z_a')>Z–A</option>
+            </select>
+            <label class="sr-only" for="playlist-view">Playlist view</label>
+            <select id="playlist-view" class="min-w-48" name="playlist_view">
+                <option value="active" @selected($playlistView === 'active')>Active playlists</option>
+                <option value="archived" @selected($playlistView === 'archived')>Archived playlists</option>
+                <option value="all" @selected($playlistView === 'all')>All playlists</option>
+            </select>
+            <button class="archive-filter-action" type="submit">Apply filters</button>
+            @if ($playlistSearch !== '' || $playlistSort !== 'recent' || $playlistView !== 'active')
+                <a class="archive-filter-reset" href="{{ route('playlists.index', [], false) }}">Clear filters</a>
+            @endif
+        </form>
         @if ($playlistSearch !== '')
-            <p class="mt-4 text-sm text-ef-muted">Showing playlists matching “{{ $playlistSearch }}”.</p>
+            <p class="playlist-filter-note">Showing playlists matching “{{ $playlistSearch }}”.</p>
         @endif
         @if ($albumPlaylists->isNotEmpty())
-            <ul class="mt-4 divide-y divide-ef-line" data-playlist-list>
+            <ul class="playlist-row-list" data-playlist-list>
                 @foreach ($albumPlaylists as $albumPlaylist)
-                    <li class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-4">
-                        <div>
-                            <h3 class="font-semibold">
+                    @php
+                        $playlistState = match (true) {
+                            $albumPlaylist->archived_at !== null => 'archived',
+                            $albumPlaylist->spotify_sync_status === 'synced' => 'synced',
+                            $albumPlaylist->spotify_sync_status === 'syncing' => 'syncing',
+                            $albumPlaylist->spotify_sync_status === 'failed' => 'attention',
+                            default => 'draft',
+                        };
+                        $playlistStateLabel =
+                            $playlistState === 'attention' ? 'Needs attention' : ucfirst($playlistState);
+                    @endphp
+                    <li class="playlist-row playlist-row--{{ $playlistState }}">
+                        <div class="playlist-row-index" aria-hidden="true">
+                            {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</div>
+                        <div class="playlist-row-main">
+                            <div class="playlist-row-title-line">
+                                <h3><a
+                                        href="{{ route('album-playlists.show', $albumPlaylist, false) }}">{{ $albumPlaylist->name }}</a>
+                                </h3>
                                 @if ($albumPlaylist->is_pinned)
-                                    <span class="mr-2 text-ef-accent-strong" title="Pinned playlist">Pinned</span>
+                                    <span class="playlist-state playlist-state--pinned">Pinned</span>
                                 @endif
-                                @if ($albumPlaylist->archived_at)
-                                    <span class="mr-2 text-ef-muted">Archived</span>
+                            </div>
+                            <p>{{ $albumPlaylist->albums_count }}
+                                {{ $albumPlaylist->albums_count === 1 ? 'album' : 'albums' }}</p>
+                            <div class="playlist-row-meta">
+                                <span>Updated {{ $albumPlaylist->updated_at?->format('Y.m.d H:i') ?? 'not yet' }}</span>
+                                @if ($albumPlaylist->spotify_sync_status === 'syncing')
+                                    <span>Spotify sync in progress</span>
+                                @elseif ($albumPlaylist->spotify_sync_status === 'failed')
+                                    <span>Spotify sync needs review</span>
+                                @elseif ($albumPlaylist->spotify_playlist_id)
+                                    <span>Spotify linked</span>
+                                @else
+                                    <span>Not linked to Spotify</span>
                                 @endif
-                                <a class="hover:text-ef-accent-strong hover:underline"
-                                    href="{{ route('album-playlists.show', $albumPlaylist, false) }}">{{ $albumPlaylist->name }}</a>
-                            </h3>
-                            <p class="mt-1 text-sm text-ef-muted">{{ $albumPlaylist->albums_count }}
-                                {{ $albumPlaylist->albums_count === 1 ? 'album' : 'albums' }} ·
-                                Status: {{ ucfirst(str_replace('_', ' ', $albumPlaylist->spotify_sync_status)) }}</p>
+                            </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-4">
-                            <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
-                                @csrf
-                                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
-                                    {{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}
-                                </button>
-                            </form>
-                            <form method="POST" action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
-                                @csrf
-                                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
-                                    {{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}
-                                </button>
-                            </form>
-                            <a class="font-semibold text-ef-accent-strong hover:underline"
-                                href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Manage</a>
+                        <div class="playlist-row-controls">
+                            <span
+                                class="playlist-state playlist-state--{{ $playlistState }}">{{ $playlistStateLabel }}</span>
+                            <div class="playlist-row-actions">
+                                <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
+                                    @csrf
+                                    <button type="submit">{{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}</button>
+                                </form>
+                                <form method="POST"
+                                    action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
+                                    @csrf
+                                    <button
+                                        type="submit">{{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}</button>
+                                </form>
+                                <a href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Manage <span
+                                        aria-hidden="true">→</span></a>
+                            </div>
                         </div>
                     </li>
                 @endforeach

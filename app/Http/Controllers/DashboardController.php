@@ -301,6 +301,15 @@ class DashboardController extends Controller
         $playlistSearch = trim((string) $request->query('playlist_search'));
         $playlistSort = $this->playlistSort($request->query('playlist_sort'));
         $playlistView = $this->playlistView($request->query('playlist_view'));
+        $playlistCounts = [
+            'active' => AlbumPlaylist::query()->whereNull('archived_at')->count(),
+            'archived' => AlbumPlaylist::query()->whereNotNull('archived_at')->count(),
+            'draft' => AlbumPlaylist::query()->where('spotify_sync_status', 'draft')->count(),
+            'synced' => AlbumPlaylist::query()->where('spotify_sync_status', 'synced')->count(),
+            'attention' => AlbumPlaylist::query()
+                ->whereIn('spotify_sync_status', ['failed', 'syncing'])
+                ->count(),
+        ];
         $albumPlaylists = AlbumPlaylist::query()
             ->withCount('albums')
             ->when($playlistView === 'active', fn ($query) => $query->whereNull('archived_at'))
@@ -315,6 +324,7 @@ class DashboardController extends Controller
             'playlistSearch' => $playlistSearch,
             'playlistSort' => $playlistSort,
             'playlistView' => $playlistView,
+            'playlistCounts' => $playlistCounts,
         ]);
     }
 
@@ -450,24 +460,33 @@ class DashboardController extends Controller
      * @return View The recommendation page.
      */
     public function recommendations(
+        Request $request,
         AlbumCompletionService $completionService,
         RecommendationListeningWindow $listeningWindow,
     ): View {
-        return view('recommendations.index', $this->recommendationsData($completionService, $listeningWindow));
+        $validated = $request->validate([
+            'listened_within' => ['nullable', 'string', 'in:7_days,1_month,this_year,1_year,all_time'],
+        ]);
+        $window = $validated['listened_within'] ?? RecommendationListeningWindow::DEFAULT;
+
+        return view('recommendations.index', $this->recommendationsData($completionService, $listeningWindow, $window));
     }
 
     /**
      * @param  AlbumCompletionService  $completionService  The album completion service.
      * @param  RecommendationListeningWindow  $listeningWindow  The recommendation listening-window service.
+     * @param  string  $window  The selected listening window.
      * @return array<string, mixed> The recommendation data.
      */
     private function recommendationsData(
         AlbumCompletionService $completionService,
         RecommendationListeningWindow $listeningWindow,
+        string $window = RecommendationListeningWindow::DEFAULT,
     ): array {
         return [
-            'incompleteAlbums' => $completionService->incompleteAlbums(),
+            'incompleteAlbums' => $completionService->incompleteAlbums($window),
             'recommendationListeningWindows' => $listeningWindow->options(),
+            'selectedListeningWindow' => $window,
             'latestRecommendation' => RecommendationRun::query()
                 ->with('albumRecommendations.album', 'albumRecommendations.spotifySavedAlbum')
                 ->latest()

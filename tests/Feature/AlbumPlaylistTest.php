@@ -93,8 +93,8 @@ class AlbumPlaylistTest extends TestCase
             ->assertSee('Create an album playlist')
             ->assertSee('Create playlist')
             ->assertSee('Search by playlist name')
-            ->assertSee('Spotify Archive')
-            ->assertDontSee('Browse Spotify Archive');
+            ->assertSee('Browse Spotify archive')
+            ->assertSee('Your library');
     }
 
     public function test_playlist_workflow_stacks_before_wide_desktop_layout(): void

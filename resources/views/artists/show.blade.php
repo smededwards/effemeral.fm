@@ -2,13 +2,16 @@
 
 @section('content')
     <header class="border-b border-ef-line pb-8">
-        <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
-            href="{{ route('catalogue.index', [], false) }}">← Catalogue</a>
+        <x-archive-breadcrumbs :items="[['label' => 'Catalogue', 'url' => route('catalogue.index', [], false)], ['label' => $artist->name]]" />
         <p class="mt-5 text-xs font-semibold tracking-[0.2em] text-ef-accent-strong uppercase">Artist</p>
         <h1 class="mt-2 font-serif text-4xl font-semibold sm:text-5xl">{{ $artist->name }}</h1>
-        <p class="mt-3 text-sm text-ef-muted">
-            {{ config('countries.' . $artist->country_code, 'Country not set') }}{{ $artist->location ? ' · ' . $artist->location : '' }}
-        </p>
+        <div class="archive-detail-meta mt-3">
+            <span>{{ config('countries.' . $artist->country_code, 'Country not set') }}</span>
+            @if ($artist->location)
+                <span>{{ $artist->location }}</span>
+            @endif
+            <span>{{ $artist->albums->count() }} {{ $artist->albums->count() === 1 ? 'album' : 'albums' }}</span>
+        </div>
         @php($hasLocation = filled($artist->country_code) || filled($artist->location))
         <details class="mt-4 max-w-xl" @unless ($hasLocation) open @endunless>
             @if ($hasLocation)
