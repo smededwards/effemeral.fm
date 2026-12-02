@@ -12,7 +12,7 @@
     --ef-text: #f4f7f4;
     --ef-muted: #a7b1a8;
     --ef-accent: #00e676;
-    --ef-accent-hover: #33ee93;
+    --ef-accent-hover: #00b864;
     --ef-accent-strong: #00e676;
     --ef-accent-soft: #d7ffe7;
     --ef-accent-ink: #0b0c0a;
@@ -198,12 +198,32 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         font-size: 0.875rem;
         font-weight: 600;
         line-height: 1.25;
+        cursor: pointer;
         transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
-            box-shadow 150ms ease;
+            box-shadow 150ms ease, transform 150ms ease;
     }
 
     .ef-button:hover {
+        transform: translateY(-1px);
         box-shadow: var(--ef-shadow);
+    }
+
+    .ef-button:focus-visible,
+    button:not(:disabled):focus-visible,
+    a[href]:focus-visible {
+        outline: 2px solid var(--ef-accent);
+        outline-offset: 3px;
+    }
+
+    button:not(:disabled),
+    [role='button'],
+    a[href] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    a[aria-disabled='true'] {
+        cursor: not-allowed;
     }
 
     .ef-button:disabled,
@@ -220,6 +240,7 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
     .ef-button--default:hover {
         border-color: var(--ef-accent-line);
         background: var(--ef-surface-raised);
+        color: var(--ef-text);
     }
 
     .ef-button--primary {
