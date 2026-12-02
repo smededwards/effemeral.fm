@@ -7,7 +7,7 @@
     $selectedValue = $values[$selectedIndex];
 @endphp
 
-<div class="listening-window-dial" data-listening-window-dial data-values="@json($values)">
+<div class="listening-window-dial" data-listening-window-dial data-values='@json($values)'>
     <label class="block text-sm text-ef-muted" for="{{ $id }}">{{ $label }}</label>
     <input id="{{ $id }}" class="listening-window-dial__input mt-3 block w-full" type="range" min="0"
         max="{{ count($values) - 1 }}" step="1" value="{{ $selectedIndex }}"

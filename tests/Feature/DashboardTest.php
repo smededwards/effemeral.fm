@@ -169,7 +169,8 @@ class DashboardTest extends TestCase
         $this->get(route('recommendations.index', ['listened_within' => '7_days']))
             ->assertOk()
             ->assertSee('aria-valuetext="Last 7 days"', false)
-            ->assertSee('value="7_days"', false);
+            ->assertSee('value="7_days"', false)
+            ->assertSee("data-values='[\"7_days\",\"1_month\",\"this_year\",\"1_year\",\"all_time\"]'", false);
     }
 
     public function test_lastfm_scrobbles_are_summarised_by_artist_and_album(): void
