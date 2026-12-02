@@ -12,7 +12,10 @@ use App\Models\SpotifyImportRun;
 use App\Models\SpotifyPlaylist;
 use App\Models\SpotifyPlaylistImportRun;
 use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Coordinates user-triggered Last.fm and Spotify import jobs.
@@ -78,35 +81,37 @@ class ImportController extends Controller
      */
     public function spotifyAlbums(): RedirectResponse
     {
-        $this->clearStaleImportRuns();
+        return $this->withQueueLock('spotify-library-import-queue', function (): RedirectResponse {
+            $this->clearStaleImportRuns();
 
-        if (SpotifyImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
-            return back()->with('error', 'A Spotify album import is already in progress.');
-        }
+            if (SpotifyImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
+                return back()->with('error', 'A Spotify album import is already in progress.');
+            }
 
-        $run = SpotifyImportRun::query()
-            ->where('source', 'spotify')
-            ->where('status', 'failed')
-            ->where('next_offset', '>', 0)
-            ->latest()
-            ->first();
+            $run = SpotifyImportRun::query()
+                ->where('source', 'spotify')
+                ->where('status', 'failed')
+                ->where('next_offset', '>', 0)
+                ->latest()
+                ->first();
 
-        if ($run !== null) {
-            $run->update(['status' => 'queued', 'error' => null, 'completed_at' => null]);
+            if ($run !== null) {
+                $run->update(['status' => 'queued', 'error' => null, 'completed_at' => null]);
+                ImportSpotifySavedAlbums::dispatch($run->id);
+
+                return back()->with('success', 'Spotify saved albums import resumed.');
+            }
+
+            $run = SpotifyImportRun::query()->create([
+                'source' => 'spotify',
+                'status' => 'queued',
+                'requested_limit' => 100,
+            ]);
+
             ImportSpotifySavedAlbums::dispatch($run->id);
 
-            return back()->with('success', 'Spotify saved albums import resumed.');
-        }
-
-        $run = SpotifyImportRun::query()->create([
-            'source' => 'spotify',
-            'status' => 'queued',
-            'requested_limit' => 100,
-        ]);
-
-        ImportSpotifySavedAlbums::dispatch($run->id);
-
-        return back()->with('success', 'Spotify saved albums import queued.');
+            return back()->with('success', 'Spotify saved albums import queued.');
+        });
     }
 
     /**
@@ -116,21 +121,23 @@ class ImportController extends Controller
      */
     public function spotifyLikedTracks(): RedirectResponse
     {
-        $this->clearStaleImportRuns();
+        return $this->withQueueLock('spotify-library-import-queue', function (): RedirectResponse {
+            $this->clearStaleImportRuns();
 
-        if (SpotifyImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
-            return back()->with('error', 'A Spotify library import is already in progress.');
-        }
+            if (SpotifyImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
+                return back()->with('error', 'A Spotify library import is already in progress.');
+            }
 
-        $run = SpotifyImportRun::query()->create([
-            'source' => 'liked_tracks',
-            'status' => 'queued',
-            'requested_limit' => null,
-        ]);
+            $run = SpotifyImportRun::query()->create([
+                'source' => 'liked_tracks',
+                'status' => 'queued',
+                'requested_limit' => null,
+            ]);
 
-        ImportSpotifyLikedTracks::dispatch($run->id);
+            ImportSpotifyLikedTracks::dispatch($run->id);
 
-        return back()->with('success', 'Spotify liked songs import queued.');
+            return back()->with('success', 'Spotify liked songs import queued.');
+        });
     }
 
     /**
@@ -140,35 +147,37 @@ class ImportController extends Controller
      */
     public function spotifyPlaylists(): RedirectResponse
     {
-        $this->clearStaleImportRuns();
+        return $this->withQueueLock('spotify-playlist-import-queue', function (): RedirectResponse {
+            $this->clearStaleImportRuns();
 
-        if (SpotifyPlaylistImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
-            return back()->with('error', 'A Spotify playlist import is already in progress.');
-        }
+            if (SpotifyPlaylistImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
+                return back()->with('error', 'A Spotify playlist import is already in progress.');
+            }
 
-        $run = SpotifyPlaylistImportRun::query()
-            ->where('source', 'spotify')
-            ->where('status', 'failed')
-            ->where('next_offset', '>', 0)
-            ->latest()
-            ->first();
+            $run = SpotifyPlaylistImportRun::query()
+                ->where('source', 'spotify')
+                ->where('status', 'failed')
+                ->where('next_offset', '>', 0)
+                ->latest()
+                ->first();
 
-        if ($run !== null) {
-            $run->update(['status' => 'queued', 'error' => null, 'completed_at' => null]);
+            if ($run !== null) {
+                $run->update(['status' => 'queued', 'error' => null, 'completed_at' => null]);
+                ImportSpotifyPlaylists::dispatch($run->id);
+
+                return back()->with('success', 'Spotify playlist import resumed.');
+            }
+
+            $run = SpotifyPlaylistImportRun::query()->create([
+                'source' => 'spotify',
+                'status' => 'queued',
+                'requested_limit' => null,
+            ]);
+
             ImportSpotifyPlaylists::dispatch($run->id);
 
-            return back()->with('success', 'Spotify playlist import resumed.');
-        }
-
-        $run = SpotifyPlaylistImportRun::query()->create([
-            'source' => 'spotify',
-            'status' => 'queued',
-            'requested_limit' => null,
-        ]);
-
-        ImportSpotifyPlaylists::dispatch($run->id);
-
-        return back()->with('success', 'Spotify playlists import queued.');
+            return back()->with('success', 'Spotify playlists import queued.');
+        });
     }
 
     /**
@@ -179,21 +188,23 @@ class ImportController extends Controller
      */
     public function retrySpotifyPlaylist(SpotifyPlaylist $playlist): RedirectResponse
     {
-        $this->clearStaleImportRuns();
+        return $this->withQueueLock('spotify-playlist-import-queue', function () use ($playlist): RedirectResponse {
+            $this->clearStaleImportRuns();
 
-        if (SpotifyPlaylistImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
-            return back()->with('error', 'A Spotify playlist import is already in progress.');
-        }
+            if (SpotifyPlaylistImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
+                return back()->with('error', 'A Spotify playlist import is already in progress.');
+            }
 
-        $run = SpotifyPlaylistImportRun::query()->create([
-            'source' => 'spotify',
-            'status' => 'queued',
-            'requested_limit' => 1,
-        ]);
+            $run = SpotifyPlaylistImportRun::query()->create([
+                'source' => 'spotify',
+                'status' => 'queued',
+                'requested_limit' => 1,
+            ]);
 
-        ImportSpotifyPlaylists::dispatch($run->id, $playlist->spotify_playlist_id);
+            ImportSpotifyPlaylists::dispatch($run->id, $playlist->spotify_playlist_id);
 
-        return back()->with('success', 'Spotify playlist retry queued.');
+            return back()->with('success', 'Spotify playlist retry queued.');
+        });
     }
 
     private function queueLastFmImport(
@@ -203,24 +214,49 @@ class ImportController extends Controller
         string $successMessage,
         ?int $retryOfId = null,
     ): RedirectResponse {
-        $this->clearStaleImportRuns();
+        return $this->withQueueLock('lastfm-import-queue', function () use ($from, $to, $limit, $successMessage, $retryOfId): RedirectResponse {
+            $this->clearStaleImportRuns();
 
-        if (LastFmImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
-            return back()->with('error', 'A Last.fm import is already in progress.');
+            if (LastFmImportRun::query()->whereIn('status', ['queued', 'running'])->exists()) {
+                return back()->with('error', 'A Last.fm import is already in progress.');
+            }
+
+            $run = LastFmImportRun::query()->create([
+                'source' => 'lastfm',
+                'status' => 'queued',
+                'from_at' => $from,
+                'to_at' => $to,
+                'requested_limit' => $limit,
+                'retry_of_id' => $retryOfId,
+            ]);
+
+            ImportLastFmScrobbles::dispatch($run->id);
+
+            return back()->with('success', $successMessage);
+        });
+    }
+
+    /**
+     * Serialize queue creation so simultaneous requests cannot pass the active-run check together.
+     *
+     * @param  string  $key  The distributed lock key.
+     * @param  Closure(): RedirectResponse  $callback  The queue operation.
+     * @return RedirectResponse The queue operation response.
+     */
+    private function withQueueLock(string $key, Closure $callback): RedirectResponse
+    {
+        /** @var Lock $lock */
+        $lock = Cache::lock($key, 30);
+
+        if (! $lock->get()) {
+            return back()->with('error', 'Another import is already being queued. Try again shortly.');
         }
 
-        $run = LastFmImportRun::query()->create([
-            'source' => 'lastfm',
-            'status' => 'queued',
-            'from_at' => $from,
-            'to_at' => $to,
-            'requested_limit' => $limit,
-            'retry_of_id' => $retryOfId,
-        ]);
-
-        ImportLastFmScrobbles::dispatch($run->id);
-
-        return back()->with('success', $successMessage);
+        try {
+            return $callback();
+        } finally {
+            $lock->release();
+        }
     }
 
     private function clearStaleImportRuns(): void
