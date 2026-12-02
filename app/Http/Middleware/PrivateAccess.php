@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,13 +32,24 @@ class PrivateAccess
         }
 
         $username = (string) config('services.effemeral.access_username', 'effemeral');
+        $rateLimitKey = 'private-access:'.sha1($request->ip().'|'.$username);
+
+        if (RateLimiter::tooManyAttempts($rateLimitKey, 10)) {
+            return response('Too many authentication attempts. Try again later.', 429)
+                ->header('Retry-After', (string) RateLimiter::availableIn($rateLimitKey));
+        }
+
         $providedPassword = (string) $request->getPassword();
 
         if ($request->getUser() !== $username || ! hash_equals($password, $providedPassword)) {
+            RateLimiter::hit($rateLimitKey, 60);
+
             return response('Authentication required.', 401, [
                 'WWW-Authenticate' => 'Basic realm="Effemeral"',
             ]);
         }
+
+        RateLimiter::clear($rateLimitKey);
 
         return $next($request);
     }

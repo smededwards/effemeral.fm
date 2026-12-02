@@ -13,7 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        $trustedProxies = array_values(array_filter(array_map(
+            static fn (string $proxy): string => trim($proxy),
+            explode(',', (string) env('TRUSTED_PROXIES', '')),
+        )));
+
+        $middleware->trustProxies(at: $trustedProxies);
         $middleware->alias(['private' => PrivateAccess::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

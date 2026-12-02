@@ -32,4 +32,21 @@ class PrivateAccessTest extends TestCase
             ->assertStatus(503)
             ->assertSee('Private access is not configured.');
     }
+
+    public function test_repeated_failed_private_access_attempts_are_rate_limited(): void
+    {
+        config()->set('services.effemeral.access_username', 'michael');
+        config()->set('services.effemeral.access_password', 'secret');
+
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $this->withBasicAuth('michael', 'wrong-password')
+                ->get(route('dashboard'))
+                ->assertUnauthorized();
+        }
+
+        $this->withBasicAuth('michael', 'wrong-password')
+            ->get(route('dashboard'))
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+    }
 }
