@@ -81,6 +81,40 @@
             <p class="mt-2 text-sm text-ef-muted">Add albums, review the order, then prepare the Spotify sync.</p>
         </header>
 
+        <section class="mt-5 border border-ef-accent-line bg-ef-accent-wash/20 p-4" aria-labelledby="related-albums">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Discovery</p>
+                    <h3 id="related-albums" class="mt-2 text-xl font-semibold">Find related albums</h3>
+                    @if ($albumPlaylist->albums->isNotEmpty())
+                        <p class="mt-2 text-sm text-ef-muted">Use this playlist’s artists, styles, release years, and
+                            Spotify availability to suggest albums for review.</p>
+                    @else
+                        <p class="mt-2 text-sm text-ef-muted">Add an album first so Effemeral has context for related
+                            suggestions.</p>
+                    @endif
+                </div>
+                @if ($albumPlaylist->albums->isNotEmpty())
+                    <form class="flex flex-col gap-3 sm:flex-row sm:items-end" method="POST"
+                        action="{{ route('album-playlists.discover', $albumPlaylist, false) }}">
+                        @csrf
+                        <label class="text-sm text-ef-muted">Exclude albums heard within
+                            <select class="mt-2 block border border-ef-line bg-ef-canvas px-3 py-2 text-sm text-ef-text"
+                                name="listened_within">
+                                @foreach ($recommendationListeningWindows as $value => $label)
+                                    <option value="{{ $value }}" @selected($value === '1_year')>{{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <button
+                            class="bg-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
+                            type="submit">Suggest related albums</button>
+                    </form>
+                @endif
+            </div>
+        </section>
+
         <div class="grid gap-8 pt-6 xl:grid-cols-2">
             <div aria-labelledby="add-albums">
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Catalogue</p>
@@ -102,7 +136,8 @@
                             <option value="recently_added" @selected($sort === 'recently_added')>Recently added</option>
                         </select>
                     </label>
-                    <button class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
+                    <button
+                        class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
                         type="submit">Search Catalogue</button>
                 </form>
                 @if ($search !== '')

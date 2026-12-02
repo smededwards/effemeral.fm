@@ -141,6 +141,16 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
     }
 }
 
+@media (max-width: 39.999rem) {
+    .playlist-collection > div:first-child {
+        padding-bottom: 1rem;
+    }
+
+    .playlist-collection [data-playlist-list] > li > div:last-child {
+        gap: 0.75rem;
+    }
+}
+
 input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
 select {
     height: 2.75rem;

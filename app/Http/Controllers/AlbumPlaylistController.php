@@ -4,11 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Album;
 use App\Models\AlbumPlaylist;
+use App\Models\AlbumRecommendation;
+use App\Models\RecommendationRun;
 use App\Models\SpotifyPlaylist;
 use App\Models\Track;
 use App\Services\Playlists\AlbumPlaylistExporter;
 use App\Services\Playlists\AlbumSuggestionService;
+use App\Services\Recommendations\AlbumDiscoveryService;
 use App\Services\Recommendations\PlaylistNameSuggester;
+use App\Services\Recommendations\RecommendationListeningWindow;
 use App\Services\Spotify\AlbumPlaylistSyncService;
 use App\Services\Spotify\AlbumPlaylistTrackResolver;
 use Carbon\CarbonImmutable;
@@ -29,11 +33,13 @@ class AlbumPlaylistController extends Controller
      *
      * @param  PlaylistNameSuggester  $playlistNameSuggester  The playlist-name suggestion service.
      * @param  AlbumPlaylistTrackResolver  $trackResolver  The Spotify track resolver.
+     * @param  RecommendationListeningWindow  $listeningWindow  The recommendation listening-window resolver.
      */
     public function __construct(
         private PlaylistNameSuggester $playlistNameSuggester,
         private AlbumSuggestionService $albumSuggestionService,
         private AlbumPlaylistTrackResolver $trackResolver,
+        private RecommendationListeningWindow $listeningWindow,
     ) {}
 
     /**
@@ -71,6 +77,7 @@ class AlbumPlaylistController extends Controller
             'artistSearch' => $suggestions['artist_search'],
             'sort' => $suggestions['sort'],
             'albums' => $suggestions['albums'],
+            'recommendationListeningWindows' => $this->listeningWindow->options(),
             'spotifyPlaylists' => $albumPlaylist->spotify_playlist_id === null
                 ? SpotifyPlaylist::query()->orderBy('name')->get(['spotify_playlist_id', 'name', 'public', 'collaborative'])
                 : collect(),
@@ -79,6 +86,55 @@ class AlbumPlaylistController extends Controller
                 : SpotifyPlaylist::query()->where('spotify_playlist_id', $albumPlaylist->spotify_playlist_id)->first(),
             'spotifySyncStale' => $this->spotifySyncIsStale($albumPlaylist),
         ]);
+    }
+
+    /**
+     * Create a reviewable draft of albums related to the current playlist.
+     *
+     * @param  Request  $request  The requested listening window.
+     * @param  AlbumPlaylist  $albumPlaylist  The playlist providing discovery context.
+     * @param  AlbumDiscoveryService  $discoveryService  The playlist discovery service.
+     * @return RedirectResponse The recommendation review redirect.
+     */
+    public function discoverRelatedAlbums(
+        Request $request,
+        AlbumPlaylist $albumPlaylist,
+        AlbumDiscoveryService $discoveryService,
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'listened_within' => ['nullable', 'string', 'in:7_days,1_month,this_year,1_year,all_time'],
+        ]);
+        $window = $validated['listened_within'] ?? RecommendationListeningWindow::DEFAULT;
+        $candidates = $discoveryService->discoverForPlaylist($albumPlaylist, $window);
+
+        if ($candidates->isEmpty()) {
+            return back()->with('error', 'No related incomplete albums matched this playlist.');
+        }
+
+        $recommendationRun = DB::transaction(function () use ($candidates): RecommendationRun {
+            $run = RecommendationRun::query()->create([
+                'source' => 'playlist_discovery',
+                'status' => 'draft',
+                'generated_at' => now(),
+            ]);
+
+            foreach ($candidates as $position => $candidate) {
+                AlbumRecommendation::query()->create([
+                    'recommendation_run_id' => $run->id,
+                    'album_id' => $candidate['album']->id,
+                    'spotify_saved_album_id' => $candidate['saved_album']?->id,
+                    'position' => $position + 1,
+                    'heard_tracks' => $candidate['heard'],
+                    'total_tracks' => $candidate['total'],
+                    'completion_percentage' => $candidate['percentage'],
+                    'match_reason' => $candidate['match_reason'],
+                ]);
+            }
+
+            return $run;
+        });
+
+        return redirect()->route('recommendations.review.page', $recommendationRun);
     }
 
     /**
