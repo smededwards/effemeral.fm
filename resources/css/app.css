@@ -161,6 +161,15 @@ select {
     color: var(--ef-text);
 }
 
+input[type='range'].listening-window-dial__input {
+    height: 1.5rem;
+    min-height: 1.5rem;
+    border: 0;
+    padding: 0 !important;
+    accent-color: var(--ef-accent);
+    background: transparent;
+}
+
 textarea {
     min-height: 2.75rem;
     border: 1px solid var(--ef-line);

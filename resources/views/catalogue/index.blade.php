@@ -215,15 +215,7 @@
                             type="number" name="year" value="{{ old('year', now()->year) }}" min="1900"
                             max="2100" required>
                     </label>
-                    <label class="block text-sm text-ef-muted">Exclude albums heard within
-                        <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
-                            name="listened_within">
-                            @foreach ($recommendationListeningWindows as $value => $label)
-                                <option value="{{ $value }}" @selected($value === '1_year')>{{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </label>
+                    <x-recommendation-listening-dial id="artist-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
                 <button
                     class="mt-4 rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
@@ -285,15 +277,7 @@
                             value="{{ old('year', substr((string) $selectedAlbum->release_date, 0, 4) ?: now()->year) }}"
                             min="1900" max="2100" required>
                     </label>
-                    <label class="block text-sm text-ef-muted">Exclude albums heard within
-                        <select class="mt-2 block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
-                            name="listened_within">
-                            @foreach ($recommendationListeningWindows as $value => $label)
-                                <option value="{{ $value }}" @selected($value === '1_year')>{{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </label>
+                    <x-recommendation-listening-dial id="album-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
                 <button
                     class="mt-4 rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"

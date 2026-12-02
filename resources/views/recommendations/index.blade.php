@@ -23,14 +23,7 @@
             <form class="flex flex-col gap-3 sm:flex-row sm:items-end" method="POST"
                 action="{{ route('recommendations.generate', [], false) }}">
                 @csrf
-                <label class="text-sm text-ef-muted" for="recommendation-listening-window">Exclude albums heard within
-                    <select id="recommendation-listening-window"
-                        class="mt-2 block border border-ef-line bg-ef-canvas px-3 py-3 text-ef-text" name="listened_within">
-                        @foreach ($recommendationListeningWindows as $value => $label)
-                            <option value="{{ $value }}" @selected($value === '1_year')>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </label>
+                <x-recommendation-listening-dial id="recommendation-listening-window" :windows="$recommendationListeningWindows" />
                 <button class="bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
                     type="submit">Generate Draft</button>
             </form>
