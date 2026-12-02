@@ -29,7 +29,7 @@
         </div>
     </section>
 
-    <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="playlist-list">
+    <section class="playlist-collection border border-ef-line bg-ef-canvas p-4 sm:p-8" aria-labelledby="playlist-list">
         <div class="flex flex-col gap-3 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Effemeral</p>
@@ -62,9 +62,9 @@
             <p class="mt-4 text-sm text-ef-muted">Showing playlists matching “{{ $playlistSearch }}”.</p>
         @endif
         @if ($albumPlaylists->isNotEmpty())
-            <ul class="mt-4 divide-y divide-ef-line">
+            <ul class="mt-4 divide-y divide-ef-line" data-playlist-list>
                 @foreach ($albumPlaylists as $albumPlaylist)
-                    <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <li class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-4">
                         <div>
                             <h3 class="font-semibold">
                                 @if ($albumPlaylist->is_pinned)

@@ -6,6 +6,7 @@ use App\Models\Album;
 use App\Models\AlbumPlaylist;
 use App\Models\Artist;
 use App\Models\Genre;
+use App\Models\RecommendationRun;
 use App\Models\SpotifyPlaylist;
 use App\Services\Spotify\AlbumPlaylistSyncService;
 use App\Services\Spotify\SpotifyClient;
@@ -102,8 +103,94 @@ class AlbumPlaylistTest extends TestCase
 
         $this->get(route('album-playlists.show', $playlist))
             ->assertOk()
+            ->assertSee('Find related albums')
             ->assertSee('xl:grid-cols-2', false)
             ->assertSee('xl:border-l', false);
+    }
+
+    public function test_playlist_can_generate_related_album_recommendations(): void
+    {
+        $genre = Genre::query()->create([
+            'name' => 'Post Metal',
+            'normalised_name' => 'post metal',
+        ]);
+        $sourceArtist = Artist::query()->create([
+            'name' => 'Playlist Artist',
+            'normalised_name' => 'playlist artist',
+        ]);
+        $sourceArtist->genres()->attach($genre->id, ['source' => 'manual', 'suppressed' => false]);
+        $sourceAlbum = Album::query()->create([
+            'title' => 'Playlist Context',
+            'normalised_title' => 'playlist context',
+            'release_date' => '2024-01-01',
+            'total_tracks' => 1,
+        ]);
+        $sourceAlbum->artists()->attach($sourceArtist->id);
+        $sourceAlbum->tracks()->create([
+            'title' => 'Context Track',
+            'normalised_title' => 'context track',
+            'spotify_uri' => 'spotify:track:context',
+        ]);
+        $playlist = AlbumPlaylist::query()->create(['name' => 'Related Set']);
+        $playlist->albums()->attach($sourceAlbum->id, ['position' => 1]);
+
+        $candidateArtist = Artist::query()->create([
+            'name' => 'Related Artist',
+            'normalised_name' => 'related artist',
+        ]);
+        $candidateArtist->genres()->attach($genre->id, ['source' => 'manual', 'suppressed' => false]);
+        $candidateAlbum = Album::query()->create([
+            'title' => 'Related 2025 Album',
+            'normalised_title' => 'related 2025 album',
+            'release_date' => '2025-01-01',
+            'total_tracks' => 2,
+        ]);
+        $candidateAlbum->artists()->attach($candidateArtist->id);
+        $candidateAlbum->tracks()->createMany([
+            [
+                'title' => 'Related Track One',
+                'normalised_title' => 'related track one',
+                'spotify_uri' => 'spotify:track:related-one',
+            ],
+            [
+                'title' => 'Related Track Two',
+                'normalised_title' => 'related track two',
+                'spotify_uri' => 'spotify:track:related-two',
+            ],
+        ]);
+
+        $unrelatedArtist = Artist::query()->create([
+            'name' => 'Unrelated Artist',
+            'normalised_name' => 'unrelated artist',
+        ]);
+        $unrelatedGenre = Genre::query()->create([
+            'name' => 'Ambient',
+            'normalised_name' => 'ambient',
+        ]);
+        $unrelatedArtist->genres()->attach($unrelatedGenre->id, ['source' => 'manual', 'suppressed' => false]);
+        $unrelatedAlbum = Album::query()->create([
+            'title' => 'Unrelated Album',
+            'normalised_title' => 'unrelated album',
+            'release_date' => '2025-01-01',
+            'total_tracks' => 1,
+        ]);
+        $unrelatedAlbum->artists()->attach($unrelatedArtist->id);
+        $unrelatedAlbum->tracks()->create([
+            'title' => 'Unrelated Track',
+            'normalised_title' => 'unrelated track',
+            'spotify_uri' => 'spotify:track:unrelated',
+        ]);
+
+        $this->post(route('album-playlists.discover', $playlist), ['listened_within' => 'all_time'])
+            ->assertRedirect();
+
+        $run = RecommendationRun::query()->latest()->firstOrFail();
+        $this->assertSame('playlist_discovery', $run->source);
+        $this->assertSame(['Related 2025 Album'], $run->albumRecommendations->map(
+            fn ($recommendation): string => $recommendation->album->title
+        )->all());
+        $this->assertStringContainsString('Playlist styles: post metal', $run->albumRecommendations->firstOrFail()->match_reason);
+        $this->assertStringContainsString('Release year: 2025', $run->albumRecommendations->firstOrFail()->match_reason);
     }
 
     public function test_user_can_delete_a_playlist_without_deleting_the_spotify_destination(): void
