@@ -98,15 +98,7 @@
                     <form class="flex flex-col gap-3 sm:flex-row sm:items-end" method="POST"
                         action="{{ route('album-playlists.discover', $albumPlaylist, false) }}">
                         @csrf
-                        <label class="text-sm text-ef-muted">Exclude albums heard within
-                            <select class="mt-2 block border border-ef-line bg-ef-canvas px-3 py-2 text-sm text-ef-text"
-                                name="listened_within">
-                                @foreach ($recommendationListeningWindows as $value => $label)
-                                    <option value="{{ $value }}" @selected($value === '1_year')>{{ $label }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </label>
+                        <x-recommendation-listening-dial id="playlist-listening-window" :windows="$recommendationListeningWindows" />
                         <button
                             class="bg-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
                             type="submit">Suggest related albums</button>
@@ -136,8 +128,7 @@
                             <option value="recently_added" @selected($sort === 'recently_added')>Recently added</option>
                         </select>
                     </label>
-                    <button
-                        class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
+                    <button class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
                         type="submit">Search Catalogue</button>
                 </form>
                 @if ($search !== '')
