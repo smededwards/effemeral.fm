@@ -111,17 +111,12 @@ Run the standard checks from the application container:
 
 ## Current priorities
 
-The selected-album discovery slice already supports similar-album suggestions and artist discography drafts. The next milestone focuses on making playlist curation a complete, everyday workflow:
+The completed `v0.3.0` Candlemass milestone established the reviewed Effemeral-to-Spotify playlist workflow. The active `v0.4.0` Deafheaven milestone focuses on making the reverse direction explicit and safe:
 
-1. Make Effemeral playlists persistent and first-class: create, name, reopen, and manage multiple album-level drafts.
-2. Add albums from a filterable catalogue using genre, artist, country or region, release year, and completion status.
-3. Review album inclusion and order, save changes, and show which Spotify playlist each Effemeral playlist syncs with.
-4. Create a new Spotify playlist or update a chosen destination only after explicit review; show sync outcomes and errors.
-5. Make the searchable imported Spotify playlist overview available as supporting context and audit access.
-6. Keep imports and status details on the Imports page and secondary on the overview.
+1. Inspect a linked Spotify playlist without changing either system.
+2. Identify Spotify-only additions, Effemeral-managed tracks, unavailable tracks, and changed snapshots.
+3. Let the user explicitly choose supported Spotify additions to import into Effemeral.
+4. Preserve local playlist ownership and never remove local data automatically.
+5. Keep Spotify authoritative for Spotify track identity while Last.fm remains the listening-statistics source.
 
-The existing [imported Spotify playlist overview](https://github.com/smededwards/effemeral.fm/issues/68) is in review as a supporting slice of this milestone.
-
-Bidirectional editing between Spotify and Effemeral is deferred until this reviewed Effemeral-to-Spotify workflow has been validated. Discogs remains a later catalogue enrichment source; current discovery operates on records already present in the canonical catalogue.
-
-The active `v0.3.0` Candlemass milestone is being realigned around this playlist-first workflow. GitHub tasks must include acceptance criteria before they are marked ready.
+The first Deafheaven feature is tracked in [the Spotify-to-Effemeral reconciliation issue](https://github.com/smededwards/effemeral.fm/issues/169). Discogs remains a later catalogue enrichment source. GitHub tasks must include acceptance criteria before they are marked ready.
