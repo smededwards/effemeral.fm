@@ -116,6 +116,7 @@ class AlbumPlaylistSyncService
                 ->all(),
             'add_tracks' => $addTracks,
             'add_albums' => $this->summariseAddedAlbums($addTracks),
+            'unmanaged_tracks' => $this->summariseUnmanagedTracks($currentItems, $managedUris),
             'desired_uris' => $desired['uris'],
             'managed_uris' => array_values(array_diff($desired['uris'], $unmanagedUris)),
             'unmanaged_count' => count($unmanagedUris),
@@ -300,6 +301,36 @@ class AlbumPlaylistSyncService
                     'title' => $track['album'],
                     'artist' => $track['artist'],
                     'track_count' => $albumTracks->count(),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Describe Spotify tracks that are not managed by this Effemeral playlist.
+     *
+     * @param  list<array<string, mixed>>  $items  The current Spotify playlist items.
+     * @param  list<string>  $managedUris  The Spotify track URIs managed by Effemeral.
+     * @return list<array{uri: string, title: string, album: string, artist: string}> The unmanaged tracks.
+     */
+    private function summariseUnmanagedTracks(array $items, array $managedUris): array
+    {
+        return collect($items)
+            ->map(fn (array $item): array => $item['track'] ?? [])
+            ->filter(fn (array $track): bool => is_string($track['uri'] ?? null)
+                && ! in_array($track['uri'], $managedUris, true))
+            ->map(function (array $track): array {
+                $artists = collect($track['artists'] ?? [])
+                    ->map(fn (mixed $artist): mixed => is_array($artist) ? ($artist['name'] ?? null) : null)
+                    ->filter(fn (mixed $artist): bool => is_string($artist) && $artist !== '')
+                    ->implode(', ');
+
+                return [
+                    'uri' => $track['uri'],
+                    'title' => $track['name'] ?? 'Untitled track',
+                    'album' => data_get($track, 'album.name', 'Unknown album'),
+                    'artist' => $artists !== '' ? $artists : 'Unknown artist',
                 ];
             })
             ->values()

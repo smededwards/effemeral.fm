@@ -33,7 +33,7 @@
             <dt class="text-xs font-semibold tracking-[0.16em] text-ef-muted uppercase">Track Changes</dt>
             <dd class="mt-2 font-semibold">{{ count($preview['add_tracks']) }} to add ·
                 {{ count($preview['remove_tracks']) }} to remove</dd>
-            <dd class="mt-1 text-xs text-ef-muted">{{ $preview['unmanaged_count'] }} existing Spotify tracks will be kept.
+            <dd class="mt-1 text-xs text-ef-muted">{{ $preview['unmanaged_count'] }} Spotify-only tracks will be kept.
             </dd>
         </div>
     </dl>
@@ -58,6 +58,24 @@
                 type="submit" @disabled(!$preview['sync_allowed'])>Confirm</button>
         </form>
     </div>
+
+    @if ($preview['unmanaged_tracks'] !== [])
+        <section class="border border-ef-line bg-ef-surface p-5" aria-labelledby="spotify-only-additions">
+            <h2 id="spotify-only-additions" class="text-lg font-semibold">Spotify-only additions</h2>
+            <p class="mt-2 text-sm text-ef-muted">
+                These tracks already exist in Spotify but are not managed by Effemeral. They will be preserved and are
+                not imported automatically.
+            </p>
+            <ol class="mt-4 max-h-[24rem] divide-y divide-ef-line overflow-y-auto">
+                @foreach ($preview['unmanaged_tracks'] as $track)
+                    <li class="py-3">
+                        <p class="font-semibold">{{ $track['title'] }}</p>
+                        <p class="mt-1 text-xs text-ef-muted">{{ $track['artist'] }} · {{ $track['album'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
+    @endif
 
     @if (!$preview['sync_allowed'])
         <section class="border border-amber-500/60 bg-ef-surface p-5 sm:p-6" aria-labelledby="sync-blocked">
