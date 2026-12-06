@@ -9,7 +9,7 @@ use App\Models\SpotifyPlaylist;
 use App\Services\Recommendations\PlaylistNameSuggester;
 use App\Services\Recommendations\RecommendationTrackResolver;
 use App\Services\Spotify\SpotifyClient;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -244,9 +244,9 @@ class RecommendationPlaylistController extends Controller
      * Drafts created from other sources retain their existing behaviour.
      *
      * @param  RecommendationRun  $recommendationRun  The draft being reviewed or synced.
-     * @return Builder<AlbumRecommendation> The current recommendations.
+     * @return HasMany<AlbumRecommendation, RecommendationRun> The current recommendations.
      */
-    private function currentRecommendations(RecommendationRun $recommendationRun)
+    private function currentRecommendations(RecommendationRun $recommendationRun): HasMany
     {
         return $recommendationRun->albumRecommendations()
             ->when(

@@ -31,9 +31,16 @@ class SpotifyAlbumSearchService
      */
     public function search(string $query): Collection
     {
-        return collect($this->spotifyClient->searchAlbumsByQuery($query))
-            ->filter(fn (mixed $album): bool => is_array($album) && isset($album['id'], $album['name']))
-            ->values();
+        /** @var Collection<int, array<string, mixed>> $results */
+        $results = collect();
+
+        foreach ($this->spotifyClient->searchAlbumsByQuery($query) as $album) {
+            if (isset($album['id'], $album['name'])) {
+                $results->push($album);
+            }
+        }
+
+        return $results;
     }
 
     /**
