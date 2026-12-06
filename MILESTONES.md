@@ -9,9 +9,9 @@ version.
 | Version | Milestone | Status |
 | --- | --- | --- |
 | `v0.1.0` | Agalloch | Complete |
-| `v0.2.0` | Baroness | Import and prototype validation pending |
-| `v0.3.0` | Candlemass | Active · playlist-first curation workflow, beginning with [the playlist organisation overview](https://github.com/smededwards/effemeral.fm/issues/68) |
-| `v0.4.0` | Darkthrone | Planned |
+| `v0.2.0` | Baroness | Complete |
+| `v0.3.0` | Candlemass | Complete · playlist-first curation workflow |
+| `v0.4.0` | Deafheaven | Active · Spotify-to-Effemeral reconciliation, beginning with [the reconciliation preview](https://github.com/smededwards/effemeral.fm/issues/169) |
 | `v0.5.0` | Earth | Planned |
 | `v0.6.0` | Funeral | Planned |
 | `v0.7.0` | Gallows | Planned |
