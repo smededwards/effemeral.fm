@@ -209,6 +209,48 @@ class SpotifyClient
     }
 
     /**
+     * Search Spotify's album catalogue using the user's fallback query.
+     *
+     * @param  string  $query  The album or artist search term.
+     * @return list<array<string, mixed>> The matching album payloads.
+     */
+    public function searchAlbumsByQuery(string $query): array
+    {
+        $response = $this->transport->get('/search', [
+            'q' => $query,
+            'type' => 'album',
+            'limit' => 10,
+        ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException('Spotify album search failed (HTTP '.$response->status().').');
+        }
+
+        $items = data_get($response->json(), 'albums.items', []);
+
+        return is_array($items) ? array_values(array_filter($items, 'is_array')) : [];
+    }
+
+    /**
+     * Fetch the complete Spotify album payload.
+     *
+     * @param  string  $albumId  The Spotify album ID.
+     * @return array<string, mixed> The Spotify album payload.
+     */
+    public function album(string $albumId): array
+    {
+        $response = $this->transport->get('/albums/'.$albumId, []);
+
+        if ($response->failed()) {
+            throw new RuntimeException('Spotify album lookup failed (HTTP '.$response->status().').');
+        }
+
+        $album = $response->json();
+
+        return is_array($album) ? $album : [];
+    }
+
+    /**
      * Fetch every track from a Spotify album.
      *
      * @param  string  $albumId  The Spotify album ID.

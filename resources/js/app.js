@@ -1,6 +1,7 @@
 import './catalogue-selection';
 import './catalogue-playlist-destination';
 import './playlist-album-selection';
+import './playlist-album-order';
 import './confirmations';
 import './form-feedback';
 import './playlist-preferences';
