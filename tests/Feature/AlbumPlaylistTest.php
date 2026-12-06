@@ -782,6 +782,7 @@ class AlbumPlaylistTest extends TestCase
         $playlist = AlbumPlaylist::query()->create([
             'name' => 'Mourning Earth',
             'spotify_playlist_id' => 'spotify-playlist-id',
+            'spotify_managed_track_uris' => ['spotify:track:complete'],
             'spotify_sync_status' => 'synced',
         ]);
         $playlist->albums()->attach($album->id, ['position' => 1]);
@@ -795,13 +796,17 @@ class AlbumPlaylistTest extends TestCase
             ]);
             $mock->shouldReceive('playlistItems')->once()->andReturn([
                 ['track' => ['uri' => 'spotify:track:complete']],
+                ['track' => ['uri' => 'spotify:track:spotify-only']],
             ]);
         });
 
         $this->post(route('album-playlists.spotify.preview', $playlist), ['destination' => 'linked'])
             ->assertOk()
+            ->assertSee('Spotify-only additions')
+            ->assertSeeText('1 existing Spotify track was added outside Effemeral.')
             ->assertSessionHas('album_playlist_sync_preview_'.$playlist->id.'.current_uris', [
                 'spotify:track:complete',
+                'spotify:track:spotify-only',
             ]);
     }
 
