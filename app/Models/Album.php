@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasEfmId;
+use App\Support\TitleCaseFormatter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Str;
 
 /**
  * Canonical album record shared by Last.fm, Spotify, and MusicBrainz.
@@ -77,7 +77,7 @@ class Album extends Model
      */
     public function displayTitle(): string
     {
-        return Str::title($this->title);
+        return TitleCaseFormatter::format($this->title);
     }
 
     /**
