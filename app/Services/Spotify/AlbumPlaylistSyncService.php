@@ -14,6 +14,7 @@ class AlbumPlaylistSyncService
     public function __construct(
         private SpotifyClient $client,
         private AlbumPlaylistTrackResolver $trackResolver,
+        private SpotifyPlaylistSnapshotService $snapshotService,
     ) {}
 
     /**
@@ -47,34 +48,18 @@ class AlbumPlaylistSyncService
             throw new RuntimeException('That Spotify playlist is already linked to another Effemeral playlist.');
         }
 
-        $remotePlaylist = $targetPlaylistId === null ? null : $this->client->playlistDetails($targetPlaylistId);
-        $currentItems = $remotePlaylist === null ? [] : $this->client->playlistItems($targetPlaylistId);
-        $currentUris = $remotePlaylist === null
-            ? []
-            : collect($currentItems)
-                ->map(fn (array $item): mixed => data_get($item, 'track.uri'))
-                ->filter(fn (mixed $uri): bool => is_string($uri))
-                ->values()
-                ->all();
         $managedUris = $albumPlaylist->spotify_pending_track_uris
             ?? $albumPlaylist->spotify_managed_track_uris
             ?? [];
-        $occurrences = array_count_values($currentUris);
-
-        foreach (array_unique($managedUris) as $uri) {
-            if (($occurrences[$uri] ?? 0) > 1) {
-                throw new RuntimeException('A Spotify playlist contains duplicate tracks that Effemeral manages. Remove the duplicate in Spotify, then review the sync again.');
-            }
-        }
-
+        $snapshot = $this->snapshotService->capture($targetPlaylistId, $managedUris);
+        $remotePlaylist = $snapshot['remote_playlist'];
+        $currentItems = $snapshot['current_items'];
+        $currentUris = $snapshot['current_uris'];
         $managedCurrentUris = array_values(array_filter(
             $currentUris,
             fn (string $uri): bool => in_array($uri, $managedUris, true),
         ));
-        $unmanagedUris = array_values(array_filter(
-            $currentUris,
-            fn (string $uri): bool => ! in_array($uri, $managedUris, true),
-        ));
+        $unmanagedUris = $snapshot['unmanaged_uris'];
         $desired = $this->trackResolver->resolve($albumPlaylist);
         // Never remove a managed track merely because the local album order changed.
         // A failed add after a destructive remove would otherwise make a reorder
@@ -88,7 +73,7 @@ class AlbumPlaylistSyncService
             throw new RuntimeException('No Spotify-linked tracks are available. Add albums with matched Spotify tracks before syncing.');
         }
 
-        $incompleteAlbums = $this->incompleteAlbums($desired['albums']);
+        $incompleteAlbums = $this->snapshotService->incompleteAlbums($desired['albums']);
         $addTracks = array_values(array_filter(
             $desired['tracks'],
             fn (array $track): bool => isset($addUriSet[$track['uri']]),
@@ -116,7 +101,7 @@ class AlbumPlaylistSyncService
                 ->all(),
             'add_tracks' => $addTracks,
             'add_albums' => $this->summariseAddedAlbums($addTracks),
-            'unmanaged_tracks' => $this->summariseUnmanagedTracks($currentItems, $managedUris),
+            'unmanaged_tracks' => $snapshot['unmanaged_tracks'],
             'desired_uris' => $desired['uris'],
             'managed_uris' => array_values(array_diff($desired['uris'], $unmanagedUris)),
             'unmanaged_count' => count($unmanagedUris),
@@ -143,7 +128,7 @@ class AlbumPlaylistSyncService
         $destination = (string) ($preview['destination'] ?? '');
         $targetPlaylistId = $preview['target_playlist_id'] ?? null;
         $desired = $this->trackResolver->resolve($albumPlaylist);
-        $incompleteAlbums = $this->incompleteAlbums($desired['albums']);
+        $incompleteAlbums = $this->snapshotService->incompleteAlbums($desired['albums']);
 
         if ($incompleteAlbums !== []) {
             throw new RuntimeException('Complete every album before syncing this playlist to Spotify.');
@@ -269,20 +254,6 @@ class AlbumPlaylistSyncService
     }
 
     /**
-     * Find albums whose local tracklists cannot produce a complete Spotify sync.
-     *
-     * @param  array<int, array<string, mixed>>  $albums  The resolved album data.
-     * @return array<int, array<string, mixed>> The incomplete albums.
-     */
-    private function incompleteAlbums(array $albums): array
-    {
-        return array_values(array_filter(
-            $albums,
-            fn (array $album): bool => $album['available_tracks'] < $album['total_tracks'],
-        ));
-    }
-
-    /**
      * Group pending Spotify tracks into album-level changes for the review page.
      *
      * @param  list<array{uri: string, title: string, album: string, artist: string, album_id: int}>  $tracks  The pending tracks.
@@ -301,36 +272,6 @@ class AlbumPlaylistSyncService
                     'title' => $track['album'],
                     'artist' => $track['artist'],
                     'track_count' => $albumTracks->count(),
-                ];
-            })
-            ->values()
-            ->all();
-    }
-
-    /**
-     * Describe Spotify tracks that are not managed by this Effemeral playlist.
-     *
-     * @param  list<array<string, mixed>>  $items  The current Spotify playlist items.
-     * @param  list<string>  $managedUris  The Spotify track URIs managed by Effemeral.
-     * @return list<array{uri: string, title: string, album: string, artist: string}> The unmanaged tracks.
-     */
-    private function summariseUnmanagedTracks(array $items, array $managedUris): array
-    {
-        return collect($items)
-            ->map(fn (array $item): array => $item['track'] ?? [])
-            ->filter(fn (array $track): bool => is_string($track['uri'] ?? null)
-                && ! in_array($track['uri'], $managedUris, true))
-            ->map(function (array $track): array {
-                $artists = collect($track['artists'] ?? [])
-                    ->map(fn (mixed $artist): mixed => is_array($artist) ? ($artist['name'] ?? null) : null)
-                    ->filter(fn (mixed $artist): bool => is_string($artist) && $artist !== '')
-                    ->implode(', ');
-
-                return [
-                    'uri' => $track['uri'],
-                    'title' => $track['name'] ?? 'Untitled track',
-                    'album' => data_get($track, 'album.name', 'Unknown album'),
-                    'artist' => $artists !== '' ? $artists : 'Unknown artist',
                 ];
             })
             ->values()
