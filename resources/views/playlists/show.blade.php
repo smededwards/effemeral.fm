@@ -383,8 +383,6 @@
                         draggable="true" data-album-id="{{ $album->id }}">
                         <span
                             class="w-8 text-sm font-semibold tabular-nums text-ef-accent-strong">{{ $loop->iteration }}</span>
-                        <span class="playlist-album-drag-handle text-xs font-semibold uppercase tracking-[0.16em] text-ef-muted"
-                            title="Drag to reorder" aria-hidden="true">Drag</span>
                         @if ($album->cover_image_url)
                             <img class="h-14 w-14 object-cover" src="{{ $album->cover_image_url }}"
                                 alt="Cover art for {{ $album->displayTitle() }}">

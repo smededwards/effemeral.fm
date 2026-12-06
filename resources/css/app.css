@@ -962,10 +962,6 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
     opacity: 0.55;
 }
 
-.playlist-album-drag-handle {
-    user-select: none;
-}
-
 @media (max-width: 39.999rem) {
     .archive-app-shell {
         display: block;
