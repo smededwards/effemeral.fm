@@ -17,12 +17,19 @@ final class TitleCaseFormatter
      */
     public static function format(string $value): string
     {
-        $title = Str::title($value);
+        $romanNumerals = [];
+        $protectedValue = preg_replace_callback(
+            '/(?<![\p{L}\'])([IVXLCDM]{2,7})(?![\p{L}\'])/u',
+            function (array $matches) use (&$romanNumerals): string {
+                $key = "\u{E000}".count($romanNumerals)."\u{E001}";
+                $romanNumerals[$key] = $matches[1];
 
-        return preg_replace_callback(
-            '/(?<!\p{L})([IVXLCDM]{1,7})(?!\p{L})/iu',
-            fn (array $matches): string => strtoupper($matches[1]),
-            $title,
-        ) ?? $title;
+                return $key;
+            },
+            $value,
+        ) ?? $value;
+        $title = Str::title($protectedValue);
+
+        return strtr($title, $romanNumerals);
     }
 }
