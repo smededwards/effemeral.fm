@@ -379,7 +379,7 @@
                 @foreach ($albumPlaylist->albums as $album)
                     @php($isFirst = $loop->first)
                     @php($isLast = $loop->last)
-                    <li class="playlist-album-order-item flex flex-col gap-4 py-4 sm:flex-row sm:items-start lg:items-center"
+                    <li class="playlist-album-order-item flex flex-col gap-4 bg-ef-surface px-4 py-4 sm:flex-row sm:items-start lg:items-center"
                         draggable="true" data-album-id="{{ $album->id }}">
                         <span
                             class="w-8 text-sm font-semibold tabular-nums text-ef-accent-strong">{{ $loop->iteration }}</span>
