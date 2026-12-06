@@ -219,7 +219,15 @@ class AlbumPlaylistTest extends TestCase
         $this->assertStringContainsString('Playlist styles: post metal', $run->albumRecommendations->firstOrFail()->match_reason);
         $this->assertStringContainsString('Release year: 2025', $run->albumRecommendations->firstOrFail()->match_reason);
 
-        $playlist->albums()->attach($candidateAlbum->id, ['position' => 2]);
+        $this->post(route('recommendations.add-to-playlist', $run))
+            ->assertRedirect(route('album-playlists.show', $playlist))
+            ->assertSessionHas('success', 'Included albums added to the Effemeral playlist.');
+
+        $this->assertDatabaseHas('album_playlist_items', [
+            'album_playlist_id' => $playlist->id,
+            'album_id' => $candidateAlbum->id,
+            'position' => 2,
+        ]);
 
         $this->get(route('recommendations.review.page', $run))
             ->assertOk()

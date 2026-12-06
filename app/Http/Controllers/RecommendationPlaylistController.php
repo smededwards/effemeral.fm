@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Album;
+use App\Models\AlbumPlaylist;
 use App\Models\AlbumRecommendation;
 use App\Models\RecommendationRun;
 use App\Models\SpotifyPlaylist;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Throwable;
 
@@ -58,6 +60,50 @@ class RecommendationPlaylistController extends Controller
             'playlists' => SpotifyPlaylist::query()->latest('name')->get(),
             'playlistNameSuggestion' => $this->playlistNameSuggester->suggest($reviewAlbums),
         ]);
+    }
+
+    /**
+     * Add included playlist-discovery recommendations to their Effemeral playlist.
+     *
+     * @param  RecommendationRun  $recommendationRun  The reviewed draft.
+     * @return RedirectResponse The playlist redirect.
+     */
+    public function addToPlaylist(RecommendationRun $recommendationRun): RedirectResponse
+    {
+        /** @var AlbumPlaylist|null $playlist */
+        $playlist = $recommendationRun->albumPlaylist;
+
+        if ($playlist === null) {
+            return back()->with('error', 'This recommendation draft is not linked to an Effemeral playlist.');
+        }
+
+        $recommendations = $this->currentRecommendations($recommendationRun)
+            ->with('album')
+            ->where('included', true)
+            ->get();
+
+        if ($recommendations->isEmpty()) {
+            return back()->with('error', 'No new included albums are available to add.');
+        }
+
+        DB::transaction(function () use ($playlist, $recommendations): void {
+            $position = (int) ($playlist->albums()->max('album_playlist_items.position') ?? 0);
+
+            foreach ($recommendations as $recommendation) {
+                /** @var Album|null $album */
+                $album = $recommendation->album;
+
+                if ($album === null || $playlist->albums()->whereKey($album->id)->exists()) {
+                    continue;
+                }
+
+                $playlist->albums()->attach($album->id, ['position' => ++$position]);
+            }
+        });
+
+        return redirect()
+            ->route('album-playlists.show', $playlist)
+            ->with('success', 'Included albums added to the Effemeral playlist.');
     }
 
     /**

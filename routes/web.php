@@ -74,6 +74,7 @@ Route::middleware('private')->group(function (): void {
     Route::post('/recommendations/{recommendationRun}/albums', [DashboardController::class, 'addAlbumsToRecommendations'])->name('recommendations.albums.add');
     Route::post('/recommendations/{recommendationRun}/albums/{albumRecommendation}/remove', [DashboardController::class, 'removeAlbumFromRecommendations'])->name('recommendations.albums.remove');
     Route::get('/recommendations/{recommendationRun}/review', [RecommendationPlaylistController::class, 'review'])->name('recommendations.review.page');
+    Route::post('/recommendations/{recommendationRun}/add-to-playlist', [RecommendationPlaylistController::class, 'addToPlaylist'])->name('recommendations.add-to-playlist');
     Route::get('/recommendations/audit', [RecommendationPlaylistController::class, 'audit'])->name('recommendations.audit');
     Route::post('/recommendations/{recommendationRun}/sync', [RecommendationPlaylistController::class, 'sync'])->name('recommendations.sync');
     Route::post('/recommendations/{recommendationRun}/review', [DashboardController::class, 'reviewRecommendations'])->name('recommendations.review');
