@@ -212,11 +212,19 @@ class AlbumPlaylistTest extends TestCase
 
         $run = RecommendationRun::query()->latest()->firstOrFail();
         $this->assertSame('playlist_discovery', $run->source);
+        $this->assertSame($playlist->id, $run->album_playlist_id);
         $this->assertSame(['Related 2025 Album'], $run->albumRecommendations->map(
             fn ($recommendation): string => $recommendation->album->title
         )->all());
         $this->assertStringContainsString('Playlist styles: post metal', $run->albumRecommendations->firstOrFail()->match_reason);
         $this->assertStringContainsString('Release year: 2025', $run->albumRecommendations->firstOrFail()->match_reason);
+
+        $playlist->albums()->attach($candidateAlbum->id, ['position' => 2]);
+
+        $this->get(route('recommendations.review.page', $run))
+            ->assertOk()
+            ->assertSee('Suggested albums')
+            ->assertDontSee('Related 2025 Album');
     }
 
     public function test_user_can_delete_a_playlist_without_deleting_the_spotify_destination(): void

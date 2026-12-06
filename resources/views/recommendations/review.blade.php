@@ -5,7 +5,7 @@
         <div>
             <p class="text-sm tracking-[0.3em] text-ef-accent-strong">Effemeral</p>
             <h1 class="mt-3 text-4xl font-semibold">Review Playlist Draft</h1>
-            <p class="mt-3 max-w-2xl text-ef-muted">Check the exact albums and Spotify tracks before syncing this draft.</p>
+            <p class="mt-3 max-w-2xl text-ef-muted">These are new album suggestions for this playlist. Check the exact albums and Spotify tracks before syncing this draft.</p>
             <p class="mt-2 text-sm text-ef-accent-strong">
                 {{ 'Source: ' . ucfirst(str_replace('_', ' ', $recommendationRun->source)) }}</p>
         </div>
@@ -25,7 +25,7 @@
 
     <dl class="grid gap-4 sm:grid-cols-3">
         <div class="rounded-xl border border-ef-line bg-ef-surface p-5">
-            <dt class="text-sm text-ef-muted">Included albums</dt>
+            <dt class="text-sm text-ef-muted">Suggested albums</dt>
             <dd class="mt-2 text-3xl font-semibold">{{ $includedAlbums }}</dd>
         </div>
         <div class="rounded-xl border border-ef-line bg-ef-surface p-5">

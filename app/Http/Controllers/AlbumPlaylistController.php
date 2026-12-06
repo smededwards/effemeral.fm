@@ -128,9 +128,10 @@ class AlbumPlaylistController extends Controller
             return back()->with('error', 'No related incomplete albums matched this playlist.');
         }
 
-        $recommendationRun = DB::transaction(function () use ($candidates): RecommendationRun {
+        $recommendationRun = DB::transaction(function () use ($albumPlaylist, $candidates): RecommendationRun {
             $run = RecommendationRun::query()->create([
                 'source' => 'playlist_discovery',
+                'album_playlist_id' => $albumPlaylist->id,
                 'status' => 'draft',
                 'generated_at' => now(),
             ]);
