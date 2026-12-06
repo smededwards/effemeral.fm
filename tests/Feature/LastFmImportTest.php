@@ -7,10 +7,12 @@ use App\Models\Artist;
 use App\Models\Genre;
 use App\Models\LastFmImportRun;
 use App\Models\Scrobble;
+use App\Services\Catalog\CatalogWriter;
 use App\Services\LastFm\LastFmClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Mockery;
 use Tests\TestCase;
 
 class LastFmImportTest extends TestCase
@@ -148,6 +150,7 @@ class LastFmImportTest extends TestCase
         $this->assertDatabaseHas('last_fm_import_runs', [
             'status' => 'queued',
             'requested_limit' => null,
+            'from_at' => '2010-11-10 00:00:00',
         ]);
         Queue::assertPushed(ImportLastFmScrobbles::class);
     }
@@ -175,6 +178,32 @@ class LastFmImportTest extends TestCase
             'requested_limit' => 100,
         ]);
         Queue::assertPushed(ImportLastFmScrobbles::class);
+    }
+
+    public function test_a_stale_import_is_cleared_before_a_new_import_is_queued(): void
+    {
+        Queue::fake();
+        $staleRun = LastFmImportRun::query()->create([
+            'source' => 'lastfm',
+            'status' => 'running',
+            'from_at' => '2026-01-01 00:00:00',
+            'to_at' => '2026-03-31 23:59:59',
+        ]);
+        LastFmImportRun::query()->whereKey($staleRun->id)->update([
+            'updated_at' => now()->subHours(2),
+        ]);
+
+        $this->post(route('imports.lastfm'), [
+            'from' => '2026-04-01',
+            'to' => '2026-04-30',
+            'limit' => 10,
+        ])->assertSessionHas('success');
+
+        $this->assertDatabaseHas('last_fm_import_runs', [
+            'id' => $staleRun->id,
+            'status' => 'failed',
+            'error' => 'Import marked failed because its worker heartbeat expired.',
+        ]);
     }
 
     public function test_lastfm_rate_limit_is_retried(): void
@@ -219,5 +248,88 @@ class LastFmImportTest extends TestCase
 
         $this->assertSame(['post-metal'], $tags);
         $this->assertSame(2, $attempts);
+    }
+
+    public function test_a_track_failure_does_not_abort_the_full_import(): void
+    {
+        config()->set('services.lastfm.api_key', 'test-key');
+        config()->set('services.lastfm.username', 'test-user');
+        Http::fake([
+            '*' => Http::response([
+                'recenttracks' => [
+                    '@attr' => ['totalPages' => '1'],
+                    'track' => [
+                        [
+                            'name' => 'First track',
+                            'artist' => ['#text' => 'An artist'],
+                            'album' => ['#text' => 'An album'],
+                            'url' => 'https://last.fm/track/first',
+                            'date' => ['uts' => '1760000000'],
+                        ],
+                        [
+                            'name' => 'Second track',
+                            'artist' => ['#text' => 'Another artist'],
+                            'album' => ['#text' => 'Another album'],
+                            'url' => 'https://last.fm/track/second',
+                            'date' => ['uts' => '1760000001'],
+                        ],
+                    ],
+                ],
+            ]),
+        ]);
+
+        $run = LastFmImportRun::query()->create([
+            'source' => 'lastfm',
+            'status' => 'queued',
+            'from_at' => '2026-01-01 00:00:00',
+            'to_at' => '2026-03-31 23:59:59',
+            'requested_limit' => 2,
+        ]);
+        $catalog = Mockery::mock(CatalogWriter::class);
+        $catalog->shouldReceive('lastFmScrobble')->once()->andThrow(new \RuntimeException('bad catalogue record'));
+        $catalog->shouldReceive('lastFmScrobble')->once()->andReturn(null);
+
+        (new ImportLastFmScrobbles($run->id))->handle(app(LastFmClient::class), $catalog);
+
+        $this->assertDatabaseHas('last_fm_import_runs', [
+            'id' => $run->id,
+            'status' => 'completed',
+            'fetched_count' => 2,
+            'failed_count' => 1,
+        ]);
+    }
+
+    public function test_a_long_lastfm_source_url_is_stored(): void
+    {
+        config()->set('services.lastfm.api_key', 'test-key');
+        config()->set('services.lastfm.username', 'test-user');
+        $url = 'https://last.fm/music/Artist/_/'.str_repeat('very-long-track-name-', 20);
+
+        Http::fake([
+            '*' => Http::response([
+                'recenttracks' => [
+                    '@attr' => ['totalPages' => '1'],
+                    'track' => [[
+                        'name' => 'A long track',
+                        'artist' => ['#text' => 'An artist'],
+                        'album' => ['#text' => 'An album'],
+                        'url' => $url,
+                        'date' => ['uts' => '1760000000'],
+                    ]],
+                ],
+            ]),
+        ]);
+
+        $run = LastFmImportRun::query()->create([
+            'source' => 'lastfm',
+            'status' => 'queued',
+            'from_at' => '2026-01-01 00:00:00',
+            'to_at' => '2026-03-31 23:59:59',
+            'requested_limit' => 1,
+        ]);
+
+        (new ImportLastFmScrobbles($run->id))->handle(app(LastFmClient::class));
+
+        $this->assertDatabaseHas('scrobbles', ['source_url' => $url]);
     }
 }

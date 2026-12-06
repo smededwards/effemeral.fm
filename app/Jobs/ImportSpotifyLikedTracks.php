@@ -2,27 +2,40 @@
 
 namespace App\Jobs;
 
-use App\Models\Artist;
+use App\Console\ImportProgress;
 use App\Models\SpotifyImportRun;
 use App\Models\SpotifyLikedTrack;
 use App\Models\Track;
 use App\Services\Catalog\CatalogWriter;
-use App\Services\Catalog\GenreWriter;
 use App\Services\Spotify\SpotifyClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
+/**
+ * Imports Spotify liked tracks into the canonical catalogue.
+ */
 class ImportSpotifyLikedTracks implements ShouldQueue
 {
     use Queueable;
 
+    /**
+     * @param  int  $importRunId  The persisted import run to update.
+     */
     public function __construct(public int $importRunId) {}
 
-    public function handle(SpotifyClient $client, ?CatalogWriter $catalog = null, ?GenreWriter $genreWriter = null): void
-    {
+    /**
+     * Import liked tracks idempotently and update the run counters.
+     *
+     * @param  SpotifyClient  $client  The Spotify API client.
+     * @param  CatalogWriter|null  $catalog  The canonical catalogue writer.
+     */
+    public function handle(
+        SpotifyClient $client,
+        ?CatalogWriter $catalog = null,
+        ?ImportProgress $progress = null,
+    ): void {
         $catalog ??= app(CatalogWriter::class);
-        $genreWriter ??= app(GenreWriter::class);
         $run = SpotifyImportRun::query()->findOrFail($this->importRunId);
         $run->update(['status' => 'running', 'started_at' => now(), 'error' => null]);
 
@@ -31,8 +44,6 @@ class ImportSpotifyLikedTracks implements ShouldQueue
             $imported = 0;
             $updated = 0;
             $skipped = 0;
-            $artistIds = [];
-
             foreach ($items as $item) {
                 $track = $item['track'] ?? null;
                 if (! is_array($track) || ! is_array($track['album'] ?? null)) {
@@ -41,16 +52,17 @@ class ImportSpotifyLikedTracks implements ShouldQueue
                     continue;
                 }
 
+                $progress?->line('Track: '.($track['name'] ?? 'Unknown track').' — '
+                    .collect($track['artists'] ?? [])->pluck('name')->filter()->implode(', ')
+                    .' | Album: '.data_get($track, 'album.name', 'Unknown album')
+                    .' | Spotify ID '.($track['id'] ?? 'unknown').'.');
+
                 $album = $catalog->spotifyAlbum($track['album'], null, 'liked');
                 $catalog->spotifyAlbumTracks($album, [$track]);
-                foreach ($track['artists'] ?? [] as $artist) {
-                    if (is_array($artist) && is_string($artist['id'] ?? null) && $artist['id'] !== '') {
-                        $artistIds[$artist['id']] = true;
-                    }
-                }
-
-                /** @var Track|null $canonicalTrack */
-                $canonicalTrack = $album->tracks()->where('spotify_id', $track['id'])->first();
+                /**
+                 * @var Track|null $canonicalTrack
+                 */
+                $canonicalTrack = $album->releaseTracks()->where('tracks.spotify_id', $track['id'])->first();
                 $likedTrack = SpotifyLikedTrack::query()->firstOrNew(['spotify_track_id' => $track['id']]);
                 $wasExisting = $likedTrack->exists;
                 $likedTrack->fill([
@@ -63,13 +75,8 @@ class ImportSpotifyLikedTracks implements ShouldQueue
                 ]);
                 $likedTrack->save();
                 $wasExisting ? $updated++ : $imported++;
-            }
-
-            foreach ($client->artists(array_keys($artistIds)) as $artistData) {
-                $artist = Artist::query()->where('spotify_id', $artistData['id'])->first();
-                if ($artist !== null) {
-                    $genreWriter->syncSpotify($artist, $artistData['genres'] ?? []);
-                }
+                $progress?->info(($wasExisting ? 'Updated' : 'Imported').' liked track: '
+                    .($track['name'] ?? 'Unknown track').'.');
             }
 
             $run->update([

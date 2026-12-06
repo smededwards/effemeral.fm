@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Album;
+use App\Models\AlbumPlaylist;
 use App\Models\AlbumRecommendation;
 use App\Models\Artist;
 use App\Models\RecommendationRun;
@@ -21,15 +22,23 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_links_to_the_catalogue(): void
+    public function test_dashboard_prioritises_effemeral_playlists(): void
     {
+        $playlist = AlbumPlaylist::query()->create(['name' => 'Fossil Gardens']);
+
         $this->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Browse catalogue')
-            ->assertSee('href="'.route('catalogue.index').'"', false);
+            ->assertSee('Album Playlists')
+            ->assertSee('Your playlists')
+            ->assertSee('Fossil Gardens')
+            ->assertSee('0 albums · Status: Draft')
+            ->assertSee(route('album-playlists.show', $playlist, false), false)
+            ->assertSee('Create playlist')
+            ->assertSee('Discover Albums')
+            ->assertSee('Manage Imports');
     }
 
-    public function test_imported_spotify_albums_are_shown_on_the_dashboard(): void
+    public function test_imported_spotify_albums_are_available_in_the_library(): void
     {
         SpotifySavedAlbum::query()->create([
             'spotify_album_id' => 'album-id',
@@ -42,10 +51,9 @@ class DashboardTest extends TestCase
             'saved_at' => now(),
         ]);
 
-        $response = $this->get(route('dashboard'));
+        $response = $this->get(route('library.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Imported Spotify albums');
         $response->assertSee('A Saved Album');
         $response->assertSee('An Artist');
         $response->assertSee('https://open.spotify.com/album/album-id');
@@ -58,10 +66,10 @@ class DashboardTest extends TestCase
             'HTTP_X_FORWARDED_HOST' => 'app.effemeral.local',
         ])->get(route('imports.index'));
 
-        $response->assertSee('action="https://app.effemeral.local/imports/lastfm"', false);
+        $response->assertSee('action="'.route('imports.lastfm', [], false).'"', false);
     }
 
-    public function test_incomplete_saved_albums_show_lastfm_completion_progress(): void
+    public function test_incomplete_saved_albums_show_lastfm_completion_progress_on_recommendations_page(): void
     {
         SpotifySavedAlbum::query()->create([
             'spotify_album_id' => 'incomplete-album-id',
@@ -85,10 +93,9 @@ class DashboardTest extends TestCase
             'listened_at' => '2026-01-02 12:00:00',
         ]);
 
-        $response = $this->get(route('dashboard'));
+        $response = $this->get(route('recommendations.index'));
 
-        $response->assertSee('Albums to complete');
-        $response->assertSee('1 / 3 tracks heard');
+        $response->assertSee('1 of 3 tracks');
         $response->assertSee('An Album');
     }
 
@@ -144,8 +151,8 @@ class DashboardTest extends TestCase
             'listened_at' => '2026-01-02 12:00:00',
         ]);
 
-        $this->get(route('dashboard'))
-            ->assertSee('1 / 2 tracks heard')
+        $this->get(route('recommendations.index'))
+            ->assertSee('1 of 2 tracks')
             ->assertSee('Canonical Album');
 
         $this->post(route('recommendations.generate'))
@@ -155,6 +162,15 @@ class DashboardTest extends TestCase
             'album_id' => $album->id,
             'spotify_saved_album_id' => $legacyAlbum->id,
         ]);
+    }
+
+    public function test_recommendation_period_filter_preserves_the_selected_window(): void
+    {
+        $this->get(route('recommendations.index', ['listened_within' => '7_days']))
+            ->assertOk()
+            ->assertSee('aria-valuetext="Last 7 days"', false)
+            ->assertSee('value="7_days"', false)
+            ->assertSee("data-values='[\"7_days\",\"1_month\",\"this_year\",\"1_year\",\"all_time\"]'", false);
     }
 
     public function test_lastfm_scrobbles_are_summarised_by_artist_and_album(): void
@@ -176,12 +192,9 @@ class DashboardTest extends TestCase
 
         $response = $this->get(route('dashboard'));
 
-        $response->assertSee('Top artists');
-        $response->assertSee('Top albums');
-        $response->assertSee('An Artist');
-        $response->assertSee('An Album');
-        $response->assertSee('2 plays');
-        $response->assertSee('Last heard 2026-01-02');
+        $response->assertSee('Manage Imports');
+        $response->assertDontSee('Top Artists');
+        $response->assertDontSee('Top Albums');
     }
 
     public function test_album_completion_can_be_overridden_and_cleared(): void
@@ -243,8 +256,8 @@ class DashboardTest extends TestCase
         ]);
         $this->assertSame(1, AlbumRecommendation::query()->count());
 
-        $this->get(route('dashboard'))
-            ->assertSee('Latest recommendation draft')
+        $this->get(route('recommendations.index'))
+            ->assertSee('Latest Draft')
             ->assertSee('Recommendation Album');
     }
 
@@ -302,7 +315,7 @@ class DashboardTest extends TestCase
             'primary_artist_name' => 'Other Artist',
         ]);
 
-        $this->get(route('dashboard', ['album_search' => 'Matching']))
+        $this->get(route('library.index', ['library_search' => 'Matching']))
             ->assertSee('Matching Album')
             ->assertDontSee('Other Album');
     }
@@ -345,12 +358,12 @@ class DashboardTest extends TestCase
 
         $this->get(route('recommendations.review.page', $run))
             ->assertOk()
-            ->assertSee('Source: Spotify Saved Albums')
+            ->assertSee('Source: Spotify saved albums')
             ->assertSee('1', false)
             ->assertSee('2 Spotify tracks available')
             ->assertSee('Included Review Album')
             ->assertSee('Excluded Review Album')
-            ->assertSee('Syncing will create a private Spotify playlist containing 2 tracks.');
+            ->assertSee('Syncing will append 2 reviewed tracks to Spotify. Existing tracks are preserved.');
     }
 
     public function test_playlist_audit_can_compare_any_saved_draft_with_imported_playlists(): void
@@ -607,6 +620,50 @@ class DashboardTest extends TestCase
             ->assertSessionHas('error', 'Confirm the reviewed albums before syncing to Spotify.');
 
         $this->assertSame('draft', $run->fresh()->status);
+    }
+
+    public function test_included_recommendations_can_append_to_an_imported_playlist(): void
+    {
+        config()->set('services.spotify.access_token', 'test-token');
+        $playlist = SpotifyPlaylist::query()->create([
+            'spotify_playlist_id' => 'existing-playlist-id',
+            'name' => 'Existing playlist',
+            'spotify_url' => 'https://open.spotify.com/playlist/existing-playlist-id',
+        ]);
+        Http::fake(function (HttpRequest $request) {
+            if ($request->method() === 'GET') {
+                return Http::response(['items' => [], 'next' => null]);
+            }
+
+            return Http::response(['snapshot_id' => 'snapshot-id'], 201);
+        });
+        $run = RecommendationRun::factory()->create();
+        $album = SpotifySavedAlbum::query()->create([
+            'spotify_album_id' => 'existing-target-album-id',
+            'spotify_uri' => 'spotify:album:existing-target-album-id',
+            'name' => 'Target Album',
+            'album_type' => 'album',
+            'tracks' => ['items' => [['uri' => 'spotify:track:target']]],
+        ]);
+        AlbumRecommendation::factory()->create([
+            'recommendation_run_id' => $run->id,
+            'spotify_saved_album_id' => $album->id,
+            'position' => 1,
+            'heard_tracks' => 0,
+            'total_tracks' => 1,
+            'completion_percentage' => 0,
+            'included' => true,
+        ]);
+
+        $this->post(route('recommendations.sync', $run), [
+            'confirmed' => true,
+            'playlist_target' => 'existing',
+            'spotify_playlist_id' => $playlist->spotify_playlist_id,
+        ])->assertSessionHas('success', 'Recommendation draft synced to Spotify.');
+
+        $this->assertSame($playlist->spotify_playlist_id, $run->fresh()->spotify_playlist_id);
+        Http::assertNotSent(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/me/playlists'));
+        Http::assertSent(fn (HttpRequest $request): bool => $request->url() === config('services.spotify.api_endpoint').'/playlists/existing-playlist-id/items');
     }
 
     public function test_failed_sync_reuses_the_created_playlist_on_retry(): void

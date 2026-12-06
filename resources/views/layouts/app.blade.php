@@ -1,54 +1,135 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="system">
+
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ $title ?? 'Effemeral' }}</title>
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/site.webmanifest">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap">
+        @php
+            $vite = app(\Illuminate\Foundation\Vite::class);
+            $stylesheet = parse_url($vite->asset('resources/css/app.css'), PHP_URL_PATH);
+            $script = parse_url($vite->asset('resources/js/app.js'), PHP_URL_PATH);
+            $themePreload = parse_url($vite->asset('resources/js/theme-preload.js'), PHP_URL_PATH);
+        @endphp
+        <script src="{{ $themePreload }}"></script>
+        <link rel="preload" as="style" href="{{ $stylesheet }}" />
+        <link rel="modulepreload" as="script" href="{{ $script }}" />
+        <link rel="stylesheet" href="{{ $stylesheet }}" />
+        <script type="module" src="{{ $script }}"></script>
     </head>
-    <body class="min-h-screen bg-[#0b0c0a] text-[#f3f5f3] antialiased">
-        <div class="min-h-screen border-t-4 border-[#00e676]">
-            <main class="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-12 lg:py-10">
-                <header class="border-b border-[#2e382f] pb-5">
-                    <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-                        <a class="flex items-center gap-3" href="{{ route('dashboard') }}">
-                            <span class="flex h-10 w-10 items-center justify-center bg-[#00e676] text-sm font-bold tracking-tight text-white">EF</span>
-                            <span>
-                                <span class="block text-sm font-semibold tracking-[0.22em] text-[#00e676]">EFFEMERAL</span>
-                                <span class="mt-1 block text-xs text-[#9aa39d]">Listening archive</span>
-                            </span>
-                        </a>
-                        <p class="text-xs tabular-nums text-[#9aa39d]">{{ now()->format('Y.m.d') }}</p>
-                    </div>
-                    <nav class="mt-6 -mb-5" aria-label="Primary navigation">
-                        <div class="flex flex-wrap gap-1">
-                            @foreach ([
-                                ['route' => 'dashboard', 'label' => 'Overview'],
-                                ['route' => 'imports.index', 'label' => 'Imports'],
-                                ['route' => 'library.index', 'label' => 'Library'],
-                                ['route' => 'catalogue.index', 'label' => 'Catalogue'],
-                                ['route' => 'recommendations.index', 'label' => 'Drafts'],
-                            ] as $item)
-                                <a class="border-b-2 px-3 py-3 text-sm font-medium transition {{ request()->routeIs($item['route']) ? 'border-[#00e676] bg-[#00e676] text-white' : 'border-transparent text-[#9aa39d] hover:border-[#00e676] hover:text-[#00e676]' }}" href="{{ route($item['route']) }}" @if (request()->routeIs($item['route'])) aria-current="page" @endif>{{ $item['label'] }}</a>
-                            @endforeach
-                        </div>
-                    </nav>
-                </header>
 
+    <body class="min-h-screen bg-ef-canvas text-ef-text antialiased">
+        <div class="archive-app-shell min-h-screen border-t-2 border-ef-accent">
+            <a class="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:bg-ef-accent focus:px-4 focus:py-3 focus:text-ef-accent-ink"
+                href="#main-content">Skip to Main Content</a>
+            <header class="archive-sidebar" data-sidebar>
+                <button class="archive-sidebar-toggle ef-button ef-button--default ef-button--sm" type="button"
+                    data-sidebar-toggle aria-expanded="false" aria-controls="archive-sidebar-panel">
+                    <span aria-hidden="true">☰</span>
+                    <span>Menu</span>
+                </button>
+                <div id="archive-sidebar-panel" class="archive-sidebar-inner" data-sidebar-panel>
+                    <a class="flex w-fit shrink-0 items-center gap-3" href="{{ route('dashboard', [], false) }}">
+                        <span
+                            class="archive-mark inline-flex h-12 w-12 items-center justify-center border font-serif text-3xl leading-none text-ef-accent-strong"
+                            aria-hidden="true">♪</span>
+                        <span>
+                            <span
+                                class="archive-wordmark block text-sm font-semibold text-ef-accent-strong">Effemeral</span>
+                            <span class="mt-1 block text-xs uppercase tracking-[0.12em] text-ef-muted">Listening
+                                archive</span>
+                        </span>
+                    </a>
+                    @php
+                        $primaryNavigation = [
+                            ['route' => 'dashboard', 'active' => ['dashboard'], 'label' => 'Home'],
+                            [
+                                'route' => 'playlists.index',
+                                'active' => ['playlists.*', 'album-playlists.*'],
+                                'label' => 'Playlists',
+                            ],
+                            [
+                                'route' => 'catalogue.index',
+                                'active' => ['catalogue.*', 'artists.show', 'albums.show', 'genres.show'],
+                                'label' => 'Explore',
+                            ],
+                            ['route' => 'listening.index', 'active' => ['listening.*'], 'label' => 'Listening'],
+                        ];
+                        $secondaryNavigation = [
+                            ['route' => 'library.index', 'active' => ['library.*'], 'label' => 'Library'],
+                            [
+                                'route' => 'recommendations.index',
+                                'active' => ['recommendations.*'],
+                                'label' => 'To Complete',
+                            ],
+                            [
+                                'route' => 'spotify-playlists.index',
+                                'active' => ['spotify-playlists.*'],
+                                'label' => 'Spotify Archive',
+                            ],
+                            ['route' => 'imports.index', 'active' => ['imports.*'], 'label' => 'Sources'],
+                            ['route' => 'settings.index', 'active' => ['settings.*'], 'label' => 'Settings'],
+                        ];
+                    @endphp
+                    <nav class="archive-navigation w-full lg:w-auto" aria-label="Main Navigation">
+                        <ul
+                            class="grid grid-cols-2 gap-px border border-ef-line bg-ef-line sm:grid-cols-4 lg:flex lg:flex-wrap lg:justify-end">
+                            @foreach ($primaryNavigation as $item)
+                                @php($isActive = request()->routeIs(...$item['active']))
+                                <li>
+                                    <a class="flex min-h-11 items-center border-l-2 bg-ef-surface px-4 py-2 text-xs font-semibold text-ef-muted transition-colors hover:text-ef-text lg:justify-center lg:border-l-0 lg:border-b-2 lg:px-3 {{ $isActive ? 'border-ef-accent' : 'border-transparent' }}"
+                                        href="{{ route($item['route'], [], false) }}"
+                                        @if ($isActive) aria-current="page" @endif>{{ $item['label'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </nav>
+                    <div class="archive-sidebar-secondary">
+                        <p class="archive-nav-label">More</p>
+                        <nav class="archive-support-navigation border-t border-ef-line pt-3 lg:border-t-0 lg:pt-0"
+                            aria-label="Supporting Navigation">
+                            <ul class="flex flex-wrap justify-end gap-x-4 gap-y-2 text-[0.65rem] font-semibold">
+                                @foreach ($secondaryNavigation as $item)
+                                    @php($isActive = request()->routeIs(...$item['active']))
+                                    <li>
+                                        <a class="{{ $isActive ? 'text-ef-accent-strong' : 'text-ef-muted hover:text-ef-text' }}"
+                                            href="{{ route($item['route'], [], false) }}"
+                                            @if ($isActive) aria-current="page" @endif>{{ $item['label'] }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+                <button class="archive-sidebar-backdrop" type="button" data-sidebar-close tabindex="-1"
+                    aria-label="Close menu"></button>
+            </header>
+
+            <main id="main-content" class="archive-workspace page-enter" tabindex="-1">
                 @if (session('success'))
-                    <div class="mt-6 border-l-4 border-[#00e676] bg-[#111612] px-4 py-3 text-sm text-[#b7ffd1]" role="status">{{ session('success') }}</div>
+                    <x-ui.alert variant="success" class="mt-6">{{ session('success') }}</x-ui.alert>
                 @endif
                 @if (session('error'))
-                    <div class="mt-6 border-l-4 border-[#b42318] bg-[#111612] px-4 py-3 text-sm text-[#8d1c14]" role="alert">{{ session('error') }}</div>
+                    <x-ui.alert variant="error" class="mt-6">{{ session('error') }}</x-ui.alert>
                 @endif
                 @if ($errors->any())
-                    <div class="mt-6 border-l-4 border-[#b42318] bg-[#111612] px-4 py-3 text-sm text-[#8d1c14]" role="alert">
+                    <x-ui.alert variant="error" class="mt-6">
                         <ul class="list-disc space-y-1 pl-5">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
                         </ul>
-                    </div>
+                    </x-ui.alert>
                 @endif
 
                 <div class="space-y-10 pt-10">
@@ -56,5 +137,8 @@
                 </div>
             </main>
         </div>
+
+        @stack('scripts')
     </body>
+
 </html>

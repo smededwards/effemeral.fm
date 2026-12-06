@@ -7,15 +7,28 @@ use App\Models\Genre;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Normalises, filters, and persists provider and manual genre values.
+ */
 class GenreWriter
 {
-    /** @param list<string> $genres */
+    /**
+     * Replace imported Spotify genres while preserving manual overrides.
+     *
+     * @param  Artist  $artist  The artist being updated.
+     * @param  list<string>  $genres  The imported Spotify genre values.
+     */
     public function syncSpotify(Artist $artist, array $genres): void
     {
         $this->syncImported($artist, $genres, 'spotify');
     }
 
-    /** @param list<string> $genres */
+    /**
+     * Replace imported Last.fm genres while preserving manual overrides.
+     *
+     * @param  Artist  $artist  The artist being updated.
+     * @param  list<string>  $genres  The imported Last.fm genre values.
+     */
     public function syncLastFm(Artist $artist, array $genres): void
     {
         $allowlist = config('services.lastfm.genre_allowlist', []);
@@ -27,10 +40,24 @@ class GenreWriter
         $this->syncImported($artist, $genres, 'lastfm');
     }
 
-    /** @param list<string> $genres */
+    /**
+     * Add allowlisted MusicBrainz genres while preserving manual overrides.
+     *
+     * @param  Artist  $artist  The artist being updated.
+     * @param  list<string>  $genres  The imported MusicBrainz genre values.
+     */
+    public function syncMusicBrainz(Artist $artist, array $genres): void
+    {
+        $this->syncImported($artist, $genres, 'musicbrainz');
+    }
+
+    /**
+     * @param  Artist  $artist  The artist being updated.
+     * @param  list<string>  $genres  The requested manual genre values.
+     */
     private function syncImported(Artist $artist, array $genres, string $source): void
     {
-        foreach ($this->normalisedGenres($genres) as $normalisedName => $name) {
+        foreach ($this->filterAllowedGenres($genres) as $normalisedName => $name) {
             $genre = Genre::query()->firstOrCreate(
                 ['normalised_name' => $normalisedName],
                 ['name' => $name],
@@ -54,11 +81,18 @@ class GenreWriter
         }
     }
 
-    /** @param list<string> $genres */
+    /**
+     * Replace all genres with an explicit manual override.
+     *
+     * @param  Artist  $artist  The artist being updated.
+     * @param  list<string>  $genres  The requested manual genre values.
+     */
     public function applyManualOverride(Artist $artist, array $genres): void
     {
-        $normalisedGenres = $this->normalisedGenres($genres);
-        /** @var Collection<int, Genre> $existingGenres */
+        $normalisedGenres = $this->filterAllowedGenres($genres);
+        /**
+         * @var Collection<int, Genre> $existingGenres
+         */
         $existingGenres = $artist->genres()->get();
         $existing = $existingGenres->keyBy('normalised_name');
 
@@ -106,7 +140,24 @@ class GenreWriter
         }
     }
 
-    /** @param array<mixed> $genres */
+    /**
+     * Suppress a genre for an artist across all imported and manual sources.
+     *
+     * @param  Artist  $artist  The artist being updated.
+     * @param  Genre  $genre  The genre being removed.
+     */
+    public function remove(Artist $artist, Genre $genre): void
+    {
+        DB::table('artist_genre')
+            ->where('artist_id', $artist->id)
+            ->where('genre_id', $genre->id)
+            ->update(['suppressed' => true, 'updated_at' => now()]);
+    }
+
+    /**
+     * @param  array<mixed>  $genres  The raw genre values.
+     * @return array<string, string> Normalised names keyed by their slug.
+     */
     private function normalisedGenres(array $genres): array
     {
         $normalisedGenres = [];
@@ -126,6 +177,19 @@ class GenreWriter
         }
 
         return $normalisedGenres;
+    }
+
+    /**
+     * @param  list<string>  $genres
+     * @return array<string, string>
+     */
+    private function filterAllowedGenres(array $genres): array
+    {
+        return array_filter(
+            $this->normalisedGenres($genres),
+            fn (string $name, string $normalisedName): bool => Genre::isFilterableName($normalisedName),
+            ARRAY_FILTER_USE_BOTH,
+        );
     }
 
     private function normalise(string $genre): string

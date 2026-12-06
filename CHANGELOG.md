@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/smededwards/effemeral.fm/compare/v0.2.0...v0.3.0) (2026-12-06)
+
+### Features
+
+- Complete the Candlemass playlist-first workflow.
+- Add persistent Effemeral album playlists, catalogue filtering, discovery, review, and explicit Spotify sync.
+- Preserve Spotify-only tracks and make playlist reconciliation safer and reviewable.
+- Refactor playlist, dashboard, catalogue, recommendation, and Spotify sync responsibilities into focused boundaries.
+
+### Bug Fixes
+
+- Improve Spotify fallback search, album ordering, sync recovery, and quota protection.
+- Keep provider data reconciliation and source ownership explicit during imports.
+
 ## [0.2.0](https://github.com/smededwards/effemeral.fm/compare/v0.1.0...v0.2.0) (2026-11-20)
 
 

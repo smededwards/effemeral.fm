@@ -43,10 +43,17 @@ return [
     'lastfm' => [
         'api_key' => env('LASTFM_API_KEY'),
         'username' => env('LASTFM_USERNAME'),
-        'import_start' => env('LASTFM_IMPORT_START', '2024-01-01'),
+        'import_start' => env('LASTFM_IMPORT_START', '2010-11-10'),
+        'min_request_interval_ms' => (int) env('LASTFM_MIN_REQUEST_INTERVAL_MS', 250),
         'endpoint' => env('LASTFM_API_ENDPOINT', 'https://ws.audioscrobbler.com/2.0/'),
         'user_agent' => env('LASTFM_USER_AGENT', 'Effemeral/0.1 (+https://github.com/smededwards/effemeral.fm)'),
         'genre_allowlist' => array_values(array_filter(array_map('trim', explode(',', (string) env('LASTFM_GENRE_ALLOWLIST', ''))))),
+    ],
+
+    'musicbrainz' => [
+        'endpoint' => env('MUSICBRAINZ_API_ENDPOINT', 'https://musicbrainz.org/ws/2'),
+        'min_request_interval_ms' => (int) env('MUSICBRAINZ_MIN_REQUEST_INTERVAL_MS', 1500),
+        'user_agent' => env('MUSICBRAINZ_USER_AGENT', 'Effemeral/0.1 (https://github.com/smededwards/effemeral.fm)'),
     ],
 
     'spotify' => [
@@ -57,7 +64,18 @@ return [
         'refresh_token' => env('SPOTIFY_REFRESH_TOKEN'),
         'api_endpoint' => env('SPOTIFY_API_ENDPOINT', 'https://api.spotify.com/v1'),
         'token_endpoint' => env('SPOTIFY_TOKEN_ENDPOINT', 'https://accounts.spotify.com/api/token'),
-        'scopes' => env('SPOTIFY_SCOPES', 'user-library-read playlist-read-private playlist-read-collaborative playlist-modify-private'),
+        'rate_limit_cooldown_seconds' => (int) env('SPOTIFY_RATE_LIMIT_COOLDOWN_SECONDS', 60),
+        'quota_cooldown_seconds' => (int) env('SPOTIFY_QUOTA_COOLDOWN_SECONDS', 300),
+        'sync_stale_after_seconds' => (int) env('SPOTIFY_SYNC_STALE_AFTER_SECONDS', 900),
+        'scopes' => env('SPOTIFY_SCOPES', 'user-library-read playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public'),
+        'import_allowed_owners' => array_values(array_filter(array_map(
+            static fn (string $owner): string => trim($owner),
+            explode(',', (string) env('SPOTIFY_IMPORT_ALLOWED_OWNERS', '')),
+        ))),
+        'import_excluded_artists' => array_values(array_filter(array_map(
+            static fn (string $artist): string => trim($artist),
+            explode(',', (string) env('SPOTIFY_IMPORT_EXCLUDED_ARTISTS', '')),
+        ))),
     ],
 
 ];

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Jobs\ImportSpotifySavedAlbums;
 use App\Models\Album;
 use App\Models\Artist;
-use App\Models\Genre;
 use App\Models\SpotifyImportRun;
 use App\Models\SpotifySavedAlbum;
 use App\Models\Track;
@@ -38,17 +37,6 @@ class SpotifySavedAlbumsImportTest extends TestCase
     {
         config()->set('services.spotify.access_token', 'test-token');
         Http::fake(function ($request) {
-            if (str_contains($request->url(), '/albums/album-id/tracks')) {
-                return Http::response([
-                    'next' => str_contains($request->url(), 'offset=0') ? 'next-page' : null,
-                    'items' => [
-                        str_contains($request->url(), 'offset=0')
-                            ? ['id' => 'track-id', 'name' => 'A Track']
-                            : ['id' => 'track-id-2', 'name' => 'A Second Track'],
-                    ],
-                ]);
-            }
-
             if (str_contains($request->url(), '/artists?ids=artist-id')) {
                 return Http::response([
                     'artists' => [['id' => 'artist-id', 'genres' => ['post-metal', 'post metal']]],
@@ -97,15 +85,32 @@ class SpotifySavedAlbumsImportTest extends TestCase
         $this->assertSame('A Saved Album', SpotifySavedAlbum::query()->firstOrFail()->name);
         $this->assertDatabaseHas('artists', ['spotify_id' => 'artist-id', 'name' => 'An Artist']);
         $this->assertDatabaseHas('albums', ['spotify_id' => 'album-id', 'title' => 'A Saved Album']);
+        $this->assertMatchesRegularExpression(
+            '/^EFM-ART-\d{3}-\d{3}-\d{3}$/',
+            (string) Artist::query()->firstOrFail()->getAttribute('efm_id'),
+        );
+        $this->assertMatchesRegularExpression(
+            '/^EFM-ALB-\d{3}-\d{3}-\d{3}$/',
+            (string) Album::query()->firstOrFail()->getAttribute('efm_id'),
+        );
+        $this->assertDatabaseHas('catalog_identities', [
+            'provider' => 'spotify',
+            'entity_type' => 'artist',
+            'identifier_type' => 'spotify_id',
+            'identifier' => 'artist-id',
+        ]);
+        $this->assertDatabaseHas('catalog_identities', [
+            'provider' => 'spotify',
+            'entity_type' => 'album',
+            'identifier_type' => 'spotify_id',
+            'identifier' => 'album-id',
+        ]);
         $this->assertDatabaseHas('tracks', ['spotify_id' => 'track-id', 'title' => 'A Track']);
-        $this->assertDatabaseHas('tracks', ['spotify_id' => 'track-id-2', 'title' => 'A Second Track']);
         $this->assertDatabaseHas('spotify_album_collections', ['collection_type' => 'saved']);
         $this->assertCount(1, Album::query()->firstOrFail()->artists);
-        $this->assertCount(2, Album::query()->firstOrFail()->tracks);
+        $this->assertCount(1, Album::query()->firstOrFail()->tracks);
         $this->assertSame('A Track', Track::query()->firstOrFail()->title);
         $this->assertSame('An Artist', Artist::query()->firstOrFail()->name);
-        $this->assertSame(1, Genre::query()->count());
-        $this->assertSame(['post-metal'], Artist::query()->firstOrFail()->genres->unique('normalised_name')->pluck('name')->all());
         $this->assertDatabaseHas('spotify_album_import_runs', [
             'id' => $run->id,
             'status' => 'completed',
