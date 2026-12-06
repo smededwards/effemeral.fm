@@ -82,6 +82,23 @@
         </ol>
     </section>
 
+    @if ($recommendationRun->album_playlist_id !== null)
+        <section class="rounded-xl border border-ef-line bg-ef-surface p-6" aria-labelledby="effemeral-playlist-heading">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 id="effemeral-playlist-heading" class="text-xl font-medium">Effemeral playlist</h2>
+                    <p class="mt-1 text-sm text-ef-muted">Add the included suggestions to the playlist that generated this draft.</p>
+                </div>
+                <form method="POST" action="{{ route('recommendations.add-to-playlist', $recommendationRun, false) }}">
+                    @csrf
+                    <button
+                        class="bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
+                        type="submit">Add included albums</button>
+                </form>
+            </div>
+        </section>
+    @endif
+
     <section class="border border-ef-accent-line bg-ef-accent-wash p-6" aria-label="Sync draft to Spotify">
         <div>
             <p class="text-sm text-ef-accent-soft">

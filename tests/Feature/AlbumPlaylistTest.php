@@ -219,7 +219,21 @@ class AlbumPlaylistTest extends TestCase
         $this->assertStringContainsString('Playlist styles: post metal', $run->albumRecommendations->firstOrFail()->match_reason);
         $this->assertStringContainsString('Release year: 2025', $run->albumRecommendations->firstOrFail()->match_reason);
 
-        $playlist->albums()->attach($candidateAlbum->id, ['position' => 2]);
+        $this->post(route('recommendations.add-to-playlist', $run))
+            ->assertRedirect(route('album-playlists.show', $playlist))
+            ->assertSessionHas('success', 'Included albums added to the Effemeral playlist.');
+
+        $this->assertDatabaseHas('album_playlist_items', [
+            'album_playlist_id' => $playlist->id,
+            'album_id' => $candidateAlbum->id,
+            'position' => 2,
+        ]);
+
+        $run->update(['status' => 'synced']);
+
+        $this->get(route('recommendations.review.page', $run))
+            ->assertOk()
+            ->assertSee('Effemeral playlist');
 
         $this->get(route('recommendations.review.page', $run))
             ->assertOk()
@@ -768,6 +782,7 @@ class AlbumPlaylistTest extends TestCase
         $playlist = AlbumPlaylist::query()->create([
             'name' => 'Mourning Earth',
             'spotify_playlist_id' => 'spotify-playlist-id',
+            'spotify_managed_track_uris' => ['spotify:track:complete'],
             'spotify_sync_status' => 'synced',
         ]);
         $playlist->albums()->attach($album->id, ['position' => 1]);
@@ -781,13 +796,17 @@ class AlbumPlaylistTest extends TestCase
             ]);
             $mock->shouldReceive('playlistItems')->once()->andReturn([
                 ['track' => ['uri' => 'spotify:track:complete']],
+                ['track' => ['uri' => 'spotify:track:spotify-only']],
             ]);
         });
 
         $this->post(route('album-playlists.spotify.preview', $playlist), ['destination' => 'linked'])
             ->assertOk()
+            ->assertSee('Spotify-only additions')
+            ->assertSeeText('1 existing Spotify track was added outside Effemeral.')
             ->assertSessionHas('album_playlist_sync_preview_'.$playlist->id.'.current_uris', [
                 'spotify:track:complete',
+                'spotify:track:spotify-only',
             ]);
     }
 

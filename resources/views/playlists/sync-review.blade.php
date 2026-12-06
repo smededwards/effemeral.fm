@@ -38,6 +38,16 @@
         </div>
     </dl>
 
+    @if ($preview['unmanaged_count'] > 0)
+        <section class="border border-ef-line bg-ef-surface p-5" aria-labelledby="spotify-only-additions">
+            <h2 id="spotify-only-additions" class="text-lg font-semibold">Spotify-only additions</h2>
+            <p class="mt-2 text-sm text-ef-muted">
+                {{ $preview['unmanaged_count'] }} existing Spotify {{ $preview['unmanaged_count'] === 1 ? 'track was' : 'tracks were' }} added outside Effemeral. They will be kept in Spotify but are not added to this Effemeral playlist.
+            </p>
+            <p class="mt-2 text-xs text-ef-muted">Add an album to Effemeral deliberately from the catalogue or its recommendation draft.</p>
+        </section>
+    @endif
+
     <div class="flex flex-col-reverse gap-3 border-b border-ef-line pb-6 pt-5 sm:flex-row sm:justify-end">
         <a class="border border-ef-line px-5 py-3 text-center text-sm font-semibold text-ef-text hover:border-ef-accent"
             href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Cancel</a>
