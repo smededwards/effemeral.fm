@@ -82,7 +82,7 @@
         </ol>
     </section>
 
-    @if ($recommendationRun->album_playlist_id !== null && $recommendationRun->status !== 'synced')
+    @if ($recommendationRun->album_playlist_id !== null)
         <section class="rounded-xl border border-ef-line bg-ef-surface p-6" aria-labelledby="effemeral-playlist-heading">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>

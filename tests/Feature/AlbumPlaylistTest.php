@@ -229,6 +229,12 @@ class AlbumPlaylistTest extends TestCase
             'position' => 2,
         ]);
 
+        $run->update(['status' => 'synced']);
+
+        $this->get(route('recommendations.review.page', $run))
+            ->assertOk()
+            ->assertSee('Effemeral playlist');
+
         $this->get(route('recommendations.review.page', $run))
             ->assertOk()
             ->assertSee('Suggested albums')
