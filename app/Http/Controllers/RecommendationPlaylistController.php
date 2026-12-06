@@ -9,6 +9,7 @@ use App\Models\SpotifyPlaylist;
 use App\Services\Recommendations\PlaylistNameSuggester;
 use App\Services\Recommendations\RecommendationTrackResolver;
 use App\Services\Spotify\SpotifyClient;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -36,7 +37,7 @@ class RecommendationPlaylistController extends Controller
         /**
          * @var Collection<int, AlbumRecommendation> $recommendations
          */
-        $recommendations = $recommendationRun->albumRecommendations()
+        $recommendations = $this->currentRecommendations($recommendationRun)
             ->with('album.releaseTracks', 'album.artists', 'spotifySavedAlbum')
             ->get();
         $reviewAlbums = $recommendations->map(function (AlbumRecommendation $recommendation): array {
@@ -178,7 +179,7 @@ class RecommendationPlaylistController extends Controller
         /**
          * @var Collection<int, AlbumRecommendation> $recommendations
          */
-        $recommendations = $recommendationRun->albumRecommendations()
+        $recommendations = $this->currentRecommendations($recommendationRun)
             ->with('album.releaseTracks', 'spotifySavedAlbum')
             ->where('included', true)
             ->get();
@@ -235,5 +236,25 @@ class RecommendationPlaylistController extends Controller
         }
 
         return back()->with('success', 'Recommendation draft synced to Spotify.');
+    }
+
+    /**
+     * Return recommendations that are still new to their source Effemeral playlist.
+     *
+     * Drafts created from other sources retain their existing behaviour.
+     *
+     * @param  RecommendationRun  $recommendationRun  The draft being reviewed or synced.
+     * @return HasMany<AlbumRecommendation, RecommendationRun> The current recommendations.
+     */
+    private function currentRecommendations(RecommendationRun $recommendationRun): HasMany
+    {
+        return $recommendationRun->albumRecommendations()
+            ->when(
+                $recommendationRun->album_playlist_id !== null,
+                fn ($query) => $query->whereDoesntHave(
+                    'album.playlists',
+                    fn ($playlistQuery) => $playlistQuery->whereKey($recommendationRun->album_playlist_id),
+                ),
+            );
     }
 }

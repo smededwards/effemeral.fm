@@ -209,6 +209,48 @@ class SpotifyClient
     }
 
     /**
+     * Search Spotify's album catalogue using the user's fallback query.
+     *
+     * @param  string  $query  The album or artist search term.
+     * @return list<array<string, mixed>> The matching album payloads.
+     */
+    public function searchAlbumsByQuery(string $query): array
+    {
+        $response = $this->transport->get('/search', [
+            'q' => $query,
+            'type' => 'album',
+            'limit' => 10,
+        ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException('Spotify album search failed (HTTP '.$response->status().').');
+        }
+
+        $items = data_get($response->json(), 'albums.items', []);
+
+        return is_array($items) ? array_values(array_filter($items, 'is_array')) : [];
+    }
+
+    /**
+     * Fetch the complete Spotify album payload.
+     *
+     * @param  string  $albumId  The Spotify album ID.
+     * @return array<string, mixed> The Spotify album payload.
+     */
+    public function album(string $albumId): array
+    {
+        $response = $this->transport->get('/albums/'.$albumId, []);
+
+        if ($response->failed()) {
+            throw new RuntimeException('Spotify album lookup failed (HTTP '.$response->status().').');
+        }
+
+        $album = $response->json();
+
+        return is_array($album) ? $album : [];
+    }
+
+    /**
      * Fetch every track from a Spotify album.
      *
      * @param  string  $albumId  The Spotify album ID.
@@ -370,6 +412,41 @@ class SpotifyClient
                 throw new RuntimeException('Spotify tracks could not be added (HTTP '.$response->status().'). Verify playlist access and reconnect Spotify if permissions changed.');
             }
         }
+    }
+
+    /**
+     * Move one Spotify playlist item to a new position.
+     *
+     * @param  string  $playlistId  The Spotify playlist ID.
+     * @param  int  $rangeStart  The current zero-based item position.
+     * @param  int  $insertBefore  The destination zero-based item position.
+     * @param  string|null  $snapshotId  The current Spotify snapshot.
+     * @return string|null The new snapshot ID, when Spotify returns one.
+     */
+    public function reorderPlaylistItem(
+        string $playlistId,
+        int $rangeStart,
+        int $insertBefore,
+        ?string $snapshotId,
+    ): ?string {
+        $payload = [
+            'range_start' => $rangeStart,
+            'insert_before' => $insertBefore,
+            'range_length' => 1,
+        ];
+        if ($snapshotId !== null) {
+            $payload['snapshot_id'] = $snapshotId;
+        }
+
+        $response = $this->transport->put('/playlists/'.$playlistId.'/items', $payload);
+
+        if ($response->failed()) {
+            throw new RuntimeException('Spotify playlist order could not be updated (HTTP '.$response->status().'). Recheck the preview and Spotify access before retrying.');
+        }
+
+        $newSnapshotId = $response->json('snapshot_id', $snapshotId);
+
+        return is_string($newSnapshotId) ? $newSnapshotId : null;
     }
 
     /**

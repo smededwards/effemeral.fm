@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\TitleCaseFormatter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Str;
 
 /**
  * Spotify saved-album membership and manual completion state.
@@ -25,7 +25,7 @@ class SpotifySavedAlbum extends Model
      */
     public function displayTitle(): string
     {
-        return Str::title($this->name);
+        return TitleCaseFormatter::format($this->name);
     }
 
     protected function casts(): array

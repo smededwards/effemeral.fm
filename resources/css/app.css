@@ -761,11 +761,32 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
 
     .playlist-row {
         display: grid;
-        grid-template-columns: 3rem minmax(0, 1fr) minmax(30rem, auto);
+        grid-template-columns: 2.5rem minmax(0, 1fr) auto;
         align-items: center;
-        gap: 1rem;
+        gap: 1.25rem;
         border-bottom: 1px solid var(--ef-line);
-        padding: 1rem 0;
+        padding: 0.85rem 0;
+        transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .playlist-row:hover {
+        border-bottom-color: var(--ef-accent-line);
+        background: var(--ef-surface-raised);
+    }
+
+    .playlist-row--synced {
+        border-left: 2px solid var(--ef-accent-line);
+        padding-left: 0.75rem;
+    }
+
+    .playlist-row--attention,
+    .playlist-row--syncing {
+        border-left: 2px solid #d19b35;
+        padding-left: 0.75rem;
+    }
+
+    .playlist-row--archived {
+        opacity: 0.72;
     }
 
     .playlist-row-index {
@@ -853,23 +874,21 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         opacity: 0.8;
     }
 
-    .playlist-row-actions {
-        display: grid;
-        grid-template-columns: 4rem 7rem 9rem;
-        align-items: center;
-        gap: 1.25rem;
-    }
-
     .playlist-row-actions form {
         display: contents;
     }
 
     .playlist-row-controls {
-        display: grid;
-        grid-template-columns: 7rem auto;
+        display: flex;
         align-items: center;
-        justify-content: end;
-        gap: 1.25rem;
+        justify-content: flex-end;
+        gap: 1rem;
+    }
+
+    .playlist-row-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
     }
 
     .listening-window-dial__input + input + output {
@@ -928,6 +947,19 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         letter-spacing: 0.08em;
         text-transform: uppercase;
     }
+}
+
+.playlist-album-order-item {
+    cursor: grab;
+}
+
+.playlist-album-order-item:active,
+.playlist-album-order-item.is-dragging {
+    cursor: grabbing;
+}
+
+.playlist-album-order-item.is-dragging {
+    opacity: 0.55;
 }
 
 @media (max-width: 39.999rem) {

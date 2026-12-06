@@ -97,6 +97,32 @@ class AlbumPlaylistTest extends TestCase
             ->assertSee('Your library');
     }
 
+    public function test_playlist_index_exposes_distinct_archive_states_and_actions(): void
+    {
+        AlbumPlaylist::query()->create([
+            'name' => 'Synced Set',
+            'spotify_sync_status' => 'synced',
+            'spotify_playlist_id' => 'spotify-playlist-id',
+        ]);
+        AlbumPlaylist::query()->create([
+            'name' => 'Needs Review',
+            'spotify_sync_status' => 'failed',
+        ]);
+        AlbumPlaylist::query()->create([
+            'name' => 'Old Set',
+            'archived_at' => now(),
+        ]);
+
+        $this->get(route('playlists.index', ['playlist_view' => 'all']))
+            ->assertOk()
+            ->assertSee('playlist-row--synced', false)
+            ->assertSee('playlist-row--attention', false)
+            ->assertSee('Synced')
+            ->assertSee('Needs attention')
+            ->assertSee('Archived')
+            ->assertSee('Manage');
+    }
+
     public function test_playlist_workflow_stacks_before_wide_desktop_layout(): void
     {
         $playlist = AlbumPlaylist::query()->create(['name' => 'Responsive Queue']);
@@ -186,11 +212,19 @@ class AlbumPlaylistTest extends TestCase
 
         $run = RecommendationRun::query()->latest()->firstOrFail();
         $this->assertSame('playlist_discovery', $run->source);
+        $this->assertSame($playlist->id, $run->album_playlist_id);
         $this->assertSame(['Related 2025 Album'], $run->albumRecommendations->map(
             fn ($recommendation): string => $recommendation->album->title
         )->all());
         $this->assertStringContainsString('Playlist styles: post metal', $run->albumRecommendations->firstOrFail()->match_reason);
         $this->assertStringContainsString('Release year: 2025', $run->albumRecommendations->firstOrFail()->match_reason);
+
+        $playlist->albums()->attach($candidateAlbum->id, ['position' => 2]);
+
+        $this->get(route('recommendations.review.page', $run))
+            ->assertOk()
+            ->assertSee('Suggested albums')
+            ->assertDontSee('Related 2025 Album');
     }
 
     public function test_user_can_delete_a_playlist_without_deleting_the_spotify_destination(): void
@@ -294,6 +328,31 @@ class AlbumPlaylistTest extends TestCase
         $this->assertNull($playlist->fresh()->spotify_playlist_id);
     }
 
+    /**
+     * Ensure drag-and-drop ordering persists the complete playlist order.
+     */
+    public function test_albums_can_be_reordered_as_a_complete_list(): void
+    {
+        $first = $this->createAlbumWithTrack('First Album', 'spotify:track:first');
+        $second = $this->createAlbumWithTrack('Second Album', 'spotify:track:second');
+        $third = $this->createAlbumWithTrack('Third Album', 'spotify:track:third');
+        $playlist = AlbumPlaylist::query()->create(['name' => 'Doom']);
+
+        foreach ([$first, $second, $third] as $album) {
+            $this->post(route('album-playlists.albums.store', $playlist), ['album_id' => $album->id])
+                ->assertRedirect();
+        }
+
+        $this->patchJson(route('album-playlists.albums.reorder', $playlist), [
+            'album_ids' => [$third->id, $first->id, $second->id],
+        ])->assertOk();
+
+        $this->assertSame(
+            [$third->id, $first->id, $second->id],
+            $playlist->fresh()->albums->pluck('id')->all(),
+        );
+    }
+
     public function test_empty_albums_cannot_be_added_to_a_playlist(): void
     {
         $album = $this->createAlbum('Empty Album');
@@ -306,6 +365,72 @@ class AlbumPlaylistTest extends TestCase
         $this->assertDatabaseMissing('album_playlist_items', [
             'album_playlist_id' => $playlist->id,
             'album_id' => $album->id,
+        ]);
+    }
+
+    public function test_spotify_is_not_searched_until_the_local_catalogue_returns_no_match(): void
+    {
+        $playlist = AlbumPlaylist::query()->create(['name' => 'Spotify fallback']);
+        $this->mock(SpotifyClient::class, function ($mock): void {
+            $mock->shouldReceive('searchAlbumsByQuery')->once()->with('Missing album')->andReturn([
+                [
+                    'id' => 'spotify-album-id',
+                    'name' => 'Missing album',
+                    'artists' => [['name' => 'Spotify Artist']],
+                    'album_type' => 'album',
+                    'release_date' => '2026-01-01',
+                ],
+            ]);
+        });
+
+        $this->get(route('album-playlists.show', [$playlist, 'q' => 'Missing album', 'spotify' => '1']))
+            ->assertOk()
+            ->assertSee('Spotify fallback')
+            ->assertSee('Missing album')
+            ->assertSee('Import and add');
+    }
+
+    public function test_confirmed_spotify_album_is_imported_and_added_to_the_playlist(): void
+    {
+        $playlist = AlbumPlaylist::query()->create(['name' => 'Spotify import']);
+        $this->mock(SpotifyClient::class, function ($mock): void {
+            $mock->shouldReceive('album')->once()->with('spotify-album-id')->andReturn([
+                'id' => 'spotify-album-id',
+                'uri' => 'spotify:album:spotify-album-id',
+                'name' => 'Imported album',
+                'artists' => [['id' => 'spotify-artist-id', 'name' => 'Spotify Artist']],
+                'album_type' => 'album',
+                'total_tracks' => 1,
+                'release_date' => '2026-01-01',
+                'release_date_precision' => 'day',
+                'external_urls' => ['spotify' => 'https://open.spotify.com/album/spotify-album-id'],
+                'images' => [],
+            ]);
+            $mock->shouldReceive('albumTracks')->once()->with('spotify-album-id')->andReturn([
+                [
+                    'id' => 'spotify-track-id',
+                    'uri' => 'spotify:track:spotify-track-id',
+                    'name' => 'Imported track',
+                    'disc_number' => 1,
+                    'track_number' => 1,
+                    'duration_ms' => 1000,
+                ],
+            ]);
+        });
+
+        $this->post(route('album-playlists.spotify-albums.store', $playlist), [
+            'spotify_album_id' => 'spotify-album-id',
+        ])->assertRedirect(route('album-playlists.show', $playlist));
+
+        $this->assertDatabaseHas('albums', [
+            'spotify_id' => 'spotify-album-id',
+            'title' => 'Imported album',
+        ]);
+        $this->assertDatabaseHas('album_playlist_items', [
+            'album_playlist_id' => $playlist->id,
+        ]);
+        $this->assertDatabaseHas('tracks', [
+            'spotify_id' => 'spotify-track-id',
         ]);
     }
 
@@ -553,6 +678,8 @@ class AlbumPlaylistTest extends TestCase
     {
         $first = $this->createAlbumWithTrack('First Album', 'spotify:track:first');
         $second = $this->createAlbumWithTrack('Second Album', 'spotify:track:second');
+        $first->update(['total_tracks' => 1]);
+        $second->update(['total_tracks' => 1]);
         $playlist = AlbumPlaylist::query()->create([
             'name' => 'Mourning Earth',
             'spotify_playlist_id' => 'spotify-playlist-id',
@@ -585,6 +712,83 @@ class AlbumPlaylistTest extends TestCase
 
         $this->assertSame([], $preview['remove_uris']);
         $this->assertSame([], $preview['add_uris']);
+    }
+
+    public function test_sync_reorders_managed_spotify_tracks_without_moving_unmanaged_tracks(): void
+    {
+        $first = $this->createAlbumWithTrack('First Album', 'spotify:track:first');
+        $second = $this->createAlbumWithTrack('Second Album', 'spotify:track:second');
+        $first->update(['total_tracks' => 1]);
+        $second->update(['total_tracks' => 1]);
+        $playlist = AlbumPlaylist::query()->create([
+            'name' => 'Mourning Earth',
+            'spotify_playlist_id' => 'spotify-playlist-id',
+            'spotify_managed_track_uris' => ['spotify:track:first', 'spotify:track:second'],
+            'spotify_sync_status' => 'synced',
+        ]);
+        $playlist->albums()->attach($second->id, ['position' => 1]);
+        $playlist->albums()->attach($first->id, ['position' => 2]);
+
+        $client = $this->mock(SpotifyClient::class);
+        $client->shouldReceive('playlistDetails')->twice()->with('spotify-playlist-id')->andReturn([
+            'id' => 'spotify-playlist-id',
+            'name' => 'Mourning Earth',
+            'snapshot_id' => 'snapshot-id',
+            'external_urls' => ['spotify' => 'https://open.spotify.com/playlist/spotify-playlist-id'],
+        ]);
+        $client->shouldReceive('playlistItems')->once()->with('spotify-playlist-id')->andReturn([
+            ['track' => ['uri' => 'spotify:track:first']],
+            ['track' => ['uri' => 'spotify:track:unmanaged']],
+            ['track' => ['uri' => 'spotify:track:second']],
+        ]);
+        $client->shouldReceive('reorderPlaylistItem')->once()->with(
+            'spotify-playlist-id',
+            2,
+            0,
+            'snapshot-id',
+        )->andReturn('snapshot-reordered');
+        $client->shouldReceive('reorderPlaylistItem')->once()->with(
+            'spotify-playlist-id',
+            2,
+            1,
+            'snapshot-reordered',
+        )->andReturn('snapshot-reordered-again');
+        $client->shouldReceive('updatePlaylistName')->never();
+
+        $preview = app(AlbumPlaylistSyncService::class)->preview($playlist, 'linked');
+        app(AlbumPlaylistSyncService::class)->sync($playlist, $preview);
+
+        $this->assertSame('synced', $playlist->fresh()->spotify_sync_status);
+    }
+
+    public function test_spotify_sync_preview_preserves_current_track_order_for_confirmation(): void
+    {
+        $album = $this->createAlbumWithTrack('Complete Album', 'spotify:track:complete');
+        $album->update(['total_tracks' => 1]);
+        $playlist = AlbumPlaylist::query()->create([
+            'name' => 'Mourning Earth',
+            'spotify_playlist_id' => 'spotify-playlist-id',
+            'spotify_sync_status' => 'synced',
+        ]);
+        $playlist->albums()->attach($album->id, ['position' => 1]);
+
+        $this->mock(SpotifyClient::class, function ($mock): void {
+            $mock->shouldReceive('playlistDetails')->once()->andReturn([
+                'id' => 'spotify-playlist-id',
+                'name' => 'Mourning Earth',
+                'snapshot_id' => 'snapshot-id',
+                'external_urls' => ['spotify' => 'https://open.spotify.com/playlist/spotify-playlist-id'],
+            ]);
+            $mock->shouldReceive('playlistItems')->once()->andReturn([
+                ['track' => ['uri' => 'spotify:track:complete']],
+            ]);
+        });
+
+        $this->post(route('album-playlists.spotify.preview', $playlist), ['destination' => 'linked'])
+            ->assertOk()
+            ->assertSessionHas('album_playlist_sync_preview_'.$playlist->id.'.current_uris', [
+                'spotify:track:complete',
+            ]);
     }
 
     public function test_spotify_sync_preview_blocks_incomplete_albums(): void

@@ -10,12 +10,14 @@ use App\Models\SpotifyPlaylist;
 use App\Models\Track;
 use App\Services\Playlists\AlbumPlaylistExporter;
 use App\Services\Playlists\AlbumSuggestionService;
+use App\Services\Playlists\SpotifyAlbumSearchService;
 use App\Services\Recommendations\AlbumDiscoveryService;
 use App\Services\Recommendations\PlaylistNameSuggester;
 use App\Services\Recommendations\RecommendationListeningWindow;
 use App\Services\Spotify\AlbumPlaylistSyncService;
 use App\Services\Spotify\AlbumPlaylistTrackResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -32,12 +34,14 @@ class AlbumPlaylistController extends Controller
      * Create the playlist controller.
      *
      * @param  PlaylistNameSuggester  $playlistNameSuggester  The playlist-name suggestion service.
+     * @param  SpotifyAlbumSearchService  $spotifyAlbumSearch  The Spotify catalogue fallback service.
      * @param  AlbumPlaylistTrackResolver  $trackResolver  The Spotify track resolver.
      * @param  RecommendationListeningWindow  $listeningWindow  The recommendation listening-window resolver.
      */
     public function __construct(
         private PlaylistNameSuggester $playlistNameSuggester,
         private AlbumSuggestionService $albumSuggestionService,
+        private SpotifyAlbumSearchService $spotifyAlbumSearch,
         private AlbumPlaylistTrackResolver $trackResolver,
         private RecommendationListeningWindow $listeningWindow,
     ) {}
@@ -51,9 +55,10 @@ class AlbumPlaylistController extends Controller
      */
     public function show(Request $request, AlbumPlaylist $albumPlaylist): View
     {
+        $search = trim((string) $request->query('q', ''));
         $suggestions = $this->albumSuggestionService->search(
             $albumPlaylist,
-            (string) $request->query('q', ''),
+            $search,
             (string) $request->query('sort', ''),
         );
         $albumPlaylist->load('albums.artists', 'albums.releaseTracks');
@@ -70,13 +75,25 @@ class AlbumPlaylistController extends Controller
             );
         });
 
+        $spotifyAlbums = collect();
+        $spotifySearchError = null;
+        if ($request->boolean('spotify') && $search !== '' && $suggestions['albums']->isEmpty()) {
+            try {
+                $spotifyAlbums = $this->spotifyAlbumSearch->search($search);
+            } catch (\Throwable $exception) {
+                $spotifySearchError = $exception->getMessage();
+            }
+        }
+
         return view('playlists.show', [
             'albumPlaylist' => $albumPlaylist,
             'hasSpotifyTracks' => $hasSpotifyTracks,
-            'search' => trim((string) $request->query('q', '')),
+            'search' => $search,
             'artistSearch' => $suggestions['artist_search'],
             'sort' => $suggestions['sort'],
             'albums' => $suggestions['albums'],
+            'spotifyAlbums' => $spotifyAlbums,
+            'spotifySearchError' => $spotifySearchError,
             'recommendationListeningWindows' => $this->listeningWindow->options(),
             'spotifyPlaylists' => $albumPlaylist->spotify_playlist_id === null
                 ? SpotifyPlaylist::query()->orderBy('name')->get(['spotify_playlist_id', 'name', 'public', 'collaborative'])
@@ -111,9 +128,10 @@ class AlbumPlaylistController extends Controller
             return back()->with('error', 'No related incomplete albums matched this playlist.');
         }
 
-        $recommendationRun = DB::transaction(function () use ($candidates): RecommendationRun {
+        $recommendationRun = DB::transaction(function () use ($albumPlaylist, $candidates): RecommendationRun {
             $run = RecommendationRun::query()->create([
                 'source' => 'playlist_discovery',
+                'album_playlist_id' => $albumPlaylist->id,
                 'status' => 'draft',
                 'generated_at' => now(),
             ]);
@@ -182,6 +200,7 @@ class AlbumPlaylistController extends Controller
             'target_playlist_id',
             'snapshot_id',
             'remote_name',
+            'current_uris',
             'remove_uris',
             'add_uris',
             'desired_uris',
@@ -425,6 +444,45 @@ class AlbumPlaylistController extends Controller
     }
 
     /**
+     * Import one confirmed Spotify album and add it to the playlist.
+     *
+     * @param  Request  $request  The submitted Spotify album ID.
+     * @param  AlbumPlaylist  $albumPlaylist  The destination playlist.
+     * @param  SpotifyAlbumSearchService  $spotifyAlbumSearch  The Spotify fallback service.
+     * @return RedirectResponse The playlist detail redirect.
+     */
+    public function importSpotifyAlbum(
+        Request $request,
+        AlbumPlaylist $albumPlaylist,
+        SpotifyAlbumSearchService $spotifyAlbumSearch,
+    ): RedirectResponse {
+        if ($response = $this->syncInProgress($albumPlaylist)) {
+            return $response;
+        }
+
+        $validated = $request->validate([
+            'spotify_album_id' => ['required', 'string', 'max:100'],
+        ]);
+        try {
+            $album = $spotifyAlbumSearch->import($validated['spotify_album_id']);
+        } catch (\Throwable $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        if ($albumPlaylist->albums()->whereKey($album->id)->exists()) {
+            return back()->with('error', 'That album is already in this playlist.');
+        }
+
+        $albumPlaylist->albums()->attach($album->id, [
+            'position' => (int) ($albumPlaylist->albums()->max('album_playlist_items.position') ?? 0) + 1,
+        ]);
+        $this->markSyncPending($albumPlaylist);
+
+        return to_route('album-playlists.show', $albumPlaylist)
+            ->with('success', $album->title.' imported from Spotify and added to the playlist.');
+    }
+
+    /**
      * Add selected albums to an existing or newly named playlist.
      *
      * @param  Request  $request  The selected albums and destination.
@@ -604,6 +662,46 @@ class AlbumPlaylistController extends Controller
         $this->markSyncPending($albumPlaylist);
 
         return to_route('album-playlists.show', $albumPlaylist)->with('success', 'Album order updated.');
+    }
+
+    /**
+     * Persist a complete album order submitted by the drag-and-drop controls.
+     *
+     * @param  Request  $request  The ordered album IDs.
+     * @param  AlbumPlaylist  $albumPlaylist  The playlist being edited.
+     * @return JsonResponse The updated order response.
+     */
+    public function reorderAlbums(Request $request, AlbumPlaylist $albumPlaylist): JsonResponse
+    {
+        if ($albumPlaylist->spotify_sync_status === 'syncing') {
+            return response()->json([
+                'message' => 'Wait for the Spotify sync to finish before changing this playlist.',
+            ], 409);
+        }
+
+        $validated = $request->validate([
+            'album_ids' => ['required', 'array', 'min:1'],
+            'album_ids.*' => ['required', 'integer', 'distinct'],
+        ]);
+        $submittedIds = array_map('intval', $validated['album_ids']);
+        $playlistIds = $albumPlaylist->albums()->pluck('albums.id')->sort()->values()->all();
+
+        sort($submittedIds);
+
+        if ($submittedIds !== $playlistIds) {
+            return response()->json([
+                'message' => 'The playlist changed. Refresh the page and try again.',
+            ], 409);
+        }
+
+        DB::transaction(function () use ($albumPlaylist, $validated): void {
+            foreach ($validated['album_ids'] as $position => $albumId) {
+                $albumPlaylist->albums()->updateExistingPivot((int) $albumId, ['position' => $position + 1]);
+            }
+        });
+        $this->markSyncPending($albumPlaylist);
+
+        return response()->json(['message' => 'Album order updated.']);
     }
 
     private function saveOrder(AlbumPlaylist $albumPlaylist): void

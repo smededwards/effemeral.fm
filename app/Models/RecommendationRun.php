@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\RecommendationRunFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class RecommendationRun extends Model
 {
     protected $fillable = [
-        'source', 'status', 'generated_at', 'spotify_playlist_id', 'spotify_playlist_url',
+        'source', 'album_playlist_id', 'status', 'generated_at', 'spotify_playlist_id', 'spotify_playlist_url',
         'synced_at', 'sync_error',
     ];
 
@@ -36,5 +37,13 @@ class RecommendationRun extends Model
     public function albumRecommendations(): HasMany
     {
         return $this->hasMany(AlbumRecommendation::class)->orderBy('position');
+    }
+
+    /**
+     * Return the Effemeral playlist used as discovery context, when applicable.
+     */
+    public function albumPlaylist(): BelongsTo
+    {
+        return $this->belongsTo(AlbumPlaylist::class);
     }
 }

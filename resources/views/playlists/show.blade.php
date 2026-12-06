@@ -173,6 +173,49 @@
                         </form>
                     @else
                         <p class="mt-4 text-sm text-ef-muted">No matching albums found in the catalogue.</p>
+                        @if ($spotifySearchError)
+                            <p class="mt-4 border-l-4 border-red-700 bg-ef-canvas px-4 py-3 text-sm text-red-300" role="alert">
+                                {{ $spotifySearchError }}</p>
+                        @elseif ($spotifyAlbums->isEmpty())
+                            <form class="mt-4" method="GET"
+                                action="{{ route('album-playlists.show', $albumPlaylist, false) }}">
+                                <input type="hidden" name="q" value="{{ $search }}">
+                                <input type="hidden" name="spotify" value="1">
+                                <x-ui.button variant="default" size="sm" type="submit">Search Spotify</x-ui.button>
+                            </form>
+                            <p class="mt-2 text-xs text-ef-muted">Spotify is searched only when the Effemeral catalogue
+                                has no matching album.</p>
+                        @endif
+                    @endif
+
+                    @if ($spotifyAlbums->isNotEmpty())
+                        <div class="mt-4 border border-ef-accent-line bg-ef-accent-wash/20 p-4">
+                            <p class="text-xs font-semibold tracking-[0.14em] text-ef-accent-strong uppercase">Spotify
+                                fallback</p>
+                            <p class="mt-2 text-sm text-ef-muted">These albums were not found in Effemeral. Confirm the
+                                exact match before importing one into the catalogue.</p>
+                            <ul class="mt-3 divide-y divide-ef-line">
+                                @foreach ($spotifyAlbums as $spotifyAlbum)
+                                    <li class="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <div class="min-w-0">
+                                            <p class="font-semibold">{{ $spotifyAlbum['name'] }}</p>
+                                            <p class="mt-1 text-xs text-ef-muted">
+                                                {{ collect($spotifyAlbum['artists'] ?? [])->pluck('name')->implode(', ') ?: 'Unknown artist' }}
+                                                · {{ $spotifyAlbum['release_date'] ?? 'Release year unknown' }}
+                                                · {{ ucfirst($spotifyAlbum['album_type'] ?? 'Album') }}
+                                            </p>
+                                        </div>
+                                        <form method="POST"
+                                            action="{{ route('album-playlists.spotify-albums.store', $albumPlaylist, false) }}">
+                                            @csrf
+                                            <input type="hidden" name="spotify_album_id"
+                                                value="{{ $spotifyAlbum['id'] }}">
+                                            <x-ui.button variant="primary" size="sm" type="submit">Import and add</x-ui.button>
+                                        </form>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
                     @endif
                 @else
                     <p class="mt-4 text-sm text-ef-muted">Search the catalogue to find an album to add.</p>
@@ -328,14 +371,16 @@
         <div class="border-b border-ef-line pb-4">
             <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Album Order</p>
             <h2 id="playlist-albums" class="mt-2 text-2xl font-semibold">Albums in This Playlist</h2>
-            <p class="mt-2 text-sm text-ef-muted">Use the move buttons to set the album order. Albums stay intact.</p>
+            <p class="mt-2 text-sm text-ef-muted">Drag albums to reorder them, or use the move buttons. Albums stay intact.</p>
         </div>
         @if ($albumPlaylist->albums->isNotEmpty())
-            <ol class="divide-y divide-ef-line">
+            <ol class="divide-y divide-ef-line" data-playlist-album-order
+                data-endpoint="{{ route('album-playlists.albums.reorder', $albumPlaylist, false) }}">
                 @foreach ($albumPlaylist->albums as $album)
                     @php($isFirst = $loop->first)
                     @php($isLast = $loop->last)
-                    <li class="flex flex-col gap-4 py-4 sm:flex-row sm:items-start lg:items-center">
+                    <li class="playlist-album-order-item flex flex-col gap-4 bg-ef-surface px-4 py-4 sm:flex-row sm:items-start lg:items-center"
+                        draggable="true" data-album-id="{{ $album->id }}">
                         <span
                             class="w-8 text-sm font-semibold tabular-nums text-ef-accent-strong">{{ $loop->iteration }}</span>
                         @if ($album->cover_image_url)
