@@ -199,6 +199,7 @@ class AlbumPlaylistController extends Controller
             'target_playlist_id',
             'snapshot_id',
             'remote_name',
+            'current_uris',
             'remove_uris',
             'add_uris',
             'desired_uris',

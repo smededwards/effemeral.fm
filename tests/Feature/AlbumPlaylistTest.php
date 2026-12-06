@@ -753,6 +753,36 @@ class AlbumPlaylistTest extends TestCase
         $this->assertSame('synced', $playlist->fresh()->spotify_sync_status);
     }
 
+    public function test_spotify_sync_preview_preserves_current_track_order_for_confirmation(): void
+    {
+        $album = $this->createAlbumWithTrack('Complete Album', 'spotify:track:complete');
+        $album->update(['total_tracks' => 1]);
+        $playlist = AlbumPlaylist::query()->create([
+            'name' => 'Mourning Earth',
+            'spotify_playlist_id' => 'spotify-playlist-id',
+            'spotify_sync_status' => 'synced',
+        ]);
+        $playlist->albums()->attach($album->id, ['position' => 1]);
+
+        $this->mock(SpotifyClient::class, function ($mock): void {
+            $mock->shouldReceive('playlistDetails')->once()->andReturn([
+                'id' => 'spotify-playlist-id',
+                'name' => 'Mourning Earth',
+                'snapshot_id' => 'snapshot-id',
+                'external_urls' => ['spotify' => 'https://open.spotify.com/playlist/spotify-playlist-id'],
+            ]);
+            $mock->shouldReceive('playlistItems')->once()->andReturn([
+                ['track' => ['uri' => 'spotify:track:complete']],
+            ]);
+        });
+
+        $this->post(route('album-playlists.spotify.preview', $playlist), ['destination' => 'linked'])
+            ->assertOk()
+            ->assertSessionHas('album_playlist_sync_preview_'.$playlist->id.'.current_uris', [
+                'spotify:track:complete',
+            ]);
+    }
+
     public function test_spotify_sync_preview_blocks_incomplete_albums(): void
     {
         $album = $this->createAlbumWithTrack('Incomplete Album', 'spotify:track:available');
