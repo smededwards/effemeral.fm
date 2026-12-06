@@ -415,6 +415,41 @@ class SpotifyClient
     }
 
     /**
+     * Move one Spotify playlist item to a new position.
+     *
+     * @param  string  $playlistId  The Spotify playlist ID.
+     * @param  int  $rangeStart  The current zero-based item position.
+     * @param  int  $insertBefore  The destination zero-based item position.
+     * @param  string|null  $snapshotId  The current Spotify snapshot.
+     * @return string|null The new snapshot ID, when Spotify returns one.
+     */
+    public function reorderPlaylistItem(
+        string $playlistId,
+        int $rangeStart,
+        int $insertBefore,
+        ?string $snapshotId,
+    ): ?string {
+        $payload = [
+            'range_start' => $rangeStart,
+            'insert_before' => $insertBefore,
+            'range_length' => 1,
+        ];
+        if ($snapshotId !== null) {
+            $payload['snapshot_id'] = $snapshotId;
+        }
+
+        $response = $this->transport->put('/playlists/'.$playlistId.'/items', $payload);
+
+        if ($response->failed()) {
+            throw new RuntimeException('Spotify playlist order could not be updated (HTTP '.$response->status().'). Recheck the preview and Spotify access before retrying.');
+        }
+
+        $newSnapshotId = $response->json('snapshot_id', $snapshotId);
+
+        return is_string($newSnapshotId) ? $newSnapshotId : null;
+    }
+
+    /**
      * @param  callable(array<string, mixed>): bool  $filter
      * @return list<array<string, mixed>>
      */

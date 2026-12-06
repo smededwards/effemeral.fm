@@ -670,6 +670,8 @@ class AlbumPlaylistTest extends TestCase
     {
         $first = $this->createAlbumWithTrack('First Album', 'spotify:track:first');
         $second = $this->createAlbumWithTrack('Second Album', 'spotify:track:second');
+        $first->update(['total_tracks' => 1]);
+        $second->update(['total_tracks' => 1]);
         $playlist = AlbumPlaylist::query()->create([
             'name' => 'Mourning Earth',
             'spotify_playlist_id' => 'spotify-playlist-id',
@@ -702,6 +704,53 @@ class AlbumPlaylistTest extends TestCase
 
         $this->assertSame([], $preview['remove_uris']);
         $this->assertSame([], $preview['add_uris']);
+    }
+
+    public function test_sync_reorders_managed_spotify_tracks_without_moving_unmanaged_tracks(): void
+    {
+        $first = $this->createAlbumWithTrack('First Album', 'spotify:track:first');
+        $second = $this->createAlbumWithTrack('Second Album', 'spotify:track:second');
+        $first->update(['total_tracks' => 1]);
+        $second->update(['total_tracks' => 1]);
+        $playlist = AlbumPlaylist::query()->create([
+            'name' => 'Mourning Earth',
+            'spotify_playlist_id' => 'spotify-playlist-id',
+            'spotify_managed_track_uris' => ['spotify:track:first', 'spotify:track:second'],
+            'spotify_sync_status' => 'synced',
+        ]);
+        $playlist->albums()->attach($second->id, ['position' => 1]);
+        $playlist->albums()->attach($first->id, ['position' => 2]);
+
+        $client = $this->mock(SpotifyClient::class);
+        $client->shouldReceive('playlistDetails')->twice()->with('spotify-playlist-id')->andReturn([
+            'id' => 'spotify-playlist-id',
+            'name' => 'Mourning Earth',
+            'snapshot_id' => 'snapshot-id',
+            'external_urls' => ['spotify' => 'https://open.spotify.com/playlist/spotify-playlist-id'],
+        ]);
+        $client->shouldReceive('playlistItems')->once()->with('spotify-playlist-id')->andReturn([
+            ['track' => ['uri' => 'spotify:track:first']],
+            ['track' => ['uri' => 'spotify:track:unmanaged']],
+            ['track' => ['uri' => 'spotify:track:second']],
+        ]);
+        $client->shouldReceive('reorderPlaylistItem')->once()->with(
+            'spotify-playlist-id',
+            2,
+            0,
+            'snapshot-id',
+        )->andReturn('snapshot-reordered');
+        $client->shouldReceive('reorderPlaylistItem')->once()->with(
+            'spotify-playlist-id',
+            2,
+            1,
+            'snapshot-reordered',
+        )->andReturn('snapshot-reordered-again');
+        $client->shouldReceive('updatePlaylistName')->never();
+
+        $preview = app(AlbumPlaylistSyncService::class)->preview($playlist, 'linked');
+        app(AlbumPlaylistSyncService::class)->sync($playlist, $preview);
+
+        $this->assertSame('synced', $playlist->fresh()->spotify_sync_status);
     }
 
     public function test_spotify_sync_preview_blocks_incomplete_albums(): void

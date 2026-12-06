@@ -230,6 +230,15 @@ class AlbumPlaylistSyncService
                 $this->client->addPlaylistItems($targetPlaylistId, $preview['add_uris']);
             }
 
+            if ($destination !== 'new' && $preview['remove_uris'] === [] && $preview['add_uris'] === []) {
+                $this->syncManagedOrder(
+                    $targetPlaylistId,
+                    $preview['current_uris'],
+                    $preview['desired_uris'],
+                    $snapshotId,
+                );
+            }
+
             if ($destination !== 'new' && $preview['remote_name'] !== $albumPlaylist->name) {
                 $this->client->updatePlaylistName($targetPlaylistId, $albumPlaylist->name);
             }
@@ -343,5 +352,52 @@ class AlbumPlaylistSyncService
             $targetPlaylistId,
             $uris,
         ], JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Reorder managed tracks while retaining unmanaged Spotify tracks.
+     *
+     * @param  string  $playlistId  The Spotify playlist ID.
+     * @param  list<string>  $currentUris  The current Spotify playlist order.
+     * @param  list<string>  $desiredUris  The desired managed track order.
+     * @param  string|null  $snapshotId  The current Spotify snapshot.
+     */
+    private function syncManagedOrder(
+        string $playlistId,
+        array $currentUris,
+        array $desiredUris,
+        ?string $snapshotId,
+    ): void {
+        $managedUris = array_values(array_intersect($currentUris, $desiredUris));
+        if ($managedUris === $desiredUris) {
+            return;
+        }
+
+        $managedPositions = array_keys(array_intersect($currentUris, $managedUris));
+        $targetUris = $currentUris;
+        foreach ($managedPositions as $position => $managedPosition) {
+            $targetUris[$managedPosition] = $desiredUris[$position];
+        }
+
+        foreach ($targetUris as $targetPosition => $targetUri) {
+            if (($currentUris[$targetPosition] ?? null) === $targetUri) {
+                continue;
+            }
+
+            $sourcePosition = array_search($targetUri, $currentUris, true);
+            if ($sourcePosition === false) {
+                continue;
+            }
+
+            $snapshotId = $this->client->reorderPlaylistItem(
+                $playlistId,
+                $sourcePosition,
+                $targetPosition,
+                $snapshotId,
+            );
+            $movedUri = $currentUris[$sourcePosition];
+            array_splice($currentUris, $sourcePosition, 1);
+            array_splice($currentUris, $targetPosition, 0, [$movedUri]);
+        }
     }
 }
