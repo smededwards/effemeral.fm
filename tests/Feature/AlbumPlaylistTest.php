@@ -791,6 +791,51 @@ class AlbumPlaylistTest extends TestCase
             ]);
     }
 
+    public function test_spotify_sync_preview_describes_unmanaged_tracks_without_importing_them(): void
+    {
+        $album = $this->createAlbumWithTrack('Complete Album', 'spotify:track:complete');
+        $album->update(['total_tracks' => 1]);
+        $playlist = AlbumPlaylist::query()->create([
+            'name' => 'Mourning Earth',
+            'spotify_playlist_id' => 'spotify-playlist-id',
+            'spotify_managed_track_uris' => ['spotify:track:complete'],
+            'spotify_sync_status' => 'synced',
+        ]);
+        $playlist->albums()->attach($album->id, ['position' => 1]);
+
+        $client = $this->mock(SpotifyClient::class);
+        $client->shouldReceive('playlistDetails')->once()->andReturn([
+            'id' => 'spotify-playlist-id',
+            'name' => 'Mourning Earth',
+            'snapshot_id' => 'snapshot-id',
+            'external_urls' => ['spotify' => 'https://open.spotify.com/playlist/spotify-playlist-id'],
+        ]);
+        $client->shouldReceive('playlistItems')->once()->andReturn([
+            ['track' => [
+                'uri' => 'spotify:track:complete',
+                'name' => 'Managed track',
+            ]],
+            ['track' => [
+                'uri' => 'spotify:track:spotify-only',
+                'name' => 'Spotify-only track',
+                'album' => ['name' => 'Spotify-only album'],
+                'artists' => [['name' => 'Spotify-only artist']],
+            ]],
+        ]);
+
+        $preview = app(AlbumPlaylistSyncService::class)->preview($playlist, 'linked');
+
+        $this->assertSame([
+            [
+                'uri' => 'spotify:track:spotify-only',
+                'title' => 'Spotify-only track',
+                'album' => 'Spotify-only album',
+                'artist' => 'Spotify-only artist',
+            ],
+        ], $preview['unmanaged_tracks']);
+        $this->assertSame(1, $preview['unmanaged_count']);
+    }
+
     public function test_spotify_sync_preview_blocks_incomplete_albums(): void
     {
         $album = $this->createAlbumWithTrack('Incomplete Album', 'spotify:track:available');
