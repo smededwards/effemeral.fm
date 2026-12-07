@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AlbumPlaylist;
 use App\Models\SpotifyPlaylist;
 use App\Services\Spotify\AlbumPlaylistSyncService;
+use App\Services\Spotify\SpotifyPlaylistReconciliationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -98,6 +99,65 @@ class AlbumPlaylistSpotifyController extends Controller
         session()->forget($this->syncPreviewSessionKey($albumPlaylist));
 
         return to_route('album-playlists.show', $albumPlaylist)->with('success', 'Effemeral playlist synced to Spotify.');
+    }
+
+    /**
+     * Show a read-only preview of Spotify additions to a linked playlist.
+     *
+     * @param  AlbumPlaylist  $albumPlaylist  The linked local playlist.
+     * @param  SpotifyPlaylistReconciliationService  $reconciliationService  The reconciliation service.
+     * @return View|RedirectResponse The preview or an error redirect.
+     */
+    public function reconcile(AlbumPlaylist $albumPlaylist, SpotifyPlaylistReconciliationService $reconciliationService): View|RedirectResponse
+    {
+        if ($response = $this->syncInProgress($albumPlaylist)) {
+            return $response;
+        }
+
+        try {
+            $preview = $reconciliationService->preview($albumPlaylist);
+        } catch (\Throwable $exception) {
+            return to_route('album-playlists.show', $albumPlaylist)->with('error', $exception->getMessage());
+        }
+
+        return view('playlists.spotify-reconcile', [
+            'albumPlaylist' => $albumPlaylist,
+            'preview' => $preview,
+        ]);
+    }
+
+    /**
+     * Import explicitly selected Spotify additions into Effemeral.
+     *
+     * @param  Request  $request  The reviewed snapshot and selected albums.
+     * @param  AlbumPlaylist  $albumPlaylist  The linked local playlist.
+     * @param  SpotifyPlaylistReconciliationService  $reconciliationService  The reconciliation service.
+     * @return RedirectResponse The playlist detail redirect.
+     */
+    public function importReconciled(Request $request, AlbumPlaylist $albumPlaylist, SpotifyPlaylistReconciliationService $reconciliationService): RedirectResponse
+    {
+        if ($response = $this->syncInProgress($albumPlaylist)) {
+            return $response;
+        }
+
+        $validated = $request->validate([
+            'snapshot_id' => ['required', 'string'],
+            'spotify_album_ids' => ['required', 'array', 'min:1', 'max:50'],
+            'spotify_album_ids.*' => ['required', 'string', 'distinct', 'max:100'],
+        ]);
+
+        try {
+            $added = $reconciliationService->import(
+                $albumPlaylist,
+                $validated['spotify_album_ids'],
+                $validated['snapshot_id'],
+            );
+        } catch (\Throwable $exception) {
+            return to_route('album-playlists.spotify.reconcile', $albumPlaylist)->with('error', $exception->getMessage());
+        }
+
+        return to_route('album-playlists.show', $albumPlaylist)
+            ->with('success', $added.' Spotify album'.($added === 1 ? '' : 's').' imported into Effemeral. Spotify was not changed.');
     }
 
     /**

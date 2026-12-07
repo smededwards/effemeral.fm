@@ -37,6 +37,8 @@ Route::middleware('private')->group(function (): void {
     Route::delete('/playlists/{albumPlaylist}', [AlbumPlaylistController::class, 'destroy'])->name('album-playlists.destroy');
     Route::post('/playlists/{albumPlaylist}/name/refresh', [AlbumPlaylistController::class, 'refreshName'])->name('album-playlists.name.refresh');
     Route::post('/playlists/{albumPlaylist}/spotify/preview', [AlbumPlaylistSpotifyController::class, 'preview'])->name('album-playlists.spotify.preview');
+    Route::get('/playlists/{albumPlaylist}/spotify/reconcile', [AlbumPlaylistSpotifyController::class, 'reconcile'])->name('album-playlists.spotify.reconcile');
+    Route::post('/playlists/{albumPlaylist}/spotify/reconcile', [AlbumPlaylistSpotifyController::class, 'importReconciled'])->name('album-playlists.spotify.reconcile.import');
     Route::post('/playlists/{albumPlaylist}/spotify/sync', [AlbumPlaylistSpotifyController::class, 'sync'])->name('album-playlists.spotify.sync');
     Route::post('/playlists/{albumPlaylist}/spotify/recover', [AlbumPlaylistSpotifyController::class, 'recover'])->name('album-playlists.spotify.recover');
     Route::post('/playlists/{albumPlaylist}/albums', [AlbumPlaylistAlbumsController::class, 'store'])->name('album-playlists.albums.store');
