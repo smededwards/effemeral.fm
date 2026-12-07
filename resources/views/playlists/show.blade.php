@@ -211,8 +211,8 @@
                                             @csrf
                                             <input type="hidden" name="spotify_album_id"
                                                 value="{{ $spotifyAlbum['id'] }}">
-                                            <x-ui.button variant="primary" size="sm" type="submit">Import and
-                                                add</x-ui.button>
+                                            <x-ui.button variant="primary" size="sm"
+                                                type="submit">{{ 'Import and add' }}</x-ui.button>
                                         </form>
                                     </li>
                                 @endforeach
