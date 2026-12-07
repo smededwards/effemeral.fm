@@ -276,19 +276,23 @@ class SpotifyClient
         $items = $this->paginate(
             '/playlists/'.$playlistId.'/items',
             null,
-            fn (array $item): bool => is_array($item['item'] ?? $item['track'] ?? null),
+            fn (array $item): bool => array_key_exists('item', $item) || array_key_exists('track', $item),
         );
 
-        return array_map(fn (array $item): array => is_array($item['item'] ?? null)
-            ? [...$item, 'track' => $item['item']]
-            : $item, $items);
+        return array_map(function (array $item): array {
+            if (array_key_exists('item', $item)) {
+                return [...$item, 'track' => is_array($item['item']) ? $item['item'] : null];
+            }
+
+            return $item;
+        }, $items);
     }
 
     /**
      * Fetch the metadata and snapshot used to audit a playlist.
      *
      * @param  string  $playlistId  The Spotify playlist ID.
-     * @return array{id: string, name: string, snapshot_id: string|null, public: bool|null, external_urls: array<string, mixed>} The playlist metadata.
+     * @return array{id: string, name: string, snapshot_id: string|null, public: bool|null, owner: array<string, mixed>, external_urls: array<string, mixed>} The playlist metadata.
      */
     public function playlistDetails(string $playlistId): array
     {
@@ -302,6 +306,7 @@ class SpotifyClient
         $id = data_get($data, 'id');
         $name = data_get($data, 'name');
         $snapshotId = data_get($data, 'snapshot_id');
+        $owner = data_get($data, 'owner', []);
         $externalUrls = data_get($data, 'external_urls', []);
 
         if (! is_string($id) || ! is_string($name) || ! is_string($snapshotId)) {
@@ -313,6 +318,7 @@ class SpotifyClient
             'name' => $name,
             'snapshot_id' => $snapshotId,
             'public' => is_bool(data_get($data, 'public')) ? data_get($data, 'public') : null,
+            'owner' => is_array($owner) ? $owner : [],
             'external_urls' => is_array($externalUrls) ? $externalUrls : [],
         ];
     }
