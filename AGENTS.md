@@ -173,8 +173,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 ## Effemeral delivery workflow
 
-- Apply the Karpathy guidelines to every change: state assumptions and tradeoffs before coding, define verifiable success criteria, choose the simplest solution, and keep each changed line directly tied to the request.
-- Before handoff, review the diff for speculative features, unrelated cleanup, new abstractions without a second use, and orphaned code created by the change. Remove only issues introduced by the current change.
 - Make routine changes in the primary repository checkout so the user can run and review them locally before merging. Use Git worktrees only to develop separate changes for separate pull requests; when each pull request is merged or closed, remove its clean worktree and return to the primary checkout.
 - Work from the latest dev branch using a feature branch without codex in its name.
 - Open pull requests into dev; do not merge them without the user's review.
@@ -199,3 +197,29 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Apply these control-flow rules repo-wide: never use Yoda conditions; put the variable or expression on the left and the literal on the right.
 - Use guard clauses and early returns for invalid, unavailable, or already-completed states so the main path stays flat.
 - Use ternary operators only for simple, single-line value selection. Use `??` for null defaults, and use `if` or `match` for multi-step or multi-branch logic. Never nest ternaries.
+
+## Front-End modularity
+
+- Keep `resources/js/app.js` as the Vite bootstrap and module wiring entry point; do not turn it into a feature implementation file.
+- Organise custom JavaScript by user-facing responsibility, such as navigation, playlist selection, ordering, theme, and form feedback. One module should have one clear responsibility.
+- Keep feature-specific behaviour in its own module and expose only the small public functions or event handlers needed by the entry point. Do not create a generic utility module until at least two real consumers need the same behaviour.
+- Use data attributes for Blade-to-JavaScript configuration. Do not add inline `<script>` blocks or embed server values in JavaScript source.
+- Group JavaScript imports with external or framework dependencies first, then internal modules, separated by a blank line. Keep imports and exports explicit.
+- Add JSDoc to exported functions, event-handler factories, and non-obvious callbacks. Document parameters and return values when they are not self-evident.
+- Keep DOM queries, state changes, and side effects close to the feature that owns them. Avoid global mutable state and duplicated event wiring.
+- Prefer progressive enhancement: the server-rendered semantic HTML must remain understandable and usable when a feature module is unavailable.
+- Keep browser-facing labels in Title Case for headings, buttons, links, and selectable options; use sentence case for descriptions and explanatory text. Use British English in documentation and user-facing copy.
+
+## Modular SCSS and CSS
+
+- Keep `resources/css/app.css` as the stylesheet entry point and import styles in a deliberate order: tokens or variables, base, layout, components, utilities, then page-specific styles.
+- Organise custom styles into responsibility-based folders such as `base`, `layout`, `components`, and `pages`. Do not put unrelated page rules in a global component file.
+- Keep one component or page concern per file. Split a stylesheet when it owns multiple unrelated behaviours; do not split a handful of related declarations into artificial files.
+- Use BEM for custom classes: `block`, `block__element`, `block--modifier`, or `block__element--modifier`. Preserve framework and third-party classes unchanged.
+- Keep selectors shallow and avoid styling by DOM depth, IDs, or element names when a semantic class can express the component contract.
+- Use design tokens for repeated colours, spacing, typography, borders, radii, and transitions. Do not introduce a token for a value used only once.
+- Keep responsive rules with the component or page they modify. Prefer mobile-first rules and document non-obvious breakpoint decisions.
+- Group declarations in this order: box model, background, layout, type, then other effects. Alphabetise declarations within each group unless fallback or shorthand/longhand order requires otherwise.
+- If SCSS is introduced, use partials and a single compiled entry point. Do not add a Sass dependency or change the build pipeline without approval; the current Vite/Tailwind setup remains the default.
+- Avoid `!important`, deep nesting, duplicated selectors, and page-wide overrides. Use a modifier or a more precise component boundary when a variant is required.
+- Keep semantic HTML responsible for meaning and CSS responsible for presentation. Do not add wrapper elements solely to make selectors work when an existing semantic element can carry the class.
