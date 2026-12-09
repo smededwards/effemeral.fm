@@ -17,11 +17,9 @@
             <input id="library-search"
                 class="min-w-0 flex-1 border border-ef-line bg-ef-canvas px-4 py-3 text-sm text-ef-text placeholder:text-ef-muted focus:border-ef-accent"
                 type="search" name="library_search" value="{{ $librarySearch }}" placeholder="Search albums or artists">
-            <button class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                type="submit">Search library</button>
+            <x-ui.button variant="primary" type="submit">Search library</x-ui.button>
             @if ($librarySearch !== '')
-                <a class="border border-ef-line px-5 py-3 text-center text-sm font-semibold text-ef-accent-soft hover:border-ef-accent"
-                    href="{{ route('library.index', [], false) }}">Clear</a>
+                <x-ui.link variant="default" href="{{ route('library.index', [], false) }}">Clear</x-ui.link>
             @endif
         </form>
     </div>

@@ -39,18 +39,17 @@
         <div class="flex flex-wrap items-center gap-4 sm:justify-end">
             <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
                 @csrf
-                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                <x-ui.button variant="link" size="sm" type="submit">
                     {{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}
-                </button>
+                </x-ui.button>
             </form>
             <form method="POST" action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
                 @csrf
-                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
+                <x-ui.button variant="link" size="sm" type="submit">
                     {{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}
-                </button>
+                </x-ui.button>
             </form>
-            <button class="font-semibold text-ef-accent-strong hover:underline" type="button" data-playlist-name-edit>Edit
-                Name</button>
+            <x-ui.button variant="link" size="sm" type="button" data-playlist-name-edit>Edit Name</x-ui.button>
             @if ($albumPlaylist->spotify_playlist_url)
                 <a class="font-semibold text-ef-accent-strong hover:underline"
                     href="{{ $albumPlaylist->spotify_playlist_url }}" target="_blank" rel="noreferrer">Open in Spotify</a>
@@ -61,7 +60,7 @@
                 data-confirm="Delete this Effemeral playlist? Any Spotify playlist will remain unchanged.">
                 @csrf
                 @method('DELETE')
-                <button class="font-semibold text-red-300 hover:text-red-200" type="submit">Delete</button>
+                <x-ui.button variant="destructive" size="sm" type="submit">Delete</x-ui.button>
             </form>
         </div>
     </header>
@@ -258,9 +257,7 @@
                                 data-confirm="Remove all albums from this playlist? The catalogue records will remain available.">
                                 @csrf
                                 @method('DELETE')
-                                <button
-                                    class="border border-red-700 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-700/10"
-                                    type="submit">Remove All</button>
+                                <x-ui.button variant="destructive" size="sm" type="submit">Remove All</x-ui.button>
                             </form>
                         </div>
                         <ul class="mt-3 divide-y divide-ef-line">
@@ -275,9 +272,8 @@
                                             action="{{ route('album-playlists.albums.destroy', [$albumPlaylist, $album], false) }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button
-                                                class="border border-ef-line px-3 py-2 text-xs font-semibold text-ef-muted hover:border-red-700 hover:text-red-300"
-                                                type="submit">Remove</button>
+                                            <x-ui.button variant="destructive" size="sm"
+                                                type="submit">Remove</x-ui.button>
                                         </form>
                                     </div>
                                 </li>
@@ -294,9 +290,8 @@
                             <form class="mt-3" method="POST"
                                 action="{{ route('album-playlists.spotify.recover', $albumPlaylist, false) }}">
                                 @csrf
-                                <button
-                                    class="border border-amber-400 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-400/10"
-                                    type="submit">Reset stale sync</button>
+                                <x-ui.button variant="warning" size="sm" type="submit">Reset stale
+                                    sync</x-ui.button>
                             </form>
                         </div>
                     @else
@@ -320,13 +315,11 @@
                                 action="{{ route('album-playlists.spotify.preview', $albumPlaylist, false) }}">
                                 @csrf
                                 <input type="hidden" name="destination" value="linked">
-                                <button
-                                    class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                                    type="submit">Review Spotify Changes</button>
+                                <x-ui.button variant="primary" type="submit">Review Spotify Changes</x-ui.button>
                             </form>
-                            <a class="border border-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-strong hover:bg-ef-accent/10"
+                            <x-ui.link variant="default"
                                 href="{{ route('album-playlists.spotify.reconcile', $albumPlaylist, false) }}">Review
-                                Spotify additions</a>
+                                Spotify additions</x-ui.link>
                         </div>
                     </div>
                     @if ($albumPlaylist->spotify_playlist_url)
@@ -363,9 +356,7 @@
                             </p>
                         </div>
                         <div class="sm:col-span-2">
-                            <button
-                                class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                                type="submit">Review Spotify Changes</button>
+                            <x-ui.button variant="primary" type="submit">Review Spotify Changes</x-ui.button>
                         </div>
                     </form>
                 @endif
@@ -406,9 +397,8 @@
                                         action="{{ route('album-playlists.albums.move', [$albumPlaylist, $album], false) }}">
                                         @csrf
                                         <input type="hidden" name="direction" value="{{ $direction }}">
-                                        <button
-                                            class="border border-ef-line px-3 py-2 text-xs font-semibold text-ef-text hover:border-ef-accent"
-                                            type="submit">{{ $label }}</button>
+                                        <x-ui.button variant="default" size="sm"
+                                            type="submit">{{ $label }}</x-ui.button>
                                     </form>
                                 @endif
                             @endforeach
@@ -416,9 +406,7 @@
                                 action="{{ route('album-playlists.albums.destroy', [$albumPlaylist, $album], false) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button
-                                    class="border border-ef-line px-3 py-2 text-xs font-semibold text-ef-muted hover:border-red-700 hover:text-red-300"
-                                    type="submit">Remove</button>
+                                <x-ui.button variant="destructive" size="sm" type="submit">Remove</x-ui.button>
                             </form>
                         </div>
                     </li>

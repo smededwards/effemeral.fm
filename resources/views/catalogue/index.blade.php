@@ -16,8 +16,7 @@
         <div class="mt-3 flex flex-col gap-3 sm:flex-row">
             <input id="catalogue-search" class="block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
                 type="search" name="q" value="{{ $search }}" placeholder="Search by artist or album" autofocus>
-            <button class="rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                type="submit">Search</button>
+            <x-ui.button variant="primary" size="sm" type="submit">Search</x-ui.button>
         </div>
     </form>
 
@@ -86,8 +85,7 @@
                 <span>Include completed alongside other results</span>
             </label>
             <div class="sm:col-span-2 lg:col-span-3">
-                <button class="rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Apply filters</button>
+                <x-ui.button variant="primary" size="sm" type="submit">Apply filters</x-ui.button>
             </div>
         </form>
     </section>
@@ -161,9 +159,8 @@
                             </li>
                         @endforeach
                     </ul>
-                    <button
-                        class="mt-5 rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                        type="submit">Add selected albums</button>
+                    <x-ui.button class="mt-5" variant="primary" size="sm" type="submit">Add selected
+                        albums</x-ui.button>
                     <div class="mt-5">{{ $filteredAlbums->links() }}</div>
                 </form>
             @else
@@ -217,9 +214,8 @@
                     </label>
                     <x-recommendation-listening-dial id="artist-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
-                <button
-                    class="mt-4 rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Generate suggestions</button>
+                <x-ui.button class="mt-4" variant="primary" size="sm" type="submit">Generate
+                    suggestions</x-ui.button>
             </form>
             <form class="mt-4" method="POST" action="{{ route('catalogue.discography', [], false) }}">
                 @csrf
@@ -228,9 +224,7 @@
                     <input class="mt-1" type="checkbox" name="include_non_albums" value="1">
                     <span>Include singles and other non-album releases</span>
                 </label>
-                <button
-                    class="rounded-md border border-ef-accent px-4 py-2 font-medium text-ef-accent-strong hover:border-ef-accent-hover"
-                    type="submit">Generate discography draft</button>
+                <x-ui.button variant="default" size="sm" type="submit">Generate discography draft</x-ui.button>
             </form>
         </section>
     @endif
@@ -279,9 +273,8 @@
                     </label>
                     <x-recommendation-listening-dial id="album-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
-                <button
-                    class="mt-4 rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Generate suggestions</button>
+                <x-ui.button class="mt-4" variant="primary" size="sm" type="submit">Generate
+                    suggestions</x-ui.button>
             </form>
         </section>
     @endif
@@ -349,9 +342,7 @@
                                 <option value="name" @selected($artistSort === 'name')>Alphabetical</option>
                             </select>
                         </label>
-                        <button
-                            class="rounded-md border border-ef-line px-3 py-2 text-sm font-medium text-ef-text hover:border-ef-accent"
-                            type="submit">Apply</button>
+                        <x-ui.button variant="default" size="sm" type="submit">Apply</x-ui.button>
                     </form>
                 </div>
             </div>

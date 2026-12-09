@@ -5,7 +5,8 @@
         <div>
             <p class="text-sm tracking-[0.3em] text-ef-accent-strong">Effemeral</p>
             <h1 class="mt-3 text-4xl font-semibold">Review draft</h1>
-            <p class="mt-3 max-w-2xl text-ef-muted">New album suggestions for this playlist. Check each album and its Spotify tracks before syncing.</p>
+            <p class="mt-3 max-w-2xl text-ef-muted">New album suggestions for this playlist. Check each album and its Spotify
+                tracks before syncing.</p>
             <p class="mt-2 text-sm text-ef-accent-strong">
                 {{ 'Source: ' . ucfirst(str_replace('_', ' ', $recommendationRun->source)) }}</p>
         </div>
@@ -91,9 +92,7 @@
                 </div>
                 <form method="POST" action="{{ route('recommendations.add-to-playlist', $recommendationRun, false) }}">
                     @csrf
-                    <button
-                        class="bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                        type="submit">Add included albums</button>
+                    <x-ui.button variant="primary" type="submit">Add included albums</x-ui.button>
                 </form>
             </div>
         </section>
@@ -106,9 +105,9 @@
             </p>
         </div>
         @if ($recommendationRun->spotify_playlist_url)
-            <a class="mt-5 inline-block bg-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
+            <x-ui.link class="mt-5" variant="primary" size="sm"
                 href="{{ $recommendationRun->spotify_playlist_url }}" target="_blank" rel="noreferrer">Open Spotify
-                Playlist</a>
+                Playlist</x-ui.link>
         @endif
         @if ($recommendationRun->status !== 'synced')
             <form class="mt-6 grid gap-5 border-t border-ef-accent-line pt-6" method="POST"
@@ -144,9 +143,7 @@
                     <input class="mt-1" type="checkbox" name="confirmed" value="1" required>
                     <span>I have reviewed the included albums and confirm this playlist should be updated.</span>
                 </label>
-                <button
-                    class="w-fit bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Sync included albums</button>
+                <x-ui.button class="w-fit" variant="primary" type="submit">Sync included albums</x-ui.button>
             </form>
         @endif
     </section>

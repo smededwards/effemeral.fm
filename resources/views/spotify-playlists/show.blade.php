@@ -24,9 +24,9 @@
         <div class="flex flex-wrap gap-4">
             <form method="POST" action="{{ route('spotify-playlists.archive', $spotifyPlaylist, false) }}">
                 @csrf
-                <button class="text-sm font-semibold text-ef-accent-strong hover:underline" type="submit">
+                <x-ui.button variant="link" size="sm" type="submit">
                     {{ $spotifyPlaylist->archived_at ? 'Restore from archive' : 'Archive locally' }}
-                </button>
+                </x-ui.button>
             </form>
             <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
                 href="{{ route('recommendations.audit', ['playlist' => $spotifyPlaylist->id], false) }}">Audit Coverage</a>

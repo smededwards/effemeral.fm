@@ -1,5 +1,6 @@
 @layer components {
-    .ef-button {
+    .ef-button,
+    .ef-link {
         display: inline-flex;
         min-height: 2.75rem;
         align-items: center;
@@ -13,10 +14,21 @@
         font-weight: 600;
         line-height: 1.25;
         cursor: pointer;
-        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+
+    .ef-button:not(:disabled):hover,
+    .ef-link:not([aria-disabled='true']):hover {
+        transform: translateY(-1px);
+    }
+
+    .ef-button:not(:disabled):active,
+    .ef-link:not([aria-disabled='true']):active {
+        transform: translateY(0);
     }
 
     .ef-button:focus-visible,
+    .ef-link:focus-visible,
     button:not(:disabled):focus-visible,
     a[href]:focus-visible {
         outline: 2px solid var(--ring);
@@ -35,64 +47,121 @@
     }
 
     .ef-button:disabled,
-    .ef-button[aria-disabled='true'] {
+    .ef-button[aria-disabled='true'],
+    .ef-link[aria-disabled='true'] {
         cursor: not-allowed;
         opacity: 0.55;
+        pointer-events: none;
     }
 
-    .ef-button--default {
+    .ef-button--default,
+    .ef-link--default {
         border-color: var(--border);
         background: var(--card);
     }
 
-    .ef-button--default:hover {
+    .ef-button--default:hover,
+    .ef-link--default:hover {
         border-color: var(--ef-accent-line);
         background: var(--secondary);
         color: var(--secondary-foreground);
     }
 
-    .ef-button--primary {
+    .ef-button--primary,
+    .ef-link--primary {
         border-color: var(--primary);
         background: var(--primary);
         color: var(--primary-foreground);
     }
 
-    .ef-button--primary:hover {
+    .ef-button--primary:hover,
+    .ef-link--primary:hover {
         border-color: var(--ef-accent-hover);
         background: var(--ef-accent-hover);
     }
 
-    .ef-button--ghost {
+    .ef-button--ghost,
+    .ef-link--ghost {
+        border-color: transparent;
+        background: transparent;
         color: var(--muted-foreground);
     }
 
-    .ef-button--ghost:hover {
+    .ef-button--ghost:hover,
+    .ef-link--ghost:hover {
         background: var(--secondary);
         color: var(--secondary-foreground);
     }
 
-    .ef-button--destructive {
+    .ef-button--link,
+    .ef-link--link {
+        min-height: 2.25rem;
+        border-color: transparent;
+        background: transparent;
+        padding-inline: 0.25rem;
+        color: var(--ef-accent-strong);
+    }
+
+    .ef-button--link:hover,
+    .ef-link--link:hover {
+        background: transparent;
+        color: var(--ef-text);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    .ef-button--destructive,
+    .ef-link--destructive {
         border-color: color-mix(in srgb, #d95f66 55%, var(--ef-line));
         color: #f0a6aa;
     }
 
-    .ef-button--destructive:hover {
+    .ef-button--destructive:hover,
+    .ef-link--destructive:hover {
         background: color-mix(in srgb, #d95f66 14%, var(--ef-surface));
     }
 
-    [data-theme='light'] .ef-button--destructive {
+    .ef-button--warning,
+    .ef-link--warning {
+        border-color: #d19b35;
+        color: #e5b95a;
+    }
+
+    .ef-button--warning:hover,
+    .ef-link--warning:hover {
+        background: color-mix(in srgb, #d19b35 14%, var(--ef-surface));
+    }
+
+    [data-theme='light'] .ef-button--destructive,
+    [data-theme='light'] .ef-link--destructive {
         color: #9e2731;
     }
 
-    .ef-button--sm {
+    [data-theme='light'] .ef-button--warning,
+    [data-theme='light'] .ef-link--warning,
+    [data-theme='system'] .ef-button--warning,
+    [data-theme='system'] .ef-link--warning {
+        color: #8a5d00;
+    }
+
+    .ef-button--sm,
+    .ef-link--sm {
         min-height: 2.25rem;
         padding: 0.45rem 0.75rem;
         font-size: 0.8125rem;
     }
 
-    .ef-button--lg {
+    .ef-button--lg,
+    .ef-link--lg {
         min-height: 3rem;
         padding: 0.75rem 1.25rem;
+    }
+
+    .ef-button--icon,
+    .ef-link--icon {
+        width: 2.75rem;
+        min-height: 2.75rem;
+        padding: 0;
     }
 
     .ef-card {
@@ -171,6 +240,20 @@
         height: 1px;
         width: 100%;
         background: var(--border);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ef-button,
+        .ef-link {
+            transition: none;
+        }
+
+        .ef-button:not(:disabled):hover,
+        .ef-link:not([aria-disabled='true']):hover,
+        .ef-button:not(:disabled):active,
+        .ef-link:not([aria-disabled='true']):active {
+            transform: none;
+        }
     }
 
 }

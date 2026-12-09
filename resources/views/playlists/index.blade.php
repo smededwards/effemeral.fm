@@ -57,7 +57,8 @@
             </select>
             <x-ui.button variant="default" type="submit">Apply filters</x-ui.button>
             @if ($playlistSearch !== '' || $playlistSort !== 'recent' || $playlistView !== 'active')
-                <a class="archive-filter-reset" href="{{ route('playlists.index', [], false) }}">Clear filters</a>
+                <x-ui.link variant="default" size="sm" href="{{ route('playlists.index', [], false) }}">Clear
+                    filters</x-ui.link>
             @endif
         </form>
         @if ($playlistSearch !== '')
@@ -116,13 +117,14 @@
                             <div class="playlist-row-actions">
                                 <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
                                     @csrf
-                                    <button type="submit">{{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}</button>
+                                    <x-ui.button variant="link" size="sm"
+                                        type="submit">{{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}</x-ui.button>
                                 </form>
                                 <form method="POST"
                                     action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
                                     @csrf
-                                    <button
-                                        type="submit">{{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}</button>
+                                    <x-ui.button variant="link" size="sm"
+                                        type="submit">{{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}</x-ui.button>
                                 </form>
                                 <a href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Manage <span
                                         aria-hidden="true">→</span></a>

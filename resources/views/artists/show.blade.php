@@ -33,9 +33,7 @@
                 <input id="artist-location" class="block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
                     type="text" name="location" maxlength="150" value="{{ $artist->location }}"
                     placeholder="City or locality (optional)">
-                <button
-                    class="shrink-0 rounded-md border border-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-strong hover:bg-ef-accent-wash"
-                    type="submit">Save location</button>
+                <x-ui.button class="shrink-0" variant="default" size="sm" type="submit">Save location</x-ui.button>
             </form>
         </details>
         @if ($artist->spotify_id)
@@ -56,9 +54,7 @@
             @if ($artist->musicbrainz_mbid)
                 <form method="POST" action="{{ route('artists.musicbrainz-discography.store', $artist, false) }}">
                     @csrf
-                    <button
-                        class="rounded-md border border-ef-accent px-4 py-2 text-sm font-semibold text-ef-accent-strong hover:bg-ef-accent-wash"
-                        type="submit">Refresh album metadata</button>
+                    <x-ui.button variant="default" size="sm" type="submit">Refresh album metadata</x-ui.button>
                 </form>
             @else
                 <p class="text-sm text-ef-muted">A MusicBrainz artist ID is needed before existing albums can be enriched.
@@ -97,8 +93,8 @@
                             action="{{ route('artists.genres.destroy', [$artist, $genre], false) }}">
                             @csrf
                             @method('DELETE')
-                            <button class="px-2 text-ef-muted hover:text-red-300" type="submit"
-                                aria-label="Remove {{ $genre->name }}" title="Remove {{ $genre->name }}">×</button>
+                            <x-ui.button variant="destructive" size="icon" type="submit"
+                                aria-label="Remove {{ $genre->name }}" title="Remove {{ $genre->name }}">×</x-ui.button>
                         </form>
                     </li>
                 @endforeach

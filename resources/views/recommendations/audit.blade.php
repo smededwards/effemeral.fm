@@ -33,9 +33,7 @@
                     @endforeach
                 </select>
             </label>
-            <button
-                class="rounded-md bg-ef-accent px-4 py-2 text-sm font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                type="submit">Run audit</button>
+            <x-ui.button variant="primary" size="sm" type="submit">Run audit</x-ui.button>
         </div>
     </form>
 

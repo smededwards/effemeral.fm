@@ -51,23 +51,7 @@ input[type='radio'] {
 }
 
 button {
-    min-height: 2.75rem;
-    padding-block: 0.65rem !important;
     transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-button:disabled {
-    cursor: wait;
-    opacity: 0.65;
-}
-
-a[class*='bg-ef-accent'] {
-    display: inline-flex;
-    min-height: 2.75rem;
-    padding-block: 0.65rem !important;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--ef-radius-sm);
 }
 
 button:disabled,
