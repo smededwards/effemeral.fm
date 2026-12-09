@@ -3,7 +3,7 @@
 @section('content')
     <header class="border-b border-ef-line pb-8">
         <x-archive-breadcrumbs :items="[['label' => 'Catalogue', 'url' => route('catalogue.index', [], false)], ['label' => $genre->name]]" />
-        <p class="mt-5 text-xs font-semibold tracking-[0.2em] text-ef-accent-strong uppercase">Genre</p>
+        <p class="mt-5 text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Genre</p>
         <h1 class="mt-2 font-serif text-4xl font-semibold sm:text-5xl">{{ $genre->name }}</h1>
         <p class="mt-3 text-sm text-ef-muted">Artists and albums in your catalogue tagged with this genre.</p>
     </header>

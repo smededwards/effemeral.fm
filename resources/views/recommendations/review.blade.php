@@ -76,7 +76,7 @@
                         @endif
                     </div>
                     <span
-                        class="rounded-full px-3 py-1 text-xs {{ $recommendation->included ? 'bg-ef-accent-wash text-ef-accent-strong' : 'bg-ef-surface-raised text-ef-muted' }}">{{ $recommendation->included ? 'Included' : 'Excluded' }}</span>
+                        class="rounded-md px-3 py-1 text-xs {{ $recommendation->included ? 'bg-ef-accent-wash text-ef-accent-strong' : 'bg-ef-surface-raised text-ef-muted' }}">{{ $recommendation->included ? 'Included' : 'Excluded' }}</span>
                 </li>
             @endforeach
         </ol>

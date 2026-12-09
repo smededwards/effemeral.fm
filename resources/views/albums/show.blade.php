@@ -12,7 +12,7 @@
                     alt="Cover art for {{ $album->displayTitle() }}">
             @endif
             <div>
-                <p class="text-xs font-semibold tracking-[0.2em] text-ef-accent-strong uppercase">Album</p>
+                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Album</p>
                 <h1 class="mt-2 font-serif text-4xl font-semibold sm:text-5xl">{{ $album->displayTitle() }}</h1>
                 <p class="mt-3 flex flex-wrap gap-x-2 text-base text-ef-muted">
                     @forelse ($album->artists as $artist)
@@ -57,7 +57,7 @@
     <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="album-tracks">
         <div class="flex flex-wrap items-end justify-between gap-3 border-b border-ef-line pb-5">
             <div>
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Track Listing</p>
+                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Track Listing</p>
                 <h2 id="album-tracks" class="mt-2 text-2xl font-semibold">Tracks</h2>
             </div>
             @if ($album->spotify_id)

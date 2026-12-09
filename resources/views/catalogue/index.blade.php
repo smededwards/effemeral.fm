@@ -2,7 +2,7 @@
 
 @section('content')
     <header>
-        <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Catalogue / 05</p>
+        <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Catalogue / 05</p>
         <h1 class="mt-3 text-4xl font-semibold">Catalogue</h1>
         <p class="mt-3 max-w-2xl text-ef-muted">Choose a canonical artist or album to use as the starting point for
             discovery.</p>
@@ -96,7 +96,7 @@
         <section class="rounded-xl border border-ef-line bg-ef-surface p-6" aria-labelledby="filtered-albums-heading">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-ef-line pb-4">
                 <div>
-                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Canonical catalogue
+                    <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Canonical catalogue
                     </p>
                     <h2 id="filtered-albums-heading" class="mt-2 text-2xl font-semibold">Matching albums</h2>
                 </div>
@@ -154,7 +154,7 @@
                                         class="mt-1 block text-sm text-ef-muted">{{ $album->artists->flatMap->acceptedGenres->pluck('name')->unique()->implode(', ') ?: 'No genres recorded' }}
                                         · {{ $album->completion_summary }}</span>
                                     <span
-                                        class="mt-1 block text-xs font-semibold text-ef-accent-strong uppercase">{{ $album->completion_status }}</span>
+                                        class="mt-1 block text-xs font-semibold text-ef-accent-strong">{{ $album->completion_status }}</span>
                                 </label>
                                 <a class="self-center text-sm font-semibold text-ef-accent-strong hover:underline"
                                     href="{{ route('albums.show', $album, false) }}">View album</a>
@@ -176,7 +176,7 @@
     @if ($selectedArtist)
         <section class="rounded-xl border border-ef-accent-line bg-ef-accent-wash/30 p-6"
             aria-labelledby="selected-artist-heading">
-            <p class="text-xs tracking-[0.2em] text-ef-accent-strong uppercase">Selected artist</p>
+            <p class="text-xs tracking-[0.04em] text-ef-accent-strong">Selected artist</p>
             <h2 id="selected-artist-heading" class="mt-2 text-2xl font-semibold">{{ $selectedArtist->name }}</h2>
             <p class="mt-2 text-sm text-ef-muted">{{ $selectedArtist->albums->count() }} canonical albums</p>
             @if ($selectedArtist->albums->isNotEmpty())
@@ -238,7 +238,7 @@
     @if ($selectedAlbum)
         <section class="rounded-xl border border-ef-accent-line bg-ef-accent-wash/30 p-6"
             aria-labelledby="selected-album-heading">
-            <p class="text-xs tracking-[0.2em] text-ef-accent-strong uppercase">Selected album</p>
+            <p class="text-xs tracking-[0.04em] text-ef-accent-strong">Selected album</p>
             <h2 id="selected-album-heading" class="mt-2 text-2xl font-semibold">{{ $selectedAlbum->displayTitle() }}</h2>
             <p class="mt-2 flex flex-wrap gap-x-2 text-ef-muted">
                 @forelse ($selectedAlbum->artists as $artist)
@@ -333,7 +333,7 @@
         <section class="rounded-xl border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="catalogue-artists">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-ef-line pb-5">
                 <div>
-                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Your Catalogue</p>
+                    <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Your Catalogue</p>
                     <h2 id="catalogue-artists" class="mt-2 text-2xl font-semibold">Artists</h2>
                 </div>
                 <div class="flex flex-wrap items-end gap-3">

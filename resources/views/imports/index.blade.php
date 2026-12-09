@@ -3,17 +3,17 @@
 @section('content')
     <header class="flex flex-col gap-4 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Imports / 02</p>
+            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Imports / 02</p>
             <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Import listening data</h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Last.fm supplies listening evidence. Spotify supplies
                 the working library and playlist context.</p>
         </div>
-        <span class="text-xs tracking-[0.16em] text-ef-muted">Manual sync</span>
+        <span class="text-xs tracking-[0.02em] text-ef-muted">Manual sync</span>
     </header>
 
     <div class="grid gap-px border border-ef-line bg-ef-line lg:grid-cols-2">
         <section class="bg-ef-canvas p-6 sm:p-8" aria-labelledby="lastfm-history-heading">
-            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Source 01</p>
+            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Source 01</p>
             <h2 id="lastfm-history-heading" class="mt-3 text-2xl font-semibold">Last.fm History</h2>
             <p class="mt-2 text-sm leading-6 text-ef-muted">Import a bounded range while testing, or queue your complete
                 Last.fm history.</p>
@@ -37,7 +37,7 @@
             </form>
         </section>
         <section class="bg-ef-surface p-6 sm:p-8" aria-labelledby="spotify-library-heading">
-            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Source 02</p>
+            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Source 02</p>
             <h2 id="spotify-library-heading" class="mt-3 text-2xl font-semibold">Spotify Library</h2>
             <p class="mt-2 text-sm leading-6 text-ef-muted">Connect Spotify to refresh saved albums, liked songs, and
                 playlists.</p>
@@ -63,7 +63,7 @@
     <section class="border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="library-imports-heading">
         <div class="flex flex-col gap-4 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-muted">Spotify</p>
+                <p class="text-xs font-semibold tracking-[0.04em] text-ef-muted">Spotify</p>
                 <h2 id="library-imports-heading" class="mt-2 text-2xl font-semibold">Library Imports</h2>
             </div><span class="text-xs text-ef-muted">Supporting catalogue data</span>
         </div>
@@ -95,7 +95,7 @@
     <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="lastfm-imports-heading">
         <div class="flex items-end justify-between gap-4 border-b border-ef-line pb-5">
             <div>
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-muted">History</p>
+                <p class="text-xs font-semibold tracking-[0.04em] text-ef-muted">History</p>
                 <h2 id="lastfm-imports-heading" class="mt-2 text-2xl font-semibold">Recent Last.fm Imports</h2>
             </div><span class="text-sm tabular-nums text-ef-muted">{{ number_format($scrobbleCount) }} scrobbles</span>
         </div>

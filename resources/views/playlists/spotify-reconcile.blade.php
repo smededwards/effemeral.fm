@@ -5,7 +5,7 @@
         <div>
             <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
                 href="{{ route('album-playlists.show', $albumPlaylist, false) }}">← Back to playlist</a>
-            <p class="mt-8 text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Spotify reconciliation
+            <p class="mt-8 text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Spotify reconciliation
             </p>
             <h1 class="mt-2 text-3xl font-semibold">Review Spotify additions</h1>
             <p class="mt-3 max-w-3xl text-sm leading-6 text-ef-muted">
@@ -16,15 +16,15 @@
 
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="border border-ef-line bg-ef-surface p-4">
-                <p class="text-xs font-semibold tracking-[0.14em] text-ef-muted uppercase">Spotify-only tracks</p>
+                <p class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Spotify-only tracks</p>
                 <p class="mt-2 text-2xl font-semibold">{{ $preview['spotify_only_tracks'] }}</p>
             </div>
             <div class="border border-ef-line bg-ef-surface p-4">
-                <p class="text-xs font-semibold tracking-[0.14em] text-ef-muted uppercase">Candidate albums</p>
+                <p class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Candidate albums</p>
                 <p class="mt-2 text-2xl font-semibold">{{ count($preview['albums']) }}</p>
             </div>
             <div class="border border-ef-line bg-ef-surface p-4">
-                <p class="text-xs font-semibold tracking-[0.14em] text-ef-muted uppercase">Unavailable items</p>
+                <p class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Unavailable items</p>
                 <p class="mt-2 text-2xl font-semibold">{{ $preview['unavailable_count'] }}</p>
             </div>
         </div>

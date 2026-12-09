@@ -4,7 +4,7 @@
     <header class="border-b border-ef-line pb-8">
         <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
             href="{{ route('album-playlists.show', $albumPlaylist, false) }}">← Back to {{ $albumPlaylist->name }}</a>
-        <p class="mt-5 text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Spotify sync</p>
+        <p class="mt-5 text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Spotify sync</p>
         <h1 class="mt-2 text-4xl font-semibold tracking-[-0.04em]">Review changes</h1>
         <p class="mt-3 max-w-2xl text-sm leading-6 text-ef-muted">Review the album order and available tracks. Spotify
             changes only after you confirm.</p>
@@ -16,11 +16,11 @@
 
     <dl class="grid gap-px border border-ef-line bg-ef-line sm:grid-cols-3">
         <div class="bg-ef-surface p-5">
-            <dt class="text-xs font-semibold tracking-[0.16em] text-ef-muted uppercase">Effemeral Playlist</dt>
+            <dt class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Effemeral Playlist</dt>
             <dd class="mt-2 font-semibold">{{ $albumPlaylist->name }}</dd>
         </div>
         <div class="bg-ef-surface p-5">
-            <dt class="text-xs font-semibold tracking-[0.16em] text-ef-muted uppercase">Spotify Destination</dt>
+            <dt class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Spotify Destination</dt>
             <dd class="mt-2 font-semibold">{{ $preview['destination_name'] }}</dd>
             @if ($preview['destination'] === 'new')
                 <dd class="mt-1 text-xs text-ef-muted">A new private playlist will be created.</dd>
@@ -30,7 +30,7 @@
             @endif
         </div>
         <div class="bg-ef-surface p-5">
-            <dt class="text-xs font-semibold tracking-[0.16em] text-ef-muted uppercase">Track Changes</dt>
+            <dt class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Track Changes</dt>
             <dd class="mt-2 font-semibold">{{ count($preview['add_tracks']) }} to add ·
                 {{ count($preview['remove_tracks']) }} to remove</dd>
             <dd class="mt-1 text-xs text-ef-muted">{{ $preview['unmanaged_count'] }} Spotify-only tracks will be kept.
@@ -79,7 +79,7 @@
 
     @if (!$preview['sync_allowed'])
         <section class="border border-amber-500/60 bg-ef-surface p-5 sm:p-6" aria-labelledby="sync-blocked">
-            <p class="text-xs font-semibold tracking-[0.16em] text-amber-300 uppercase">Sync blocked</p>
+            <p class="text-xs font-semibold tracking-[0.02em] text-amber-300">Sync blocked</p>
             <h2 id="sync-blocked" class="mt-2 text-xl font-semibold">Complete every album</h2>
             <p class="mt-2 text-sm text-ef-muted">These albums are missing Spotify tracks. Add those tracks to the
                 catalogue before syncing.</p>
@@ -113,7 +113,7 @@
     @endif
 
     <section class="border border-ef-line bg-ef-surface p-5 sm:p-6" aria-labelledby="album-order">
-        <p class="text-xs font-semibold tracking-[0.16em] text-ef-accent-strong uppercase">Playlist Contents</p>
+        <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Playlist Contents</p>
         <h2 id="album-order" class="mt-2 text-2xl font-semibold">Albums in Sync Order</h2>
         <ol class="mt-4 divide-y divide-ef-line">
             @foreach ($preview['albums'] as $index => $album)
