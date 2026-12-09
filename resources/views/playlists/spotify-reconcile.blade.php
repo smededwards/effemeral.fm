@@ -52,7 +52,7 @@
                         <p class="mt-2 text-sm text-ef-muted">Select albums to import into the catalogue and add to this
                             Effemeral playlist. Spotify-only content remains untouched by this action.</p>
                     </div>
-                    <x-ui.button variant="primary" type="submit">Import selected albums</x-ui.button>
+                    <button class="ef-button ef-button--primary" type="submit">Import selected albums</button>
                 </div>
 
                 <ul class="mt-4 divide-y divide-ef-line">

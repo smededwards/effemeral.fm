@@ -33,7 +33,7 @@
                 <input id="artist-location" class="block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
                     type="text" name="location" maxlength="150" value="{{ $artist->location }}"
                     placeholder="City or locality (optional)">
-                <x-ui.button class="shrink-0" variant="default" size="sm" type="submit">Save location</x-ui.button>
+                <button class="ef-button ef-button--default ef-button--sm shrink-0" type="submit">Save location</button>
             </form>
         </details>
         @if ($artist->spotify_id)
@@ -54,7 +54,7 @@
             @if ($artist->musicbrainz_mbid)
                 <form method="POST" action="{{ route('artists.musicbrainz-discography.store', $artist, false) }}">
                     @csrf
-                    <x-ui.button variant="default" size="sm" type="submit">Refresh album metadata</x-ui.button>
+                    <button class="ef-button ef-button--default ef-button--sm" type="submit">Refresh album metadata</button>
                 </form>
             @else
                 <p class="text-sm text-ef-muted">A MusicBrainz artist ID is needed before existing albums can be enriched.
@@ -93,8 +93,9 @@
                             action="{{ route('artists.genres.destroy', [$artist, $genre], false) }}">
                             @csrf
                             @method('DELETE')
-                            <x-ui.button variant="destructive" size="icon" type="submit"
-                                aria-label="Remove {{ $genre->name }}" title="Remove {{ $genre->name }}">×</x-ui.button>
+                            <button class="ef-button ef-button--destructive ef-button--icon" type="submit"
+                                aria-label="Remove {{ $genre->name }}" title="Remove {{ $genre->name }}">×</button>
+                            </button>
                         </form>
                     </li>
                 @endforeach

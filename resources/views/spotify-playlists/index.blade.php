@@ -12,7 +12,7 @@
             <x-ui.link variant="default" href="{{ route('playlists.index', [], false) }}">Effemeral Playlists</x-ui.link>
             <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">
                 @csrf
-                <x-ui.button variant="primary" type="submit">Import Spotify playlists</x-ui.button>
+                <button class="ef-button ef-button--primary" type="submit">Import Spotify playlists</button>
             </form>
         </div>
     </header>
@@ -63,8 +63,8 @@
                         </div>
                         <form method="POST" action="{{ route('imports.spotify.playlists.retry', $playlist, false) }}">
                             @csrf
-                            <x-ui.button class="shrink-0" variant="default" size="sm" type="submit">Retry
-                                Playlist</x-ui.button>
+                            <button class="ef-button ef-button--default ef-button--sm shrink-0" type="submit">Retry
+                                Playlist</button>
                         </form>
                     </li>
                 @endforeach
@@ -99,7 +99,7 @@
                 <option value="archived" @selected($playlistView === 'archived')>Archived</option>
                 <option value="all" @selected($playlistView === 'all')>All</option>
             </select>
-            <x-ui.button variant="primary" type="submit">Search</x-ui.button>
+            <button class="ef-button ef-button--primary" type="submit">Search</button>
             @if ($playlistSearch !== '')
                 <x-ui.link variant="default" href="{{ route('spotify-playlists.index', [], false) }}">Clear</x-ui.link>
             @endif
@@ -148,9 +148,9 @@
                             @endif
                             <form method="POST" action="{{ route('spotify-playlists.archive', $playlist, false) }}">
                                 @csrf
-                                <x-ui.button variant="link" size="sm" type="submit">
+                                <button class="ef-button ef-button--link ef-button--sm" type="submit">
                                     {{ $playlist->archived_at ? 'Restore' : 'Archive locally' }}
-                                </x-ui.button>
+                                </button>
                             </form>
                         </div>
                     </article>

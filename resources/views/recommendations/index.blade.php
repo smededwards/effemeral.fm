@@ -25,14 +25,14 @@
                     action="{{ route('recommendations.index', [], false) }}">
                     <x-recommendation-listening-dial id="recommendation-listening-window" :windows="$recommendationListeningWindows"
                         :selected="$selectedListeningWindow" />
-                    <x-ui.button variant="default" type="submit">Apply period</x-ui.button>
+                    <button class="ef-button ef-button--default" type="submit">Apply period</button>
                 </form>
                 <form method="POST" action="{{ route('recommendations.generate', [], false) }}">
                     @csrf
                     <input type="hidden" name="listened_within"
                         data-listening-window-target="recommendation-listening-window"
                         value="{{ $selectedListeningWindow }}">
-                    <x-ui.button variant="primary" type="submit">Generate Draft</x-ui.button>
+                    <button class="ef-button ef-button--primary" type="submit">Generate Draft</button>
                 </form>
             </div>
         </div>

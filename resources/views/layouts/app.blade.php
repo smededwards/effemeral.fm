@@ -36,11 +36,11 @@
             <a class="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:bg-ef-accent focus:px-4 focus:py-3 focus:text-ef-accent-ink"
                 href="#main-content">Skip to Main Content</a>
             <header class="archive-sidebar" data-sidebar>
-                <x-ui.button class="archive-sidebar-toggle" variant="default" size="sm" type="button"
+                <button class="archive-sidebar-toggle ef-button ef-button--default ef-button--sm" type="button"
                     data-sidebar-toggle aria-expanded="false" aria-controls="archive-sidebar-panel">
                     <span aria-hidden="true">☰</span>
                     <span>Menu</span>
-                </x-ui.button>
+                </button>
                 <div id="archive-sidebar-panel" class="archive-sidebar-inner" data-sidebar-panel>
                     <a class="flex w-fit shrink-0 items-center gap-3" href="{{ route('dashboard', [], false) }}">
                         <span

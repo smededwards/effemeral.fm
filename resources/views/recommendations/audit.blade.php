@@ -33,7 +33,7 @@
                     @endforeach
                 </select>
             </label>
-            <x-ui.button variant="primary" size="sm" type="submit">Run audit</x-ui.button>
+            <button class="ef-button ef-button--primary ef-button--sm" type="submit">Run audit</button>
         </div>
     </form>
 

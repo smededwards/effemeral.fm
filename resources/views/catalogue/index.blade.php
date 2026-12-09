@@ -16,7 +16,7 @@
         <div class="mt-3 flex flex-col gap-3 sm:flex-row">
             <input id="catalogue-search" class="block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
                 type="search" name="q" value="{{ $search }}" placeholder="Search by artist or album" autofocus>
-            <x-ui.button variant="primary" size="sm" type="submit">Search</x-ui.button>
+            <button class="ef-button ef-button--primary ef-button--sm" type="submit">Search</button>
         </div>
     </form>
 
@@ -85,7 +85,7 @@
                 <span>Include completed alongside other results</span>
             </label>
             <div class="sm:col-span-2 lg:col-span-3">
-                <x-ui.button variant="primary" size="sm" type="submit">Apply filters</x-ui.button>
+                <button class="ef-button ef-button--primary ef-button--sm" type="submit">Apply filters</button>
             </div>
         </form>
     </section>
@@ -159,8 +159,8 @@
                             </li>
                         @endforeach
                     </ul>
-                    <x-ui.button class="mt-5" variant="primary" size="sm" type="submit">Add selected
-                        albums</x-ui.button>
+                    <button class="ef-button ef-button--primary ef-button--sm mt-5" type="submit">Add selected
+                        albums</button>
                     <div class="mt-5">{{ $filteredAlbums->links() }}</div>
                 </form>
             @else
@@ -214,8 +214,8 @@
                     </label>
                     <x-recommendation-listening-dial id="artist-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
-                <x-ui.button class="mt-4" variant="primary" size="sm" type="submit">Generate
-                    suggestions</x-ui.button>
+                <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Generate
+                    suggestions</button>
             </form>
             <form class="mt-4" method="POST" action="{{ route('catalogue.discography', [], false) }}">
                 @csrf
@@ -224,7 +224,7 @@
                     <input class="mt-1" type="checkbox" name="include_non_albums" value="1">
                     <span>Include singles and other non-album releases</span>
                 </label>
-                <x-ui.button variant="default" size="sm" type="submit">Generate discography draft</x-ui.button>
+                <button class="ef-button ef-button--default ef-button--sm" type="submit">Generate discography draft</button>
             </form>
         </section>
     @endif
@@ -273,8 +273,8 @@
                     </label>
                     <x-recommendation-listening-dial id="album-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
-                <x-ui.button class="mt-4" variant="primary" size="sm" type="submit">Generate
-                    suggestions</x-ui.button>
+                <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Generate
+                    suggestions</button>
             </form>
         </section>
     @endif
@@ -342,7 +342,7 @@
                                 <option value="name" @selected($artistSort === 'name')>Alphabetical</option>
                             </select>
                         </label>
-                        <x-ui.button variant="default" size="sm" type="submit">Apply</x-ui.button>
+                        <button class="ef-button ef-button--default ef-button--sm" type="submit">Apply</button>
                     </form>
                 </div>
             </div>

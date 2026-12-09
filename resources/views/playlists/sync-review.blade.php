@@ -55,8 +55,8 @@
         <x-ui.link variant="default" href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Cancel</x-ui.link>
         <form method="POST" action="{{ route('album-playlists.spotify.sync', $albumPlaylist, false) }}">
             @csrf
-            <x-ui.button class="w-full sm:w-auto" variant="primary" type="submit"
-                :disabled="!$preview['sync_allowed']">Confirm</x-ui.button>
+            <button class="ef-button ef-button--primary w-full sm:w-auto" type="submit"
+                @disabled(!$preview['sync_allowed'])>Confirm</button>
         </form>
     </div>
 
@@ -93,7 +93,7 @@
                     @foreach ($preview['incomplete_albums'] as $album)
                         <input type="hidden" name="album_ids[]" value="{{ $album['album_id'] }}">
                     @endforeach
-                    <x-ui.button variant="destructive" size="sm" type="submit">Remove All</x-ui.button>
+                    <button class="ef-button ef-button--destructive ef-button--sm" type="submit">Remove All</button>
                 </form>
             </div>
             <ul class="mt-4 divide-y divide-ef-line">
@@ -142,8 +142,8 @@
                                     action="{{ route('album-playlists.albums.move', [$albumPlaylist, $album['album_id']], false) }}">
                                     @csrf
                                     <input type="hidden" name="direction" value="{{ $direction }}">
-                                    <x-ui.button variant="default" size="sm"
-                                        type="submit">{{ $label }}</x-ui.button>
+                                    <button class="ef-button ef-button--default ef-button--sm"
+                                        type="submit">{{ $label }}</button>
                                 </form>
                             @endif
                         @endforeach
@@ -151,7 +151,7 @@
                             action="{{ route('album-playlists.albums.destroy', [$albumPlaylist, $album['album_id']], false) }}">
                             @csrf
                             @method('DELETE')
-                            <x-ui.button variant="destructive" size="sm" type="submit">Remove</x-ui.button>
+                            <button class="ef-button ef-button--destructive ef-button--sm" type="submit">Remove</button>
                         </form>
                     </div>
                 </li>
