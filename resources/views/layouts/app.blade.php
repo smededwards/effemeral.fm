@@ -46,7 +46,7 @@
                         <span>
                             <span
                                 class="archive-wordmark block text-sm font-semibold text-ef-accent-strong">Effemeral</span>
-                            <span class="mt-1 block text-xs uppercase tracking-[0.12em] text-ef-muted">Listening
+                            <span class="mt-1 block text-xs text-ef-muted">Listening
                                 archive</span>
                         </span>
                     </a>
@@ -98,7 +98,7 @@
                         <p class="archive-nav-label">More</p>
                         <nav class="archive-support-navigation border-t border-ef-line pt-3 lg:border-t-0 lg:pt-0"
                             aria-label="Supporting Navigation">
-                            <ul class="flex flex-wrap justify-end gap-x-4 gap-y-2 text-[0.65rem] font-semibold">
+                            <ul class="grid gap-px border border-ef-line bg-ef-line text-sm font-semibold">
                                 @foreach ($secondaryNavigation as $item)
                                     @php($isActive = request()->routeIs(...$item['active']))
                                     <li>

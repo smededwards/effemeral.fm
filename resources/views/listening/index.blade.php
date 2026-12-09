@@ -3,7 +3,7 @@
 @section('content')
     <header class="flex flex-col gap-4 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong">Listening / 06</p>
+            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Listening / 06</p>
             <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Listening Archive</h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Explore your Last.fm history by artist, album, or
                 track, across any listening period.</p>
@@ -71,7 +71,7 @@
         </div>
 
         <aside class="border border-ef-line bg-ef-canvas p-5 sm:p-6">
-            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong">Your Data</p>
+            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Your Data</p>
             <h2 class="mt-2 text-xl font-semibold">From Last.fm</h2>
             <p class="mt-3 text-sm leading-6 text-ef-muted">These rankings use imported scrobbles. Spotify library data does
                 not affect play counts or listening dates.</p>

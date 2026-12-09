@@ -12,6 +12,9 @@ Closes #
 
 ## Testing
 
+- [ ] Assumptions, tradeoffs, and verifiable success criteria are clear in the plan or PR description
+- [ ] Every changed file and line is directly related to the request; speculative features and unrelated cleanup were avoided
+- [ ] The simplest suitable implementation was used, with no unnecessary abstraction
 - [ ] `composer run lint:check`
 - [ ] PSR-12 formatting and repo-wide control-flow rules reviewed
 - [ ] Custom JavaScript and CSS are in dedicated Vite-managed files, not inline in Blade

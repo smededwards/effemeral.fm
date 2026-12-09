@@ -7,7 +7,7 @@
                 ['label' => 'Playlists', 'url' => route('playlists.index', [], false)],
                 ['label' => $albumPlaylist->name],
             ]" />
-            <p class="mt-5 text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Effemeral Playlist</p>
+            <p class="mt-5 text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Effemeral Playlist</p>
             <div class="mt-2" data-playlist-name-editor>
                 <h1 class="text-4xl font-semibold leading-tight tracking-[-0.04em]" data-playlist-name-display>
                     {{ $albumPlaylist->name }}</h1>
@@ -73,22 +73,21 @@
 
     <section class="ef-card p-5 sm:p-6" aria-labelledby="playlist-workflow">
         <header class="border-b border-ef-line pb-5">
-            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Playlist Workflow</p>
-            <h2 id="playlist-workflow" class="mt-2 text-2xl font-semibold">Build This Playlist</h2>
-            <p class="mt-2 text-sm text-ef-muted">Add albums, review the order, then prepare the Spotify sync.</p>
+            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Playlist</p>
+            <h2 id="playlist-workflow" class="mt-2 text-2xl font-semibold">Build playlist</h2>
+            <p class="mt-2 text-sm text-ef-muted">Add albums, set the order, and review the Spotify changes.</p>
         </header>
 
         <section class="mt-5 border border-ef-accent-line bg-ef-accent-wash/20 p-4" aria-labelledby="related-albums">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Discovery</p>
+                    <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Related albums</p>
                     <h3 id="related-albums" class="mt-2 text-xl font-semibold">Find related albums</h3>
                     @if ($albumPlaylist->albums->isNotEmpty())
-                        <p class="mt-2 text-sm text-ef-muted">Use this playlist’s artists, styles, release years, and
-                            Spotify availability to suggest albums for review.</p>
+                        <p class="mt-2 text-sm text-ef-muted">Find related albums using this playlist’s artists, styles,
+                            release years, and Spotify availability.</p>
                     @else
-                        <p class="mt-2 text-sm text-ef-muted">Add an album first so Effemeral has context for related
-                            suggestions.</p>
+                        <p class="mt-2 text-sm text-ef-muted">Add an album first to find related albums.</p>
                     @endif
                 </div>
                 @if ($albumPlaylist->albums->isNotEmpty())
@@ -104,7 +103,7 @@
 
         <div class="grid gap-8 pt-6 xl:grid-cols-2">
             <div aria-labelledby="add-albums">
-                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Catalogue</p>
+                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Catalogue</p>
                 <h3 id="add-albums" class="mt-2 text-xl font-semibold">Add Full Albums</h3>
                 <form id="album-suggestion-search" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" method="GET"
                     action="{{ route('album-playlists.show', $albumPlaylist, false) }}">
@@ -128,7 +127,7 @@
                 @if ($search !== '')
                     <div
                         class="mt-4 flex flex-col gap-2 border-b border-ef-line pb-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="text-xs font-semibold tracking-[0.14em] text-ef-accent-strong uppercase">
+                        <p class="text-xs font-semibold tracking-[0.02em] text-ef-accent-strong">
                             {{ $artistSearch ? 'Artist discography' : 'Related albums' }}
                         </p>
                     </div>
@@ -148,7 +147,7 @@
                                     albums</x-ui.button>
                             </div>
                             <p class="mt-3 text-xs text-ef-muted">Showing up to 50 results. Duplicate editions are grouped
-                                with the original preferred. Refine your search for more focused results.</p>
+                                with the preferred release.</p>
                             <ul class="divide-y divide-ef-line">
                                 @foreach ($albums as $album)
                                     <li class="flex items-start gap-3 py-4">
@@ -191,8 +190,8 @@
 
                     @if ($spotifyAlbums->isNotEmpty())
                         <div class="mt-4 border border-ef-accent-line bg-ef-accent-wash/20 p-4">
-                            <p class="text-xs font-semibold tracking-[0.14em] text-ef-accent-strong uppercase">Spotify
-                                fallback</p>
+                            <p class="text-xs font-semibold tracking-[0.02em] text-ef-accent-strong">Spotify
+                                search</p>
                             <p class="mt-2 text-sm text-ef-muted">These albums were not found in Effemeral. Confirm the
                                 exact match before importing one into the catalogue.</p>
                             <ul class="mt-3 divide-y divide-ef-line">
@@ -228,8 +227,8 @@
                 aria-labelledby="spotify-sync">
                 <div class="flex flex-col gap-3 border-b border-ef-line pb-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Spotify</p>
-                        <h3 id="spotify-sync" class="mt-2 text-xl font-semibold">Review and Sync</h3>
+                        <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Spotify</p>
+                        <h3 id="spotify-sync" class="mt-2 text-xl font-semibold">Spotify sync</h3>
                         <p class="mt-2 text-sm text-ef-muted">Effemeral manages only the tracks it adds. Spotify playlist
                             tracks
                             outside that set stay in place.</p>
@@ -376,7 +375,7 @@
 
     <section class="border border-ef-line bg-ef-canvas p-5 sm:p-6" aria-labelledby="playlist-albums">
         <div class="border-b border-ef-line pb-4">
-            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Album Order</p>
+            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Album Order</p>
             <h2 id="playlist-albums" class="mt-2 text-2xl font-semibold">Albums in This Playlist</h2>
             <p class="mt-2 text-sm text-ef-muted">Drag albums to reorder them, or use the move buttons. Albums stay intact.
             </p>

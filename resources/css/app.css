@@ -199,13 +199,7 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         font-weight: 600;
         line-height: 1.25;
         cursor: pointer;
-        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
-            box-shadow 150ms ease, transform 150ms ease;
-    }
-
-    .ef-button:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--ef-shadow);
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
     }
 
     .ef-button:focus-visible,
@@ -295,7 +289,6 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
 
     .ef-card--raised {
         background: var(--ef-surface-raised);
-        box-shadow: var(--ef-shadow);
     }
 
     .ef-card--accent {
@@ -308,14 +301,13 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         min-height: 1.5rem;
         align-items: center;
         border: 1px solid var(--ef-line);
-        border-radius: 999px;
+        border-radius: var(--ef-radius-sm);
         padding: 0.2rem 0.55rem;
         color: var(--ef-muted);
         font-size: 0.6875rem;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.02em;
         line-height: 1;
-        text-transform: uppercase;
     }
 
     .ef-badge--accent {
@@ -397,13 +389,19 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         padding-top: 1.5rem;
     }
 
-    .archive-sidebar .archive-navigation ul,
-    .archive-sidebar .archive-support-navigation ul {
+    .archive-sidebar .archive-navigation ul {
         display: flex;
         flex-direction: column;
         gap: 0.25rem;
-        border: 0;
-        background: transparent;
+        border: 1px solid var(--ef-line);
+        background: var(--ef-line);
+    }
+
+    .archive-sidebar .archive-support-navigation ul {
+        display: grid;
+        gap: 1px;
+        border: 1px solid var(--ef-line);
+        background: var(--ef-line);
     }
 
     .archive-sidebar .archive-navigation a {
@@ -426,19 +424,28 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
     }
 
     .archive-sidebar .archive-support-navigation a {
-        display: block;
-        padding: 0.45rem 0.75rem;
-        letter-spacing: 0;
+        display: flex;
+        min-height: 2.5rem;
+        align-items: center;
+        border-left: 2px solid transparent;
+        background: var(--ef-surface);
+        padding: 0.6rem 0.75rem;
         text-align: left;
         text-transform: none;
+    }
+
+    .archive-sidebar .archive-support-navigation a:hover,
+    .archive-sidebar .archive-support-navigation a[aria-current='page'] {
+        border-left-color: var(--ef-accent);
+        background: var(--ef-accent-wash);
+        color: var(--ef-text);
     }
 
     .archive-nav-label {
         color: var(--ef-muted);
         font-size: 0.6875rem;
         font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+        letter-spacing: 0.04em;
     }
 
     .archive-sidebar-secondary {
@@ -603,9 +610,8 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         color: var(--ef-accent-strong);
         font-size: 0.75rem;
         font-weight: 700;
-        letter-spacing: 0.18em;
+        letter-spacing: 0.04em;
         line-height: 1.25;
-        text-transform: uppercase;
     }
 
     .playlist-page-header {
@@ -638,8 +644,7 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         color: var(--ef-accent-strong);
         font-size: 0.8125rem;
         font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        letter-spacing: 0.01em;
     }
 
     .archive-secondary-link:hover,
@@ -685,8 +690,7 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         color: var(--ef-accent-ink);
         font-size: 0.8125rem;
         font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        letter-spacing: 0.01em;
     }
 
     .archive-primary-action:hover,
@@ -705,8 +709,7 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         color: var(--ef-muted);
         font-size: 0.8125rem;
         font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        letter-spacing: 0.01em;
     }
 
     .archive-filter-reset:hover {
@@ -733,7 +736,6 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         gap: 0.5rem 1rem;
         color: var(--ef-muted);
         font-size: 0.75rem;
-        text-transform: uppercase;
     }
 
     .playlist-summary strong {
@@ -841,9 +843,9 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         color: var(--ef-muted);
         font-size: 0.6875rem;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.02em;
         line-height: 1;
-        text-transform: uppercase;
+        border-radius: var(--ef-radius-sm);
     }
 
     .playlist-state--draft {
@@ -929,8 +931,7 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
     .archive-navigation a {
         border-color: transparent;
         background-color: transparent;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        letter-spacing: 0.01em;
     }
 
     .archive-navigation a:hover {
@@ -944,8 +945,7 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
     }
 
     .archive-support-navigation a {
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+        letter-spacing: 0.01em;
     }
 }
 
@@ -1016,12 +1016,9 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
     }
 
     .archive-sidebar .archive-support-navigation ul {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        gap: 0.25rem 0.5rem;
-        overflow-x: auto;
-        white-space: nowrap;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+        white-space: normal;
     }
 
     .archive-nav-label {
