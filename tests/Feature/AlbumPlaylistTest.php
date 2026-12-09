@@ -401,7 +401,7 @@ class AlbumPlaylistTest extends TestCase
             ->assertOk()
             ->assertSee('Spotify fallback')
             ->assertSee('Missing album')
-            ->assertSee('Import and Add');
+            ->assertSee('Import And Add');
     }
 
     public function test_confirmed_spotify_album_is_imported_and_added_to_the_playlist(): void
