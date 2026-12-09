@@ -1,0 +1,96 @@
+input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
+select {
+    height: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--ef-line);
+    border-radius: var(--ef-radius-sm);
+    padding: 0.65rem 0.75rem !important;
+    color: var(--ef-text);
+}
+input[type='range'].listening-window-dial__input {
+    height: 1.5rem;
+    min-height: 1.5rem;
+    border: 0;
+    padding: 0 !important;
+    accent-color: var(--ef-accent);
+    background: transparent;
+}
+
+textarea {
+    min-height: 2.75rem;
+    border: 1px solid var(--ef-line);
+    border-radius: var(--ef-radius-sm);
+    padding: 0.65rem 0.75rem !important;
+    color: var(--ef-text);
+}
+
+input:not([type='hidden']):not([type='checkbox']):not([type='radio']).playlist-name-input {
+    width: min(24ch, 80vw);
+    height: auto !important;
+    min-height: 0 !important;
+    border: 1px solid transparent !important;
+    background: transparent;
+    padding: 0 !important;
+}
+
+input:not([type='hidden']):not([type='checkbox']):not([type='radio']).playlist-name-input:focus {
+    border-color: var(--ef-accent) !important;
+}
+
+input:not([type='hidden']):not([type='checkbox']):not([type='radio'])::placeholder,
+textarea::placeholder {
+    color: var(--ef-muted);
+    opacity: 1;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--ef-accent);
+}
+
+button {
+    min-height: 2.75rem;
+    padding-block: 0.65rem !important;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+a[class*='bg-ef-accent'] {
+    display: inline-flex;
+    min-height: 2.75rem;
+    padding-block: 0.65rem !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ef-radius-sm);
+}
+
+button:disabled,
+button[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.artist-genres-section .genre-remove {
+    display: none;
+}
+.artist-genres-section:has(.artist-genres-editor[open]) .genre-remove {
+    display: inline-flex;
+}
+
+.artist-genres-section .genre-remove button {
+    min-height: 2.75rem;
+    padding: 0 0.5rem !important;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.archive-sidebar-toggle,
+.archive-sidebar-backdrop {
+    display: none;
+}

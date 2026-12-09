@@ -18,13 +18,16 @@
         @php
             $vite = app(\Illuminate\Foundation\Vite::class);
             $stylesheet = parse_url($vite->asset('resources/css/app.css'), PHP_URL_PATH);
+            $customStylesheet = parse_url($vite->asset('resources/scss/app.scss'), PHP_URL_PATH);
             $script = parse_url($vite->asset('resources/js/app.js'), PHP_URL_PATH);
             $themePreload = parse_url($vite->asset('resources/js/theme-preload.js'), PHP_URL_PATH);
         @endphp
         <script src="{{ $themePreload }}"></script>
         <link rel="preload" as="style" href="{{ $stylesheet }}" />
+        <link rel="preload" as="style" href="{{ $customStylesheet }}" />
         <link rel="modulepreload" as="script" href="{{ $script }}" />
         <link rel="stylesheet" href="{{ $stylesheet }}" />
+        <link rel="stylesheet" href="{{ $customStylesheet }}" />
         <script type="module" src="{{ $script }}"></script>
     </head>
 
