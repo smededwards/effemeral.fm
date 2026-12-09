@@ -3,7 +3,7 @@
 @section('content')
     <header class="flex flex-col gap-4 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Listening Library</p>
+            <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Listening Library</p>
             <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">To Complete</h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Albums from your Spotify library, matched against
                 Last.fm listening history. Review a draft before syncing it to Spotify.</p>
@@ -15,7 +15,7 @@
     <section class="ef-card p-6 sm:p-8" aria-labelledby="incomplete-albums-heading">
         <div class="flex flex-col gap-4 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Next Listens</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Next Listens</p>
                 <h2 id="incomplete-albums-heading" class="mt-2 text-2xl font-semibold">Incomplete Albums</h2>
                 <p class="mt-2 text-sm text-ef-muted">{{ number_format($incompleteAlbums->count()) }} albums ready to
                     continue.</p>
@@ -78,7 +78,7 @@
     <section class="ef-card ef-card--raised p-6 sm:p-8" aria-labelledby="latest-draft-heading">
         <div class="flex flex-col gap-3 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-muted">Latest work</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-muted">Latest work</p>
                 <h2 id="latest-draft-heading" class="mt-2 text-2xl font-semibold">Latest Draft</h2>
             </div>
             @if ($latestRecommendation)

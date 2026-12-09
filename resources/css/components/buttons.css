@@ -1,0 +1,108 @@
+@layer components {
+    .ef-button {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid transparent;
+        border-radius: var(--ef-radius-sm) !important;
+        padding: 0.65rem 1rem;
+        color: var(--ef-text);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.25;
+        cursor: pointer;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
+            box-shadow 150ms ease, transform 150ms ease;
+    }
+
+    .ef-button:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--ef-shadow);
+    }
+
+    .ef-button:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    .ef-button:focus-visible,
+    button:not(:disabled):focus-visible,
+    a[href]:focus-visible {
+        outline: 2px solid var(--ef-accent);
+        outline-offset: 3px;
+    }
+
+    button:not(:disabled),
+    [role='button'],
+    a[href] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    a[aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    .ef-button:disabled,
+    .ef-button[aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    .ef-button--default {
+        border-color: var(--ef-line);
+        background: var(--ef-surface);
+    }
+
+    .ef-button--default:hover {
+        border-color: var(--ef-accent-line);
+        background: var(--ef-surface-raised);
+        color: var(--ef-text);
+    }
+
+    .ef-button--primary {
+        border-color: var(--ef-accent);
+        background: var(--ef-accent);
+        color: var(--ef-accent-ink);
+    }
+
+    .ef-button--primary:hover {
+        border-color: var(--ef-accent-hover);
+        background: var(--ef-accent-hover);
+    }
+
+    .ef-button--ghost {
+        color: var(--ef-muted);
+    }
+
+    .ef-button--ghost:hover {
+        background: var(--ef-surface-raised);
+        color: var(--ef-text);
+    }
+
+    .ef-button--destructive {
+        border-color: color-mix(in srgb, #d95f66 55%, var(--ef-line));
+        color: #f0a6aa;
+    }
+
+    .ef-button--destructive:hover {
+        background: color-mix(in srgb, #d95f66 14%, var(--ef-surface));
+    }
+
+    [data-theme='light'] .ef-button--destructive {
+        color: #9e2731;
+    }
+
+    .ef-button--sm {
+        min-height: 2.25rem;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .ef-button--lg {
+        min-height: 3rem;
+        padding: 0.75rem 1.25rem;
+    }
+}

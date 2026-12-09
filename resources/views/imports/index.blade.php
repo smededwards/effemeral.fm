@@ -3,17 +3,17 @@
 @section('content')
     <header class="flex flex-col gap-4 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Imports / 02</p>
-            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Import listening data</h1>
+            <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Imports / 02</p>
+            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Keep the Sources Current</h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Last.fm supplies listening evidence. Spotify supplies
                 the working library and playlist context.</p>
         </div>
-        <span class="text-xs tracking-[0.02em] text-ef-muted">Manual sync</span>
+        <span class="text-xs tracking-[0.16em] text-ef-muted">Manual sync</span>
     </header>
 
     <div class="grid gap-px border border-ef-line bg-ef-line lg:grid-cols-2">
         <section class="bg-ef-canvas p-6 sm:p-8" aria-labelledby="lastfm-history-heading">
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Source 01</p>
+            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Source 01</p>
             <h2 id="lastfm-history-heading" class="mt-3 text-2xl font-semibold">Last.fm History</h2>
             <p class="mt-2 text-sm leading-6 text-ef-muted">Import a bounded range while testing, or queue your complete
                 Last.fm history.</p>
@@ -28,34 +28,32 @@
                 <label class="block text-sm text-ef-accent-soft">Maximum scrobbles<input
                         class="mt-2 block w-full border border-ef-line bg-ef-surface px-3 py-3 text-ef-text" type="number"
                         name="limit" min="1" max="1000" value="{{ old('limit', 100) }}" required></label>
-                <div class="flex flex-wrap gap-3">
-                    <button class="ef-button ef-button--primary" type="submit">Queue Import</button>
-                    <button class="ef-button ef-button--default" type="submit"
-                        formaction="{{ route('imports.lastfm.full', [], false) }}">Queue Full Import</button>
+                <div class="flex flex-wrap gap-3"><button class="ef-button ef-button--primary" type="submit">Queue Import</button><button
+                        class="ef-button ef-button--default"
+                        type="submit" formaction="{{ route('imports.lastfm.full', [], false) }}">Queue Full Import</button>
                 </div>
             </form>
         </section>
         <section class="bg-ef-surface p-6 sm:p-8" aria-labelledby="spotify-library-heading">
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Source 02</p>
+            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Source 02</p>
             <h2 id="spotify-library-heading" class="mt-3 text-2xl font-semibold">Spotify Library</h2>
-            <p class="mt-2 text-sm leading-6 text-ef-muted">Connect Spotify to refresh saved albums, liked songs, and
-                playlists.</p>
+            <p class="mt-2 text-sm leading-6 text-ef-muted">Connect once, then refresh saved albums, liked songs, and
+                playlists whenever you choose.</p>
             <p class="mt-8 border-y border-ef-line py-4 text-sm text-ef-accent-soft">
                 {{ $spotifyConnection ? 'Connected to Spotify.' : 'Spotify is not connected.' }}</p>
             @if ($spotifyConnection)
                 <p class="mt-4 text-xs leading-5 text-ef-muted">Reconnect Spotify after this update to approve playlist
                     editing permissions.</p>
                 <div class="mt-4 flex flex-wrap items-center gap-4">
-                    <x-ui.link variant="primary" size="sm" href="{{ route('auth.spotify', [], false) }}">Reconnect
-                        Spotify</x-ui.link>
-                    <form method="POST" action="{{ route('auth.spotify.disconnect', [], false) }}">
-                        @csrf
-                    <button class="ef-button ef-button--default ef-button--sm" type="submit">Disconnect Spotify</button>
-                    </form>
+                    <a class="ef-button ef-button--primary"
+                        href="{{ route('auth.spotify', [], false) }}">Reconnect Spotify</a>
+                    <form method="POST" action="{{ route('auth.spotify.disconnect', [], false) }}">@csrf<button
+                            class="ef-button ef-button--default"
+                            type="submit">Disconnect Spotify</button></form>
                 </div>
             @else
-                <x-ui.link class="mt-6" variant="primary" size="sm"
-                    href="{{ route('auth.spotify', [], false) }}">Connect Spotify</x-ui.link>
+                <a class="ef-button ef-button--primary mt-6"
+                    href="{{ route('auth.spotify', [], false) }}">Connect Spotify</a>
             @endif
         </section>
     </div>
@@ -63,20 +61,20 @@
     <section class="border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="library-imports-heading">
         <div class="flex flex-col gap-4 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-muted">Spotify</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-muted">Spotify</p>
                 <h2 id="library-imports-heading" class="mt-2 text-2xl font-semibold">Library Imports</h2>
             </div><span class="text-xs text-ef-muted">Supporting catalogue data</span>
         </div>
         <div class="mt-6 grid gap-3 sm:grid-cols-3">
-            <form method="POST" action="{{ route('imports.spotify.albums', [], false) }}">@csrf
-                <button class="ef-button ef-button--primary w-full" type="submit">Saved Albums</button>
-            </form>
-            <form method="POST" action="{{ route('imports.spotify.liked-tracks', [], false) }}">@csrf
-                <button class="ef-button ef-button--default w-full" type="submit">Liked Songs</button>
-            </form>
-            <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">@csrf
-                <button class="ef-button ef-button--ghost w-full" type="submit">Playlists</button>
-            </form>
+            <form method="POST" action="{{ route('imports.spotify.albums', [], false) }}">@csrf<button
+                    class="ef-button ef-button--primary w-full"
+                    type="submit">Saved Albums</button></form>
+            <form method="POST" action="{{ route('imports.spotify.liked-tracks', [], false) }}">@csrf<button
+                    class="ef-button ef-button--default w-full"
+                    type="submit">Liked Songs</button></form>
+            <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">@csrf<button
+                    class="ef-button ef-button--default w-full"
+                    type="submit">Playlists</button></form>
         </div>
         @if ($latestSpotifyImport)
             <p class="mt-6 text-sm text-ef-muted">Latest library import: <span
@@ -95,7 +93,7 @@
     <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="lastfm-imports-heading">
         <div class="flex items-end justify-between gap-4 border-b border-ef-line pb-5">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-muted">History</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-muted">History</p>
                 <h2 id="lastfm-imports-heading" class="mt-2 text-2xl font-semibold">Recent Last.fm Imports</h2>
             </div><span class="text-sm tabular-nums text-ef-muted">{{ number_format($scrobbleCount) }} scrobbles</span>
         </div>
@@ -112,9 +110,9 @@
                     <div class="flex items-center gap-4 text-sm"><span
                             class="text-ef-accent-soft">{{ ucfirst(str_replace('_', ' ', $import->status)) }}</span>
                         @if ($import->status === 'failed')
-                            <form method="POST" action="{{ route('imports.lastfm.retry', $import, false) }}">@csrf
-                                <button class="ef-button ef-button--link ef-button--sm" type="submit">Retry</button>
-                            </form>
+                            <form method="POST" action="{{ route('imports.lastfm.retry', $import, false) }}">@csrf<button
+                                    class="ef-button ef-button--ghost ef-button--sm"
+                                    type="submit">Retry</button></form>
                         @endif
                     </div>
                 </li>

@@ -31,7 +31,7 @@ class PageRoutingTest extends TestCase
         $this->get(route('spotify-playlists.index'))
             ->assertOk()
             ->assertSee('Spotify Playlist Archive')
-            ->assertSee('Import Spotify Playlists');
+            ->assertSee('Import Spotify playlists');
 
         $this->get(route('listening.index'))
             ->assertOk()
@@ -45,6 +45,7 @@ class PageRoutingTest extends TestCase
 
         $this->get(route('catalogue.index'))
             ->assertOk()
+            ->assertSee('text-ef-accent-strong uppercase', false)
             ->assertSee('Catalogue / 05');
 
         $this->get(route('dashboard'))

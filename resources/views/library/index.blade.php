@@ -3,11 +3,11 @@
 @section('content')
     <header class="flex flex-col gap-4 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Library / 03</p>
-            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Spotify library</h1>
+            <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Library / 03</p>
+            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">The Working Library</h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Browse the Spotify material that supports album
                 discovery, playlist auditing, and draft creation.</p>
-        </div><span class="text-xs tracking-[0.02em] text-ef-muted">{{ number_format($spotifySavedAlbumCount) }} saved
+        </div><span class="text-xs tracking-[0.16em] text-ef-muted">{{ number_format($spotifySavedAlbumCount) }} saved
             albums</span>
     </header>
 
@@ -19,7 +19,8 @@
                 type="search" name="library_search" value="{{ $librarySearch }}" placeholder="Search albums or artists">
             <button class="ef-button ef-button--primary" type="submit">Search Library</button>
             @if ($librarySearch !== '')
-                <x-ui.link variant="default" href="{{ route('library.index', [], false) }}">Clear</x-ui.link>
+                <a class="ef-button ef-button--default"
+                    href="{{ route('library.index', [], false) }}">Clear</a>
             @endif
         </form>
     </div>
@@ -27,7 +28,7 @@
     <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="saved-albums-heading">
         <div class="flex flex-col gap-3 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Albums</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Albums</p>
                 <h2 id="saved-albums-heading" class="mt-2 text-2xl font-semibold">Saved Albums</h2>
             </div><span class="text-sm text-ef-muted">Showing up to 24 results</span>
         </div>
@@ -88,7 +89,7 @@
     <section class="border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="spotify-playlists-heading">
         <div class="flex flex-col gap-3 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Playlists</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Playlists</p>
                 <h2 id="spotify-playlists-heading" class="mt-2 text-2xl font-semibold">Spotify Playlists</h2>
             </div><a class="text-sm font-semibold text-ef-accent-strong hover:underline"
                 href="{{ route('spotify-playlists.index', [], false) }}">Browse All Spotify Playlists →</a>

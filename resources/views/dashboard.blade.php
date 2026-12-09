@@ -3,14 +3,13 @@
 @section('content')
     <header class="flex flex-col gap-6 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div class="max-w-3xl">
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Your music, organised</p>
+            <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Your music, organised</p>
             <h1 class="mt-4 text-4xl font-semibold tracking-[-0.04em] sm:text-6xl">Album Playlists</h1>
             <p class="mt-5 max-w-2xl text-lg leading-8 text-ef-muted">Build lists around full albums, arrange them in
                 Effemeral, then review and sync them to Spotify when you’re ready.</p>
         </div>
-        <x-ui.link variant="primary" class="w-fit" href="{{ route('catalogue.index', [], false) }}">Discover Albums
-            <span aria-hidden="true">→</span>
-        </x-ui.link>
+        <a class="ef-button ef-button--primary w-fit" href="{{ route('catalogue.index', [], false) }}">Discover Albums
+            <span aria-hidden="true">→</span></a>
     </header>
 
     @if (session('success'))
@@ -23,12 +22,12 @@
 
     <x-ui.card class="grid sm:grid-cols-2">
         <div class="border-b border-ef-line p-5 sm:border-r sm:border-b-0">
-            <dt class="text-xs font-semibold tracking-[0.04em] text-ef-muted">Effemeral Playlists</dt>
+            <dt class="text-xs font-semibold tracking-[0.18em] text-ef-muted uppercase">Effemeral Playlists</dt>
             <dd class="mt-3 text-4xl font-semibold tabular-nums tracking-[-0.04em]">{{ number_format($playlistCount) }}</dd>
             <dd class="mt-1 text-sm text-ef-muted">Saved playlists you can manage here</dd>
         </div>
         <div class="p-5">
-            <dt class="text-xs font-semibold tracking-[0.04em] text-ef-muted">Albums Arranged</dt>
+            <dt class="text-xs font-semibold tracking-[0.18em] text-ef-muted uppercase">Albums Arranged</dt>
             <dd class="mt-3 text-4xl font-semibold tabular-nums tracking-[-0.04em]">{{ number_format($playlistAlbumCount) }}
             </dd>
             <dd class="mt-1 text-sm text-ef-muted">Album placements across your playlists</dd>
@@ -38,7 +37,7 @@
     <section class="border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="saved-playlists-heading">
         <div class="flex flex-col gap-5 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Your collection</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Your collection</p>
                 <h2 id="saved-playlists-heading" class="mt-2 text-2xl font-semibold tracking-[-0.03em]">Your playlists</h2>
                 <p class="mt-2 text-sm text-ef-muted">Open any playlist to add, remove, arrange, and sync albums.</p>
             </div>

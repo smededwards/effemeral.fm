@@ -3,13 +3,13 @@
 @section('content')
     <header class="flex flex-col gap-5 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Spotify Archive</p>
+            <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Spotify Archive</p>
             <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Spotify Playlist Archive</h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Browse imported Spotify playlists and keep their
                 album and track data available as reference.</p>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row">
-            <x-ui.link variant="default" href="{{ route('playlists.index', [], false) }}">Effemeral Playlists</x-ui.link>
+            <a class="ef-button ef-button--default" href="{{ route('playlists.index', [], false) }}">Effemeral Playlists</a>
             <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">
                 @csrf
                 <button class="ef-button ef-button--primary" type="submit">Import Spotify Playlists</button>
@@ -21,7 +21,7 @@
         <section class="ef-card p-6 sm:p-8" aria-labelledby="playlist-import-status">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Latest Import</p>
+                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Latest Import</p>
                     <h2 id="playlist-import-status" class="mt-2 text-2xl font-semibold">
                         {{ ucfirst(str_replace('_', ' ', $latestPlaylistImport->status)) }}</h2>
                     <p class="mt-2 text-sm text-ef-muted">{{ number_format($latestPlaylistImport->imported_count) }} new ·
@@ -49,7 +49,7 @@
         <section class="ef-card ef-card--accent p-6 sm:p-8" aria-labelledby="playlist-failures">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Import Warnings</p>
+                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Import Warnings</p>
                     <h2 id="playlist-failures" class="mt-2 text-2xl font-semibold">Playlists Needing a Retry</h2>
                 </div>
                 <span class="text-sm text-ef-muted">{{ $failedPlaylists->count() }} recorded</span>
@@ -63,8 +63,9 @@
                         </div>
                         <form method="POST" action="{{ route('imports.spotify.playlists.retry', $playlist, false) }}">
                             @csrf
-                            <button class="ef-button ef-button--default ef-button--sm shrink-0" type="submit">Retry
-                                Playlist</button>
+                            <button
+                                class="ef-button ef-button--default ef-button--sm shrink-0"
+                                type="submit">Retry Playlist</button>
                         </form>
                     </li>
                 @endforeach
@@ -75,7 +76,7 @@
     <section class="ef-card ef-card--raised p-6 sm:p-8" aria-labelledby="playlist-list">
         <div class="flex flex-col gap-2 border-b border-ef-line pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Spotify</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Spotify</p>
                 <h2 id="playlist-list" class="mt-2 text-2xl font-semibold">Imported playlists</h2>
             </div>
             <span class="text-sm text-ef-muted">{{ number_format($playlists->total()) }} playlists</span>
@@ -101,7 +102,8 @@
             </select>
             <button class="ef-button ef-button--primary" type="submit">Search</button>
             @if ($playlistSearch !== '')
-                <x-ui.link variant="default" href="{{ route('spotify-playlists.index', [], false) }}">Clear</x-ui.link>
+                <a class="ef-button ef-button--default"
+                    href="{{ route('spotify-playlists.index', [], false) }}">Clear</a>
             @endif
         </form>
         <ul class="mt-6 divide-y divide-ef-line">
@@ -148,7 +150,7 @@
                             @endif
                             <form method="POST" action="{{ route('spotify-playlists.archive', $playlist, false) }}">
                                 @csrf
-                                <button class="ef-button ef-button--link ef-button--sm" type="submit">
+                                <button class="ef-button ef-button--ghost ef-button--sm" type="submit">
                                     {{ $playlist->archived_at ? 'Restore' : 'Archive Locally' }}
                                 </button>
                             </form>

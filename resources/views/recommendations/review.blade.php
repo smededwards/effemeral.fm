@@ -4,9 +4,8 @@
     <header class="flex flex-wrap items-start justify-between gap-4">
         <div>
             <p class="text-sm tracking-[0.3em] text-ef-accent-strong">Effemeral</p>
-            <h1 class="mt-3 text-4xl font-semibold">Review draft</h1>
-            <p class="mt-3 max-w-2xl text-ef-muted">New album suggestions for this playlist. Check each album and its Spotify
-                tracks before syncing.</p>
+            <h1 class="mt-3 text-4xl font-semibold">Review Playlist Draft</h1>
+            <p class="mt-3 max-w-2xl text-ef-muted">These are new album suggestions for this playlist. Check the exact albums and Spotify tracks before syncing this draft.</p>
             <p class="mt-2 text-sm text-ef-accent-strong">
                 {{ 'Source: ' . ucfirst(str_replace('_', ' ', $recommendationRun->source)) }}</p>
         </div>
@@ -43,7 +42,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h2 id="album-order-heading" class="text-xl font-medium">Album Order</h2>
-                <p class="mt-1 text-sm text-ef-muted">Spotify will use this order.</p>
+                <p class="mt-1 text-sm text-ef-muted">Included albums will be synced in this order.</p>
             </div>
             <span class="text-sm text-ef-muted">{{ ucfirst($recommendationRun->status) }}</span>
         </div>
@@ -77,7 +76,7 @@
                         @endif
                     </div>
                     <span
-                        class="rounded-md px-3 py-1 text-xs {{ $recommendation->included ? 'bg-ef-accent-wash text-ef-accent-strong' : 'bg-ef-surface-raised text-ef-muted' }}">{{ $recommendation->included ? 'Included' : 'Excluded' }}</span>
+                        class="rounded-full px-3 py-1 text-xs {{ $recommendation->included ? 'bg-ef-accent-wash text-ef-accent-strong' : 'bg-ef-surface-raised text-ef-muted' }}">{{ $recommendation->included ? 'Included' : 'Excluded' }}</span>
                 </li>
             @endforeach
         </ol>
@@ -88,11 +87,12 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 id="effemeral-playlist-heading" class="text-xl font-medium">Effemeral playlist</h2>
-                    <p class="mt-1 text-sm text-ef-muted">Add these albums to the playlist that generated the draft.</p>
+                    <p class="mt-1 text-sm text-ef-muted">Add the included suggestions to the playlist that generated this draft.</p>
                 </div>
                 <form method="POST" action="{{ route('recommendations.add-to-playlist', $recommendationRun, false) }}">
                     @csrf
-                    <button class="ef-button ef-button--primary" type="submit">Add Included Albums</button>
+                    <button
+                        class="ef-button ef-button--primary" type="submit">Add Included Albums</button>
                 </form>
             </div>
         </section>
@@ -105,9 +105,9 @@
             </p>
         </div>
         @if ($recommendationRun->spotify_playlist_url)
-            <x-ui.link class="mt-5" variant="primary" size="sm"
+            <a class="ef-button ef-button--primary mt-5"
                 href="{{ $recommendationRun->spotify_playlist_url }}" target="_blank" rel="noreferrer">Open Spotify
-                Playlist</x-ui.link>
+                Playlist</a>
         @endif
         @if ($recommendationRun->status !== 'synced')
             <form class="mt-6 grid gap-5 border-t border-ef-accent-line pt-6" method="POST"
@@ -143,7 +143,8 @@
                     <input class="mt-1" type="checkbox" name="confirmed" value="1" required>
                     <span>I have reviewed the included albums and confirm this playlist should be updated.</span>
                 </label>
-                <button class="ef-button ef-button--primary w-fit" type="submit">Sync Included Albums</button>
+                <button
+                    class="ef-button ef-button--primary w-fit" type="submit">Sync Included Albums</button>
             </form>
         @endif
     </section>
