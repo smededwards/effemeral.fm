@@ -136,7 +136,7 @@
                         @endif
                     </div>
                     <div class="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-                        @foreach (['up' => 'Move up', 'down' => 'Move down'] as $direction => $label)
+            @foreach (['up' => 'Move Up', 'down' => 'Move Down'] as $direction => $label)
                             @if (($direction === 'up' && !$isFirst) || ($direction === 'down' && !$isLast))
                                 <form method="POST"
                                     action="{{ route('album-playlists.albums.move', [$albumPlaylist, $album['album_id']], false) }}">

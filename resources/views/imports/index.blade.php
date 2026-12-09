@@ -29,9 +29,9 @@
                         class="mt-2 block w-full border border-ef-line bg-ef-surface px-3 py-3 text-ef-text" type="number"
                         name="limit" min="1" max="1000" value="{{ old('limit', 100) }}" required></label>
                 <div class="flex flex-wrap gap-3">
-                    <button class="ef-button ef-button--primary" type="submit">Queue import</button>
+                    <button class="ef-button ef-button--primary" type="submit">Queue Import</button>
                     <button class="ef-button ef-button--default" type="submit"
-                        formaction="{{ route('imports.lastfm.full', [], false) }}">Queue full import</button>
+                        formaction="{{ route('imports.lastfm.full', [], false) }}">Queue Full Import</button>
                 </div>
             </form>
         </section>
@@ -69,10 +69,10 @@
         </div>
         <div class="mt-6 grid gap-3 sm:grid-cols-3">
             <form method="POST" action="{{ route('imports.spotify.albums', [], false) }}">@csrf
-                <button class="ef-button ef-button--primary w-full" type="submit">Saved albums</button>
+                <button class="ef-button ef-button--primary w-full" type="submit">Saved Albums</button>
             </form>
             <form method="POST" action="{{ route('imports.spotify.liked-tracks', [], false) }}">@csrf
-                <button class="ef-button ef-button--default w-full" type="submit">Liked songs</button>
+                <button class="ef-button ef-button--default w-full" type="submit">Liked Songs</button>
             </form>
             <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">@csrf
                 <button class="ef-button ef-button--ghost w-full" type="submit">Playlists</button>

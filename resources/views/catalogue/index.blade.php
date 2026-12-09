@@ -85,7 +85,7 @@
                 <span>Include completed alongside other results</span>
             </label>
             <div class="sm:col-span-2 lg:col-span-3">
-                <button class="ef-button ef-button--primary ef-button--sm" type="submit">Apply filters</button>
+                <button class="ef-button ef-button--primary ef-button--sm" type="submit">Apply Filters</button>
             </div>
         </form>
     </section>
@@ -100,8 +100,8 @@
                 </div>
                 <div class="flex items-center gap-4">
                     <span class="text-sm text-ef-muted">{{ number_format($filteredAlbums->total()) }} matches</span>
-                    <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
-                        href="{{ route('catalogue.index', $search === '' ? [] : ['q' => $search], false) }}">{{ 'Clear filters' }}</a>
+                        <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
+                            href="{{ route('catalogue.index', $search === '' ? [] : ['q' => $search], false) }}">{{ 'Clear Filters' }}</a>
                 </div>
             </div>
             @if ($filteredAlbums->isNotEmpty())
@@ -159,8 +159,8 @@
                             </li>
                         @endforeach
                     </ul>
-                    <button class="ef-button ef-button--primary ef-button--sm mt-5" type="submit">Add selected
-                        albums</button>
+                    <button class="ef-button ef-button--primary ef-button--sm mt-5" type="submit">Add Selected
+                        Albums</button>
                     <div class="mt-5">{{ $filteredAlbums->links() }}</div>
                 </form>
             @else
@@ -215,7 +215,7 @@
                     <x-recommendation-listening-dial id="artist-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
                 <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Generate
-                    suggestions</button>
+                    Suggestions</button>
             </form>
             <form class="mt-4" method="POST" action="{{ route('catalogue.discography', [], false) }}">
                 @csrf
@@ -224,7 +224,7 @@
                     <input class="mt-1" type="checkbox" name="include_non_albums" value="1">
                     <span>Include singles and other non-album releases</span>
                 </label>
-                <button class="ef-button ef-button--default ef-button--sm" type="submit">Generate discography draft</button>
+                <button class="ef-button ef-button--default ef-button--sm" type="submit">Generate Discography Draft</button>
             </form>
         </section>
     @endif
@@ -274,7 +274,7 @@
                     <x-recommendation-listening-dial id="album-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
                 <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Generate
-                    suggestions</button>
+                    Suggestions</button>
             </form>
         </section>
     @endif

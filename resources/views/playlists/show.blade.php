@@ -94,7 +94,7 @@
                         action="{{ route('album-playlists.discover', $albumPlaylist, false) }}">
                         @csrf
                         <x-recommendation-listening-dial id="playlist-listening-window" :windows="$recommendationListeningWindows" />
-                        <button class="ef-button ef-button--primary" type="submit">Suggest related albums</button>
+                        <button class="ef-button ef-button--primary" type="submit">Suggest Related Albums</button>
                     </form>
                 @endif
             </div>
@@ -142,8 +142,8 @@
                                     <input id="playlist-select-all" type="checkbox" data-playlist-select-all>
                                     <span>Select all albums on this page</span>
                                 </label>
-                                <button class="ef-button ef-button--primary ef-button--sm" type="submit">Add selected
-                                    albums</button>
+                                <button class="ef-button ef-button--primary ef-button--sm" type="submit">Add Selected
+                                    Albums</button>
                             </div>
                             <p class="mt-3 text-xs text-ef-muted">Showing up to 50 results. Duplicate editions are grouped
                                 with the preferred release.</p>
@@ -166,8 +166,8 @@
                                     </li>
                                 @endforeach
                             </ul>
-                            <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Add selected
-                                albums</button>
+                            <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Add Selected
+                                Albums</button>
                         </form>
                     @else
                         <p class="mt-4 text-sm text-ef-muted">No matching albums found in the catalogue.</p>
@@ -210,7 +210,7 @@
                                             <input type="hidden" name="spotify_album_id"
                                                 value="{{ $spotifyAlbum['id'] }}">
                                             <button class="ef-button ef-button--primary ef-button--sm"
-                                                type="submit">{{ 'Import and add' }}</button>
+                                                type="submit">{{ 'Import And Add' }}</button>
                                         </form>
                                     </li>
                                 @endforeach
@@ -267,7 +267,7 @@
                                         href="{{ route('albums.show', $album, false) }}">{{ $album->displayTitle() }}</a>
                                     <div class="flex flex-wrap items-center gap-3">
                                         <a class="text-xs font-semibold text-ef-accent-strong hover:underline"
-                                            href="{{ route('albums.show', $album, false) }}">Review album</a>
+                                            href="{{ route('albums.show', $album, false) }}">Review Album</a>
                                         <form method="POST"
                                             action="{{ route('album-playlists.albums.destroy', [$albumPlaylist, $album], false) }}">
                                             @csrf
@@ -290,8 +290,8 @@
                             <form class="mt-3" method="POST"
                                 action="{{ route('album-playlists.spotify.recover', $albumPlaylist, false) }}">
                                 @csrf
-                                <button class="ef-button ef-button--warning ef-button--sm" type="submit">Reset stale
-                                    sync</button>
+                                <button class="ef-button ef-button--warning ef-button--sm" type="submit">Reset Stale
+                                    Sync</button>
                             </form>
                         </div>
                     @else
@@ -319,7 +319,7 @@
                             </form>
                             <a class="ef-button ef-button--default"
                                 href="{{ route('album-playlists.spotify.reconcile', $albumPlaylist, false) }}">Review
-                                Spotify additions</a>
+                                Spotify Additions</a>
                         </div>
                     </div>
                     @if ($albumPlaylist->spotify_playlist_url)

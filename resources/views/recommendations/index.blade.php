@@ -25,7 +25,7 @@
                     action="{{ route('recommendations.index', [], false) }}">
                     <x-recommendation-listening-dial id="recommendation-listening-window" :windows="$recommendationListeningWindows"
                         :selected="$selectedListeningWindow" />
-                    <button class="ef-button ef-button--default" type="submit">Apply period</button>
+                    <button class="ef-button ef-button--default" type="submit">Apply Period</button>
                 </form>
                 <form method="POST" action="{{ route('recommendations.generate', [], false) }}">
                     @csrf

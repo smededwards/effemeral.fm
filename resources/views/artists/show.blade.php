@@ -33,7 +33,7 @@
                 <input id="artist-location" class="block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
                     type="text" name="location" maxlength="150" value="{{ $artist->location }}"
                     placeholder="City or locality (optional)">
-                <button class="ef-button ef-button--default ef-button--sm shrink-0" type="submit">Save location</button>
+                <button class="ef-button ef-button--default ef-button--sm shrink-0" type="submit">Save Location</button>
             </form>
         </details>
         @if ($artist->spotify_id)
@@ -54,7 +54,7 @@
             @if ($artist->musicbrainz_mbid)
                 <form method="POST" action="{{ route('artists.musicbrainz-discography.store', $artist, false) }}">
                     @csrf
-                    <button class="ef-button ef-button--default ef-button--sm" type="submit">Refresh album metadata</button>
+                    <button class="ef-button ef-button--default ef-button--sm" type="submit">Refresh Album Metadata</button>
                 </form>
             @else
                 <p class="text-sm text-ef-muted">A MusicBrainz artist ID is needed before existing albums can be enriched.

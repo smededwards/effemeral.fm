@@ -19,7 +19,7 @@
         </div>
         <form method="POST" action="{{ route('album-playlists.store', [], false) }}">
             @csrf
-            <button class="ef-button ef-button--primary" type="submit">Create playlist <span aria-hidden="true">→</span></button>
+            <button class="ef-button ef-button--primary" type="submit">Create Playlist <span aria-hidden="true">→</span></button>
         </form>
     </section>
 
@@ -55,10 +55,10 @@
                 <option value="archived" @selected($playlistView === 'archived')>Archived playlists</option>
                 <option value="all" @selected($playlistView === 'all')>All playlists</option>
             </select>
-            <button class="ef-button ef-button--default" type="submit">Apply filters</button>
+            <button class="ef-button ef-button--default" type="submit">Apply Filters</button>
             @if ($playlistSearch !== '' || $playlistSort !== 'recent' || $playlistView !== 'active')
-                <x-ui.link variant="default" size="sm" href="{{ route('playlists.index', [], false) }}">Clear
-                    filters</x-ui.link>
+                    <x-ui.link variant="default" size="sm" href="{{ route('playlists.index', [], false) }}">Clear
+                    Filters</x-ui.link>
             @endif
         </form>
         @if ($playlistSearch !== '')

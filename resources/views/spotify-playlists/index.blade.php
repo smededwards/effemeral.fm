@@ -12,7 +12,7 @@
             <x-ui.link variant="default" href="{{ route('playlists.index', [], false) }}">Effemeral Playlists</x-ui.link>
             <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">
                 @csrf
-                <button class="ef-button ef-button--primary" type="submit">Import Spotify playlists</button>
+                <button class="ef-button ef-button--primary" type="submit">Import Spotify Playlists</button>
             </form>
         </div>
     </header>
@@ -149,7 +149,7 @@
                             <form method="POST" action="{{ route('spotify-playlists.archive', $playlist, false) }}">
                                 @csrf
                                 <button class="ef-button ef-button--link ef-button--sm" type="submit">
-                                    {{ $playlist->archived_at ? 'Restore' : 'Archive locally' }}
+                                    {{ $playlist->archived_at ? 'Restore' : 'Archive Locally' }}
                                 </button>
                             </form>
                         </div>

@@ -92,7 +92,7 @@
                 </div>
                 <form method="POST" action="{{ route('recommendations.add-to-playlist', $recommendationRun, false) }}">
                     @csrf
-                    <button class="ef-button ef-button--primary" type="submit">Add included albums</button>
+                    <button class="ef-button ef-button--primary" type="submit">Add Included Albums</button>
                 </form>
             </div>
         </section>
@@ -143,7 +143,7 @@
                     <input class="mt-1" type="checkbox" name="confirmed" value="1" required>
                     <span>I have reviewed the included albums and confirm this playlist should be updated.</span>
                 </label>
-                <button class="ef-button ef-button--primary w-fit" type="submit">Sync included albums</button>
+                <button class="ef-button ef-button--primary w-fit" type="submit">Sync Included Albums</button>
             </form>
         @endif
     </section>
