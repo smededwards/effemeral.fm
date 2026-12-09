@@ -1,0 +1,15 @@
+:root {
+    --background: var(--ef-canvas);
+    --foreground: var(--ef-text);
+    --card: var(--ef-surface);
+    --card-foreground: var(--ef-text);
+    --muted: var(--ef-surface-raised);
+    --muted-foreground: var(--ef-muted);
+    --primary: var(--ef-accent);
+    --primary-foreground: var(--ef-accent-ink);
+    --secondary: var(--ef-surface-raised);
+    --secondary-foreground: var(--ef-text);
+    --border: var(--ef-line);
+    --input: var(--ef-line);
+    --ring: var(--ef-accent-strong);
+}

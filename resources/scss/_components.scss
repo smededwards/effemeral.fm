@@ -8,7 +8,7 @@
         border: 1px solid transparent;
         border-radius: var(--ef-radius-sm) !important;
         padding: 0.65rem 1rem;
-        color: var(--ef-text);
+        color: var(--foreground);
         font-size: 0.875rem;
         font-weight: 600;
         line-height: 1.25;
@@ -19,7 +19,7 @@
     .ef-button:focus-visible,
     button:not(:disabled):focus-visible,
     a[href]:focus-visible {
-        outline: 2px solid var(--ef-accent);
+        outline: 2px solid var(--ring);
         outline-offset: 3px;
     }
 
@@ -41,20 +41,20 @@
     }
 
     .ef-button--default {
-        border-color: var(--ef-line);
-        background: var(--ef-surface);
+        border-color: var(--border);
+        background: var(--card);
     }
 
     .ef-button--default:hover {
         border-color: var(--ef-accent-line);
-        background: var(--ef-surface-raised);
-        color: var(--ef-text);
+        background: var(--secondary);
+        color: var(--secondary-foreground);
     }
 
     .ef-button--primary {
-        border-color: var(--ef-accent);
-        background: var(--ef-accent);
-        color: var(--ef-accent-ink);
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--primary-foreground);
     }
 
     .ef-button--primary:hover {
@@ -63,12 +63,12 @@
     }
 
     .ef-button--ghost {
-        color: var(--ef-muted);
+        color: var(--muted-foreground);
     }
 
     .ef-button--ghost:hover {
-        background: var(--ef-surface-raised);
-        color: var(--ef-text);
+        background: var(--secondary);
+        color: var(--secondary-foreground);
     }
 
     .ef-button--destructive {
@@ -96,13 +96,13 @@
     }
 
     .ef-card {
-        border: 1px solid var(--ef-line);
+        border: 1px solid var(--border);
         border-radius: var(--ef-radius);
-        background: var(--ef-surface);
+        background: var(--card);
     }
 
     .ef-card--raised {
-        background: var(--ef-surface-raised);
+        background: var(--muted);
     }
 
     .ef-card--accent {
@@ -114,10 +114,10 @@
         display: inline-flex;
         min-height: 1.5rem;
         align-items: center;
-        border: 1px solid var(--ef-line);
+        border: 1px solid var(--border);
         border-radius: var(--ef-radius-sm);
         padding: 0.2rem 0.55rem;
-        color: var(--ef-muted);
+        color: var(--muted-foreground);
         font-size: 0.6875rem;
         font-weight: 700;
         letter-spacing: 0.02em;
@@ -148,12 +148,12 @@
     }
 
     .ef-alert {
-        border: 1px solid var(--ef-line);
+        border: 1px solid var(--border);
         border-left: 4px solid var(--ef-accent);
         border-radius: var(--ef-radius-sm);
-        background: var(--ef-surface);
+        background: var(--card);
         padding: 0.875rem 1rem;
-        color: var(--ef-text);
+        color: var(--card-foreground);
         font-size: 0.875rem;
     }
 
@@ -170,7 +170,7 @@
     .ef-separator {
         height: 1px;
         width: 100%;
-        background: var(--ef-line);
+        background: var(--border);
     }
 
 }
