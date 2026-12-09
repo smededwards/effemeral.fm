@@ -1,0 +1,141 @@
+@media (max-width: 39.999rem) {
+    .archive-app-shell {
+        display: block;
+    }
+
+    .archive-sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--ef-line);
+        padding: 1rem;
+    }
+
+    .archive-sidebar-inner {
+        position: static;
+        gap: 1rem;
+        min-height: 0;
+    }
+
+    .archive-sidebar > .archive-sidebar-inner > a {
+        align-self: flex-start;
+    }
+
+    .archive-sidebar .archive-navigation ul {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+
+    .archive-sidebar .archive-navigation a {
+        min-height: 2.75rem;
+        border-bottom: 2px solid transparent;
+        border-left: 0;
+        padding-inline: 0.75rem;
+        white-space: nowrap;
+    }
+
+    .archive-sidebar .archive-navigation a:hover,
+    .archive-sidebar .archive-navigation a[aria-current='page'] {
+        border-bottom-color: var(--ef-accent);
+        border-left-color: transparent;
+    }
+
+    .archive-sidebar .archive-support-navigation {
+        border-top: 1px solid var(--ef-line);
+        padding-top: 0.75rem;
+    }
+
+    .archive-sidebar-secondary {
+        align-items: stretch;
+        gap: 0.25rem;
+        margin-top: 0;
+        text-align: left;
+    }
+
+    .archive-sidebar .archive-support-navigation ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .archive-nav-label {
+        margin-top: 0.25rem;
+    }
+
+    .archive-workspace {
+        padding: 1.5rem 1rem 3rem;
+    }
+
+    .playlist-page-header,
+    .playlist-start-panel,
+    .playlist-collection-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .playlist-page-header {
+        gap: 1.25rem;
+    }
+
+    .playlist-start-panel {
+        gap: 1rem;
+    }
+
+    .settings-panel {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .settings-theme-toggle {
+        width: 100%;
+    }
+
+    .playlist-start-panel form {
+        width: 100%;
+    }
+
+    .playlist-filter-bar {
+        grid-template-columns: 1fr;
+    }
+
+    .playlist-filter-bar > * {
+        width: 100%;
+    }
+
+    .playlist-row {
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        align-items: start;
+        gap: 0.75rem;
+    }
+
+    .playlist-row-controls,
+    .playlist-row-actions {
+        grid-column: 2;
+        justify-content: start;
+    }
+
+    .playlist-row-controls {
+        align-items: flex-start;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .playlist-row-actions {
+        display: flex;
+        justify-content: start;
+        gap: 0.75rem;
+    }
+
+    .playlist-row-actions form {
+        display: block;
+    }
+
+    .playlist-collection > div:first-child {
+        padding-bottom: 1rem;
+    }
+
+    .playlist-collection [data-playlist-list] > li > div:last-child {
+        gap: 0.75rem;
+    }
+}

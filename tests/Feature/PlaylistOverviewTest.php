@@ -93,7 +93,7 @@ class PlaylistOverviewTest extends TestCase
         $this->get(route('spotify-playlists.index'))
             ->assertOk()
             ->assertSee('Imported playlists')
-            ->assertSee('Import Spotify playlists')
+            ->assertSee('Import Spotify Playlists')
             ->assertSee('Effemeral Playlists')
             ->assertDontSee('Manage Effemeral Playlists');
     }

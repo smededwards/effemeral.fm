@@ -19,7 +19,7 @@
         </div>
         <form method="POST" action="{{ route('album-playlists.store', [], false) }}">
             @csrf
-            <x-ui.button variant="primary" type="submit">Create playlist <span aria-hidden="true">→</span></x-ui.button>
+            <button class="ef-button ef-button--primary" type="submit">Create Playlist <span aria-hidden="true">→</span></button>
         </form>
     </section>
 
@@ -55,9 +55,10 @@
                 <option value="archived" @selected($playlistView === 'archived')>Archived playlists</option>
                 <option value="all" @selected($playlistView === 'all')>All playlists</option>
             </select>
-            <x-ui.button variant="default" type="submit">Apply filters</x-ui.button>
+            <button class="ef-button ef-button--default" type="submit">Apply Filters</button>
             @if ($playlistSearch !== '' || $playlistSort !== 'recent' || $playlistView !== 'active')
-                <a class="archive-filter-reset" href="{{ route('playlists.index', [], false) }}">Clear filters</a>
+                    <x-ui.link variant="default" size="sm" href="{{ route('playlists.index', [], false) }}">Clear
+                    Filters</x-ui.link>
             @endif
         </form>
         @if ($playlistSearch !== '')
@@ -116,12 +117,13 @@
                             <div class="playlist-row-actions">
                                 <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
                                     @csrf
-                                    <button type="submit">{{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}</button>
+                                    <button class="ef-button ef-button--link ef-button--sm"
+                                        type="submit">{{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}</button>
                                 </form>
                                 <form method="POST"
                                     action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
                                     @csrf
-                                    <button
+                                    <button class="ef-button ef-button--link ef-button--sm"
                                         type="submit">{{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}</button>
                                 </form>
                                 <a href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Manage <span

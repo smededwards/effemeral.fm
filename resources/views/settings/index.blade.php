@@ -14,7 +14,8 @@
             <h2 id="appearance-settings">Theme</h2>
             <p>System follows your device preference. Light and dark can be selected explicitly.</p>
         </div>
-        <button class="theme-toggle settings-theme-toggle" type="button" data-theme-toggle aria-label="Theme: System">
+        <button class="theme-toggle settings-theme-toggle ef-button ef-button--ghost" type="button" data-theme-toggle
+            aria-label="Theme: System">
             <span aria-hidden="true" data-theme-icon>◐</span>
             <span data-theme-label>Theme: System</span>
         </button>

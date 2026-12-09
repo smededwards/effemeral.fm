@@ -1,0 +1,99 @@
+@media (max-width: 39.999rem) {
+    .archive-sidebar {
+        position: sticky;
+        z-index: 40;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-right: 0;
+        border-bottom: 1px solid var(--ef-line);
+        padding: 0.75rem 1rem;
+    }
+
+    .archive-sidebar-toggle {
+        display: inline-flex;
+    }
+
+    .archive-sidebar-inner {
+        position: fixed;
+        z-index: 50;
+        inset: 0 auto 0 0;
+        display: flex;
+        visibility: hidden;
+        width: min(18rem, calc(100vw - 2rem));
+        min-height: 100dvh;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        border-right: 1px solid var(--ef-line);
+        background: var(--ef-surface);
+        box-shadow: var(--ef-shadow);
+        opacity: 0;
+        padding: 1.25rem;
+        transition: transform 180ms ease, opacity 180ms ease, visibility 180ms ease;
+    }
+
+    .archive-sidebar[data-sidebar-open='true'] .archive-sidebar-inner {
+        visibility: visible;
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    .archive-sidebar-backdrop {
+        position: fixed;
+        z-index: 45;
+        inset: 0;
+        display: block;
+        visibility: hidden;
+        border: 0;
+        background: rgb(0 0 0 / 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease, visibility 180ms ease;
+    }
+
+    .archive-sidebar[data-sidebar-open='true'] .archive-sidebar-backdrop {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .archive-sidebar .archive-navigation ul,
+    .archive-sidebar .archive-support-navigation ul {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.25rem;
+        overflow: visible;
+    }
+
+    .archive-sidebar .archive-navigation a,
+    .archive-sidebar .archive-support-navigation a {
+        width: 100%;
+        justify-content: flex-start;
+        border-left: 2px solid transparent;
+        border-bottom: 0;
+        padding-inline: 0.75rem;
+        text-align: left;
+    }
+
+    .archive-sidebar .archive-navigation a[aria-current='page'] {
+        border-left-color: var(--ef-accent);
+        border-bottom-color: transparent;
+    }
+
+    .archive-sidebar .archive-support-navigation {
+        border-top: 1px solid var(--ef-line);
+        padding-top: 1rem;
+    }
+
+    .archive-sidebar-secondary {
+        margin-top: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .archive-sidebar-inner,
+    .archive-sidebar-backdrop {
+        transition: none;
+    }
+}

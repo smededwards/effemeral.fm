@@ -24,8 +24,8 @@
         <div class="flex flex-wrap gap-4">
             <form method="POST" action="{{ route('spotify-playlists.archive', $spotifyPlaylist, false) }}">
                 @csrf
-                <button class="text-sm font-semibold text-ef-accent-strong hover:underline" type="submit">
-                    {{ $spotifyPlaylist->archived_at ? 'Restore from archive' : 'Archive locally' }}
+                <button class="ef-button ef-button--link ef-button--sm" type="submit">
+                    {{ $spotifyPlaylist->archived_at ? 'Restore From Archive' : 'Archive Locally' }}
                 </button>
             </form>
             <a class="text-sm font-semibold text-ef-accent-strong hover:underline"

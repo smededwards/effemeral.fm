@@ -27,7 +27,7 @@ class ArtistPageTest extends TestCase
             ->assertOk()
             ->assertSee('class="mt-4 max-w-xl"', false)
             ->assertSee('Edit location')
-            ->assertSee('Save location');
+            ->assertSee('Save Location');
     }
 
     /**

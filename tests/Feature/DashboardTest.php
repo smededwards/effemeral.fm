@@ -33,7 +33,7 @@ class DashboardTest extends TestCase
             ->assertSee('Fossil Gardens')
             ->assertSee('0 albums · Status: Draft')
             ->assertSee(route('album-playlists.show', $playlist, false), false)
-            ->assertSee('Create playlist')
+            ->assertSee('Create Playlist')
             ->assertSee('Discover Albums')
             ->assertSee('Manage Imports');
     }

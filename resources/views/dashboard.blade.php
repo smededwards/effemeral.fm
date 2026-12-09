@@ -44,7 +44,7 @@
             </div>
             <form class="flex w-full sm:w-auto" method="POST" action="{{ route('album-playlists.store', [], false) }}">
                 @csrf
-                <x-ui.button variant="primary" type="submit">Create playlist</x-ui.button>
+                <button class="ef-button ef-button--primary" type="submit">Create Playlist</button>
             </form>
         </div>
 

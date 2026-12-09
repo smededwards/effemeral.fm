@@ -1,0 +1,12 @@
+.playlist-album-order-item {
+    cursor: grab;
+}
+
+.playlist-album-order-item:active,
+.playlist-album-order-item.is-dragging {
+    cursor: grabbing;
+}
+
+.playlist-album-order-item.is-dragging {
+    opacity: 0.55;
+}

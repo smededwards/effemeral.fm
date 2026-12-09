@@ -12,7 +12,7 @@
             <x-ui.link variant="default" href="{{ route('playlists.index', [], false) }}">Effemeral Playlists</x-ui.link>
             <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">
                 @csrf
-                <x-ui.button variant="primary" type="submit">Import Spotify playlists</x-ui.button>
+                <button class="ef-button ef-button--primary" type="submit">Import Spotify Playlists</button>
             </form>
         </div>
     </header>
@@ -63,9 +63,8 @@
                         </div>
                         <form method="POST" action="{{ route('imports.spotify.playlists.retry', $playlist, false) }}">
                             @csrf
-                            <button
-                                class="shrink-0 border border-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-strong hover:bg-ef-accent-wash"
-                                type="submit">Retry Playlist</button>
+                            <button class="ef-button ef-button--default ef-button--sm shrink-0" type="submit">Retry
+                                Playlist</button>
                         </form>
                     </li>
                 @endforeach
@@ -100,11 +99,9 @@
                 <option value="archived" @selected($playlistView === 'archived')>Archived</option>
                 <option value="all" @selected($playlistView === 'all')>All</option>
             </select>
-            <button class="bg-ef-accent px-5 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                type="submit">Search</button>
+            <button class="ef-button ef-button--primary" type="submit">Search</button>
             @if ($playlistSearch !== '')
-                <a class="border border-ef-line px-5 py-3 text-center text-sm font-semibold text-ef-accent-soft hover:border-ef-accent"
-                    href="{{ route('spotify-playlists.index', [], false) }}">Clear</a>
+                <x-ui.link variant="default" href="{{ route('spotify-playlists.index', [], false) }}">Clear</x-ui.link>
             @endif
         </form>
         <ul class="mt-6 divide-y divide-ef-line">
@@ -151,8 +148,8 @@
                             @endif
                             <form method="POST" action="{{ route('spotify-playlists.archive', $playlist, false) }}">
                                 @csrf
-                                <button class="font-semibold text-ef-accent-strong hover:underline" type="submit">
-                                    {{ $playlist->archived_at ? 'Restore' : 'Archive locally' }}
+                                <button class="ef-button ef-button--link ef-button--sm" type="submit">
+                                    {{ $playlist->archived_at ? 'Restore' : 'Archive Locally' }}
                                 </button>
                             </form>
                         </div>

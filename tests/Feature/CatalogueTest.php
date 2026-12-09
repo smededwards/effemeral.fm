@@ -186,7 +186,7 @@ class CatalogueTest extends TestCase
             ->assertSee('Matching Album')
             ->assertDontSee('Unmatched Album')
             ->assertDontSee('Unfiltered Artist')
-            ->assertSee('Clear filters')
+            ->assertSee('Clear Filters')
             ->assertSee('catalogue-select-all');
 
         $this->get(route('catalogue.index', [

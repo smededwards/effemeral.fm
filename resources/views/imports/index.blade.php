@@ -28,11 +28,10 @@
                 <label class="block text-sm text-ef-accent-soft">Maximum scrobbles<input
                         class="mt-2 block w-full border border-ef-line bg-ef-surface px-3 py-3 text-ef-text" type="number"
                         name="limit" min="1" max="1000" value="{{ old('limit', 100) }}" required></label>
-                <div class="flex flex-wrap gap-3"><button
-                        class="bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                        type="submit">Queue import</button><button
-                        class="border border-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-strong hover:bg-ef-accent-wash"
-                        type="submit" formaction="{{ route('imports.lastfm.full', [], false) }}">Queue full import</button>
+                <div class="flex flex-wrap gap-3">
+                    <button class="ef-button ef-button--primary" type="submit">Queue Import</button>
+                    <button class="ef-button ef-button--default" type="submit"
+                        formaction="{{ route('imports.lastfm.full', [], false) }}">Queue Full Import</button>
                 </div>
             </form>
         </section>
@@ -47,15 +46,16 @@
                 <p class="mt-4 text-xs leading-5 text-ef-muted">Reconnect Spotify after this update to approve playlist
                     editing permissions.</p>
                 <div class="mt-4 flex flex-wrap items-center gap-4">
-                    <a class="inline-block bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                        href="{{ route('auth.spotify', [], false) }}">Reconnect Spotify</a>
-                    <form method="POST" action="{{ route('auth.spotify.disconnect', [], false) }}">@csrf<button
-                            class="border border-ef-line px-4 py-3 text-sm font-semibold text-ef-text hover:border-ef-accent"
-                            type="submit">Disconnect Spotify</button></form>
+                    <x-ui.link variant="primary" size="sm" href="{{ route('auth.spotify', [], false) }}">Reconnect
+                        Spotify</x-ui.link>
+                    <form method="POST" action="{{ route('auth.spotify.disconnect', [], false) }}">
+                        @csrf
+                    <button class="ef-button ef-button--default ef-button--sm" type="submit">Disconnect Spotify</button>
+                    </form>
                 </div>
             @else
-                <a class="mt-6 inline-block bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                    href="{{ route('auth.spotify', [], false) }}">Connect Spotify</a>
+                <x-ui.link class="mt-6" variant="primary" size="sm"
+                    href="{{ route('auth.spotify', [], false) }}">Connect Spotify</x-ui.link>
             @endif
         </section>
     </div>
@@ -68,15 +68,15 @@
             </div><span class="text-xs text-ef-muted">Supporting catalogue data</span>
         </div>
         <div class="mt-6 grid gap-3 sm:grid-cols-3">
-            <form method="POST" action="{{ route('imports.spotify.albums', [], false) }}">@csrf<button
-                    class="w-full bg-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Saved albums</button></form>
-            <form method="POST" action="{{ route('imports.spotify.liked-tracks', [], false) }}">@csrf<button
-                    class="w-full border border-ef-accent px-4 py-3 text-sm font-semibold text-ef-accent-strong hover:bg-ef-accent-wash"
-                    type="submit">Liked songs</button></form>
-            <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">@csrf<button
-                    class="w-full border border-ef-line px-4 py-3 text-sm font-semibold text-ef-text hover:border-ef-accent"
-                    type="submit">Playlists</button></form>
+            <form method="POST" action="{{ route('imports.spotify.albums', [], false) }}">@csrf
+                <button class="ef-button ef-button--primary w-full" type="submit">Saved Albums</button>
+            </form>
+            <form method="POST" action="{{ route('imports.spotify.liked-tracks', [], false) }}">@csrf
+                <button class="ef-button ef-button--default w-full" type="submit">Liked Songs</button>
+            </form>
+            <form method="POST" action="{{ route('imports.spotify.playlists', [], false) }}">@csrf
+                <button class="ef-button ef-button--ghost w-full" type="submit">Playlists</button>
+            </form>
         </div>
         @if ($latestSpotifyImport)
             <p class="mt-6 text-sm text-ef-muted">Latest library import: <span
@@ -112,9 +112,9 @@
                     <div class="flex items-center gap-4 text-sm"><span
                             class="text-ef-accent-soft">{{ ucfirst(str_replace('_', ' ', $import->status)) }}</span>
                         @if ($import->status === 'failed')
-                            <form method="POST" action="{{ route('imports.lastfm.retry', $import, false) }}">@csrf<button
-                                    class="font-semibold text-ef-accent-strong hover:underline"
-                                    type="submit">Retry</button></form>
+                            <form method="POST" action="{{ route('imports.lastfm.retry', $import, false) }}">@csrf
+                                <button class="ef-button ef-button--link ef-button--sm" type="submit">Retry</button>
+                            </form>
                         @endif
                     </div>
                 </li>

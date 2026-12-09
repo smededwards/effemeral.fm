@@ -16,8 +16,7 @@
         <div class="mt-3 flex flex-col gap-3 sm:flex-row">
             <input id="catalogue-search" class="block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
                 type="search" name="q" value="{{ $search }}" placeholder="Search by artist or album" autofocus>
-            <button class="rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                type="submit">Search</button>
+            <button class="ef-button ef-button--primary ef-button--sm" type="submit">Search</button>
         </div>
     </form>
 
@@ -86,8 +85,7 @@
                 <span>Include completed alongside other results</span>
             </label>
             <div class="sm:col-span-2 lg:col-span-3">
-                <button class="rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Apply filters</button>
+                <button class="ef-button ef-button--primary ef-button--sm" type="submit">Apply Filters</button>
             </div>
         </form>
     </section>
@@ -102,8 +100,8 @@
                 </div>
                 <div class="flex items-center gap-4">
                     <span class="text-sm text-ef-muted">{{ number_format($filteredAlbums->total()) }} matches</span>
-                    <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
-                        href="{{ route('catalogue.index', $search === '' ? [] : ['q' => $search], false) }}">{{ 'Clear filters' }}</a>
+                        <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
+                            href="{{ route('catalogue.index', $search === '' ? [] : ['q' => $search], false) }}">{{ 'Clear Filters' }}</a>
                 </div>
             </div>
             @if ($filteredAlbums->isNotEmpty())
@@ -161,9 +159,8 @@
                             </li>
                         @endforeach
                     </ul>
-                    <button
-                        class="mt-5 rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                        type="submit">Add selected albums</button>
+                    <button class="ef-button ef-button--primary ef-button--sm mt-5" type="submit">Add Selected
+                        Albums</button>
                     <div class="mt-5">{{ $filteredAlbums->links() }}</div>
                 </form>
             @else
@@ -217,9 +214,8 @@
                     </label>
                     <x-recommendation-listening-dial id="artist-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
-                <button
-                    class="mt-4 rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Generate suggestions</button>
+                <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Generate
+                    Suggestions</button>
             </form>
             <form class="mt-4" method="POST" action="{{ route('catalogue.discography', [], false) }}">
                 @csrf
@@ -228,9 +224,7 @@
                     <input class="mt-1" type="checkbox" name="include_non_albums" value="1">
                     <span>Include singles and other non-album releases</span>
                 </label>
-                <button
-                    class="rounded-md border border-ef-accent px-4 py-2 font-medium text-ef-accent-strong hover:border-ef-accent-hover"
-                    type="submit">Generate discography draft</button>
+                <button class="ef-button ef-button--default ef-button--sm" type="submit">Generate Discography Draft</button>
             </form>
         </section>
     @endif
@@ -279,9 +273,8 @@
                     </label>
                     <x-recommendation-listening-dial id="album-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
-                <button
-                    class="mt-4 rounded-md bg-ef-accent px-4 py-2 font-medium text-ef-accent-ink hover:bg-ef-accent-hover"
-                    type="submit">Generate suggestions</button>
+                <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Generate
+                    Suggestions</button>
             </form>
         </section>
     @endif
@@ -349,9 +342,7 @@
                                 <option value="name" @selected($artistSort === 'name')>Alphabetical</option>
                             </select>
                         </label>
-                        <button
-                            class="rounded-md border border-ef-line px-3 py-2 text-sm font-medium text-ef-text hover:border-ef-accent"
-                            type="submit">Apply</button>
+                        <button class="ef-button ef-button--default ef-button--sm" type="submit">Apply</button>
                     </form>
                 </div>
             </div>

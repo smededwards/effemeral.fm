@@ -1,0 +1,259 @@
+@layer components {
+    .ef-button,
+    .ef-link {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid transparent;
+        border-radius: var(--ef-radius-sm) !important;
+        padding: 0.65rem 1rem;
+        color: var(--foreground);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.25;
+        cursor: pointer;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+
+    .ef-button:not(:disabled):hover,
+    .ef-link:not([aria-disabled='true']):hover {
+        transform: translateY(-1px);
+    }
+
+    .ef-button:not(:disabled):active,
+    .ef-link:not([aria-disabled='true']):active {
+        transform: translateY(0);
+    }
+
+    .ef-button:focus-visible,
+    .ef-link:focus-visible,
+    button:not(:disabled):focus-visible,
+    a[href]:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 3px;
+    }
+
+    button:not(:disabled),
+    [role='button'],
+    a[href] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    a[aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    .ef-button:disabled,
+    .ef-button[aria-disabled='true'],
+    .ef-link[aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.55;
+        pointer-events: none;
+    }
+
+    .ef-button--default,
+    .ef-link--default {
+        border-color: var(--border);
+        background: var(--card);
+    }
+
+    .ef-button--default:hover,
+    .ef-link--default:hover {
+        border-color: var(--ef-accent-line);
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+
+    .ef-button--primary,
+    .ef-link--primary {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: var(--primary-foreground);
+    }
+
+    .ef-button--primary:hover,
+    .ef-link--primary:hover {
+        border-color: var(--ef-accent-hover);
+        background: var(--ef-accent-hover);
+    }
+
+    .ef-button--ghost,
+    .ef-link--ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted-foreground);
+    }
+
+    .ef-button--ghost:hover,
+    .ef-link--ghost:hover {
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+    }
+
+    .ef-button--link,
+    .ef-link--link {
+        min-height: 2.25rem;
+        border-color: transparent;
+        background: transparent;
+        padding-inline: 0.25rem;
+        color: var(--ef-accent-strong);
+    }
+
+    .ef-button--link:hover,
+    .ef-link--link:hover {
+        background: transparent;
+        color: var(--ef-text);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    .ef-button--destructive,
+    .ef-link--destructive {
+        border-color: color-mix(in srgb, #d95f66 55%, var(--ef-line));
+        color: #f0a6aa;
+    }
+
+    .ef-button--destructive:hover,
+    .ef-link--destructive:hover {
+        background: color-mix(in srgb, #d95f66 14%, var(--ef-surface));
+    }
+
+    .ef-button--warning,
+    .ef-link--warning {
+        border-color: #d19b35;
+        color: #e5b95a;
+    }
+
+    .ef-button--warning:hover,
+    .ef-link--warning:hover {
+        background: color-mix(in srgb, #d19b35 14%, var(--ef-surface));
+    }
+
+    [data-theme='light'] .ef-button--destructive,
+    [data-theme='light'] .ef-link--destructive {
+        color: #9e2731;
+    }
+
+    [data-theme='light'] .ef-button--warning,
+    [data-theme='light'] .ef-link--warning,
+    [data-theme='system'] .ef-button--warning,
+    [data-theme='system'] .ef-link--warning {
+        color: #8a5d00;
+    }
+
+    .ef-button--sm,
+    .ef-link--sm {
+        min-height: 2.25rem;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .ef-button--lg,
+    .ef-link--lg {
+        min-height: 3rem;
+        padding: 0.75rem 1.25rem;
+    }
+
+    .ef-button--icon,
+    .ef-link--icon {
+        width: 2.75rem;
+        min-height: 2.75rem;
+        padding: 0;
+    }
+
+    .ef-card {
+        border: 1px solid var(--border);
+        border-radius: var(--ef-radius);
+        background: var(--card);
+    }
+
+    .ef-card--raised {
+        background: var(--muted);
+    }
+
+    .ef-card--accent {
+        border-color: var(--ef-accent-line);
+        background: var(--ef-accent-wash);
+    }
+
+    .ef-badge {
+        display: inline-flex;
+        min-height: 1.5rem;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: var(--ef-radius-sm);
+        padding: 0.2rem 0.55rem;
+        color: var(--muted-foreground);
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1;
+    }
+
+    .ef-badge--accent {
+        border-color: var(--ef-accent-line);
+        color: var(--ef-accent-strong);
+    }
+
+    .ef-badge--warning {
+        border-color: #d19b35;
+        color: #e5b95a;
+    }
+
+    [data-theme='light'] .ef-badge--warning {
+        color: #8a5d00;
+    }
+
+    .ef-badge--destructive {
+        border-color: #d95f66;
+        color: #f0a6aa;
+    }
+
+    [data-theme='light'] .ef-badge--destructive {
+        color: #9e2731;
+    }
+
+    .ef-alert {
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--ef-accent);
+        border-radius: var(--ef-radius-sm);
+        background: var(--card);
+        padding: 0.875rem 1rem;
+        color: var(--card-foreground);
+        font-size: 0.875rem;
+    }
+
+    .ef-alert--error {
+        border-color: #d95f66;
+        border-left-width: 4px;
+        color: #f0a6aa;
+    }
+
+    [data-theme='light'] .ef-alert--error {
+        color: #9e2731;
+    }
+
+    .ef-separator {
+        height: 1px;
+        width: 100%;
+        background: var(--border);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ef-button,
+        .ef-link {
+            transition: none;
+        }
+
+        .ef-button:not(:disabled):hover,
+        .ef-link:not([aria-disabled='true']):hover,
+        .ef-button:not(:disabled):active,
+        .ef-link:not([aria-disabled='true']):active {
+            transform: none;
+        }
+    }
+
+}

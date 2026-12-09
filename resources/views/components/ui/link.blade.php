@@ -4,7 +4,7 @@
 ])
 
 <a {{ $attributes->merge([
-    'class' => "ef-button ef-button--{$variant} ef-button--{$size}",
+    'class' => "ef-link ef-link--{$variant} ef-link--{$size}",
 ]) }}>
     {{ $slot }}
 </a>

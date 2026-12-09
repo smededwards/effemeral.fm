@@ -1,0 +1,90 @@
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        font-variant-numeric: tabular-nums;
+    }
+
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-serif);
+        letter-spacing: -0.03em;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ef-accent-strong);
+        outline-offset: 3px;
+    }
+}
+@keyframes effemeral-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .page-enter {
+        animation: effemeral-page-enter 220ms ease-out both;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+nav[aria-label='Pagination Navigation'] a,
+nav[aria-label='Pagination Navigation'] span[aria-disabled='true'] > span,
+nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
+    color: var(--ef-muted);
+    background-color: var(--ef-canvas);
+    border-color: var(--ef-line);
+}
+
+nav[aria-label='Pagination Navigation'] a:hover {
+    color: var(--ef-text);
+    background-color: var(--ef-surface-raised);
+    border-color: var(--ef-accent-line);
+}
+
+nav[aria-label='Pagination Navigation'] a:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ef-muted);
+}
+
+nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
+    color: var(--ef-accent-ink);
+    background-color: var(--ef-accent);
+    border-color: var(--ef-accent);
+}
+
+@media (min-width: 40rem) {
+    nav[aria-label='Pagination Navigation'] > div.hidden {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    nav[aria-label='Pagination Navigation'] > div.hidden > div:first-child {
+        white-space: nowrap;
+    }
+
+    nav[aria-label='Pagination Navigation'] > div.hidden > div:last-child {
+        align-self: flex-end;
+        max-width: 100%;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+    }
+}
