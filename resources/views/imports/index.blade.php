@@ -4,7 +4,7 @@
     <header class="flex flex-col gap-4 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Imports / 02</p>
-            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Keep the Sources Current</h1>
+            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Import listening data</h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Last.fm supplies listening evidence. Spotify supplies
                 the working library and playlist context.</p>
         </div>
@@ -39,8 +39,8 @@
         <section class="bg-ef-surface p-6 sm:p-8" aria-labelledby="spotify-library-heading">
             <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Source 02</p>
             <h2 id="spotify-library-heading" class="mt-3 text-2xl font-semibold">Spotify Library</h2>
-            <p class="mt-2 text-sm leading-6 text-ef-muted">Connect once, then refresh saved albums, liked songs, and
-                playlists whenever you choose.</p>
+            <p class="mt-2 text-sm leading-6 text-ef-muted">Connect Spotify to refresh saved albums, liked songs, and
+                playlists.</p>
             <p class="mt-8 border-y border-ef-line py-4 text-sm text-ef-accent-soft">
                 {{ $spotifyConnection ? 'Connected to Spotify.' : 'Spotify is not connected.' }}</p>
             @if ($spotifyConnection)

@@ -4,7 +4,7 @@
     <header class="flex flex-col gap-4 border-b border-ef-line pb-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Library / 03</p>
-            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">The Working Library</h1>
+            <h1 class="mt-3 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">Spotify library</h1>
             <p class="mt-4 max-w-2xl text-base leading-7 text-ef-muted">Browse the Spotify material that supports album
                 discovery, playlist auditing, and draft creation.</p>
         </div><span class="text-xs tracking-[0.16em] text-ef-muted">{{ number_format($spotifySavedAlbumCount) }} saved
