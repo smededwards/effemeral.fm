@@ -173,6 +173,8 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 ## Effemeral delivery workflow
 
+- Apply the Karpathy guidelines to every change: state assumptions and tradeoffs before coding, define verifiable success criteria, choose the simplest solution, and keep each changed line directly tied to the request.
+- Before handoff, review the diff for speculative features, unrelated cleanup, new abstractions without a second use, and orphaned code created by the change. Remove only issues introduced by the current change.
 - Make routine changes in the primary repository checkout so the user can run and review them locally before merging. Use Git worktrees only to develop separate changes for separate pull requests; when each pull request is merged or closed, remove its clean worktree and return to the primary checkout.
 - Work from the latest dev branch using a feature branch without codex in its name.
 - Open pull requests into dev; do not merge them without the user's review.

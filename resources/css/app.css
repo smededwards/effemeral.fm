@@ -202,10 +202,6 @@ nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
         transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
     }
 
-    .ef-button:hover {
-        /* Keep interaction feedback grounded in the archive surface. */
-    }
-
     .ef-button:focus-visible,
     button:not(:disabled):focus-visible,
     a[href]:focus-visible {
