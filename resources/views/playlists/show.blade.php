@@ -94,7 +94,7 @@
                         action="{{ route('album-playlists.discover', $albumPlaylist, false) }}">
                         @csrf
                         <x-recommendation-listening-dial id="playlist-listening-window" :windows="$recommendationListeningWindows" />
-                        <button class="ef-button ef-button--primary ef-button--sm" type="submit">Suggest related albums</button>
+                        <button class="ef-button ef-button--primary" type="submit">Suggest related albums</button>
                     </form>
                 @endif
             </div>
@@ -317,9 +317,9 @@
                                 <input type="hidden" name="destination" value="linked">
                                 <button class="ef-button ef-button--primary" type="submit">Review Spotify Changes</button>
                             </form>
-                            <x-ui.link variant="default"
+                            <a class="ef-button ef-button--default"
                                 href="{{ route('album-playlists.spotify.reconcile', $albumPlaylist, false) }}">Review
-                                Spotify additions</x-ui.link>
+                                Spotify additions</a>
                         </div>
                     </div>
                     @if ($albumPlaylist->spotify_playlist_url)
