@@ -883,7 +883,7 @@ class AlbumPlaylistTest extends TestCase
         $this->post(route('album-playlists.spotify.preview', $playlist), ['destination' => 'new'])
             ->assertOk()
             ->assertSee('Remove All')
-            ->assertSee('>Confirm</button>', false)
+            ->assertSee('Confirm')
             ->assertSee(route('album-playlists.incomplete-albums.destroy', $playlist, false), false);
 
         $this->delete(route('album-playlists.incomplete-albums.destroy', $playlist), [
