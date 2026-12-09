@@ -5,7 +5,7 @@
         <div>
             <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
                 href="{{ route('spotify-playlists.index', [], false) }}">← All Spotify Playlists</a>
-            <p class="mt-5 text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Imported Spotify Playlist
+            <p class="mt-5 text-xs font-semibold tracking-[0.2em] text-ef-accent-strong uppercase">Imported Spotify Playlist
             </p>
             <h1 class="mt-2 font-serif text-4xl font-semibold sm:text-5xl">{{ $spotifyPlaylist->name }}</h1>
             <p class="mt-3 text-sm text-ef-muted">
@@ -24,7 +24,7 @@
         <div class="flex flex-wrap gap-4">
             <form method="POST" action="{{ route('spotify-playlists.archive', $spotifyPlaylist, false) }}">
                 @csrf
-                <button class="ef-button ef-button--link ef-button--sm" type="submit">
+                <button class="ef-button ef-button--ghost ef-button--sm" type="submit">
                     {{ $spotifyPlaylist->archived_at ? 'Restore From Archive' : 'Archive Locally' }}
                 </button>
             </form>
@@ -55,7 +55,7 @@
     <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="spotify-track-list">
         <div class="flex flex-wrap items-end justify-between gap-3 border-b border-ef-line pb-5">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Playlist Contents</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Playlist Contents</p>
                 <h2 id="spotify-track-list" class="mt-2 text-2xl font-semibold">Tracks in Spotify Order</h2>
             </div>
             <p class="text-sm text-ef-muted">{{ number_format($playlistItems->total()) }} imported tracks</p>

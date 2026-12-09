@@ -461,7 +461,7 @@ class AlbumPlaylistTest extends TestCase
         $this->get(route('album-playlists.show', $playlist))
             ->assertOk()
             ->assertSee('Missing Spotify tracks')
-            ->assertSee('Review Album')
+            ->assertSee('Review album')
             ->assertSee(route('albums.show', $album, false), false)
             ->assertSee(route('album-playlists.albums.destroy', [$playlist, $album], false), false);
     }
@@ -883,7 +883,7 @@ class AlbumPlaylistTest extends TestCase
         $this->post(route('album-playlists.spotify.preview', $playlist), ['destination' => 'new'])
             ->assertOk()
             ->assertSee('Remove All')
-            ->assertSee('Confirm')
+            ->assertSee('>Confirm</button>', false)
             ->assertSee(route('album-playlists.incomplete-albums.destroy', $playlist, false), false);
 
         $this->delete(route('album-playlists.incomplete-albums.destroy', $playlist), [

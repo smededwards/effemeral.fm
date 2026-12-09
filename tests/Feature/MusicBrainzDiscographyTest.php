@@ -58,7 +58,7 @@ class MusicBrainzDiscographyTest extends TestCase
         ]);
         $this->get(route('artists.show', $artist))
             ->assertOk()
-            ->assertSee('Refresh Album Metadata')
+            ->assertSee('Refresh Album')
             ->assertSee('Latest refresh: Queued');
         $this->post(route('artists.musicbrainz-discography.store', $artist))
             ->assertSessionHas('error', 'A MusicBrainz discography import is already in progress for this artist.');

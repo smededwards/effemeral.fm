@@ -4,10 +4,10 @@
     <header class="border-b border-ef-line pb-8">
         <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
             href="{{ route('album-playlists.show', $albumPlaylist, false) }}">← Back to {{ $albumPlaylist->name }}</a>
-        <p class="mt-5 text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Spotify sync</p>
-        <h1 class="mt-2 text-4xl font-semibold tracking-[-0.04em]">Review changes</h1>
-        <p class="mt-3 max-w-2xl text-sm leading-6 text-ef-muted">Review the album order and available tracks. Spotify
-            changes only after you confirm.</p>
+        <p class="mt-5 text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Spotify Sync Preview</p>
+        <h1 class="mt-2 text-4xl font-semibold tracking-[-0.04em]">Review Playlist Changes</h1>
+        <p class="mt-3 max-w-2xl text-sm leading-6 text-ef-muted">Nothing changes in Spotify until you confirm below. Check
+            the album order and track availability before continuing.</p>
     </header>
 
     @if (session('error'))
@@ -16,11 +16,11 @@
 
     <dl class="grid gap-px border border-ef-line bg-ef-line sm:grid-cols-3">
         <div class="bg-ef-surface p-5">
-            <dt class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Effemeral Playlist</dt>
+            <dt class="text-xs font-semibold tracking-[0.16em] text-ef-muted uppercase">Effemeral Playlist</dt>
             <dd class="mt-2 font-semibold">{{ $albumPlaylist->name }}</dd>
         </div>
         <div class="bg-ef-surface p-5">
-            <dt class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Spotify Destination</dt>
+            <dt class="text-xs font-semibold tracking-[0.16em] text-ef-muted uppercase">Spotify Destination</dt>
             <dd class="mt-2 font-semibold">{{ $preview['destination_name'] }}</dd>
             @if ($preview['destination'] === 'new')
                 <dd class="mt-1 text-xs text-ef-muted">A new private playlist will be created.</dd>
@@ -30,7 +30,7 @@
             @endif
         </div>
         <div class="bg-ef-surface p-5">
-            <dt class="text-xs font-semibold tracking-[0.02em] text-ef-muted">Track Changes</dt>
+            <dt class="text-xs font-semibold tracking-[0.16em] text-ef-muted uppercase">Track Changes</dt>
             <dd class="mt-2 font-semibold">{{ count($preview['add_tracks']) }} to add ·
                 {{ count($preview['remove_tracks']) }} to remove</dd>
             <dd class="mt-1 text-xs text-ef-muted">{{ $preview['unmanaged_count'] }} Spotify-only tracks will be kept.
@@ -40,19 +40,20 @@
 
     @if ($preview['unmanaged_count'] > 0)
         <section class="border border-ef-line bg-ef-surface p-5" aria-labelledby="spotify-only-additions">
-            <h2 id="spotify-only-additions" class="text-lg font-semibold">Spotify-only tracks</h2>
+            <h2 id="spotify-only-additions" class="text-lg font-semibold">Spotify-only additions</h2>
             <p class="mt-2 text-sm text-ef-muted">
                 {{ $preview['unmanaged_count'] }} existing Spotify
                 {{ $preview['unmanaged_count'] === 1 ? 'track was' : 'tracks were' }} added outside Effemeral. They will be
                 kept in Spotify but are not added to this Effemeral playlist.
             </p>
-            <p class="mt-2 text-xs text-ef-muted">To import an album, add it from the catalogue or a recommendation draft.
-            </p>
+            <p class="mt-2 text-xs text-ef-muted">Add an album to Effemeral deliberately from the catalogue or its
+                recommendation draft.</p>
         </section>
     @endif
 
     <div class="flex flex-col-reverse gap-3 border-b border-ef-line pb-6 pt-5 sm:flex-row sm:justify-end">
-        <x-ui.link variant="default" href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Cancel</x-ui.link>
+        <a class="ef-button ef-button--default"
+            href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Cancel</a>
         <form method="POST" action="{{ route('album-playlists.spotify.sync', $albumPlaylist, false) }}">
             @csrf
             <button class="ef-button ef-button--primary w-full sm:w-auto" type="submit"
@@ -80,10 +81,10 @@
 
     @if (!$preview['sync_allowed'])
         <section class="border border-amber-500/60 bg-ef-surface p-5 sm:p-6" aria-labelledby="sync-blocked">
-            <p class="text-xs font-semibold tracking-[0.02em] text-amber-300">Sync blocked</p>
-            <h2 id="sync-blocked" class="mt-2 text-xl font-semibold">Complete every album</h2>
-            <p class="mt-2 text-sm text-ef-muted">These albums are missing Spotify tracks. Add those tracks to the
-                catalogue before syncing.</p>
+            <p class="text-xs font-semibold tracking-[0.16em] text-amber-300 uppercase">Sync blocked</p>
+            <h2 id="sync-blocked" class="mt-2 text-xl font-semibold">Complete every album first</h2>
+            <p class="mt-2 text-sm text-ef-muted">Spotify tracks are missing from the albums below. Add the missing
+                tracks to the catalogue before syncing this playlist.</p>
             <div class="mt-3 flex justify-end">
                 <form method="POST"
                     action="{{ route('album-playlists.incomplete-albums.destroy', $albumPlaylist, false) }}"
@@ -113,7 +114,7 @@
     @endif
 
     <section class="border border-ef-line bg-ef-surface p-5 sm:p-6" aria-labelledby="album-order">
-        <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Playlist Contents</p>
+        <p class="text-xs font-semibold tracking-[0.16em] text-ef-accent-strong uppercase">Playlist Contents</p>
         <h2 id="album-order" class="mt-2 text-2xl font-semibold">Albums in Sync Order</h2>
         <ol class="mt-4 divide-y divide-ef-line">
             @foreach ($preview['albums'] as $index => $album)
@@ -136,7 +137,7 @@
                         @endif
                     </div>
                     <div class="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-            @foreach (['up' => 'Move Up', 'down' => 'Move Down'] as $direction => $label)
+                        @foreach (['up' => 'Move up', 'down' => 'Move down'] as $direction => $label)
                             @if (($direction === 'up' && !$isFirst) || ($direction === 'down' && !$isLast))
                                 <form method="POST"
                                     action="{{ route('album-playlists.albums.move', [$albumPlaylist, $album['album_id']], false) }}">
@@ -163,8 +164,8 @@
         <section class="border border-ef-accent-line bg-ef-surface p-5 sm:p-6" aria-labelledby="albums-to-add">
             <h2 id="albums-to-add" class="text-xl font-semibold">Albums to Add <span
                     class="text-ef-accent-soft">({{ count($preview['add_albums']) }})</span></h2>
-            <p class="mt-2 text-sm text-ef-muted">Sync will add {{ count($preview['add_tracks']) }} tracks from these
-                albums.</p>
+            <p class="mt-2 text-sm text-ef-muted">These albums will contribute {{ count($preview['add_tracks']) }} tracks
+                after you confirm the sync.</p>
             @if ($preview['add_albums'] !== [])
                 <ol class="mt-4 max-h-[32rem] divide-y divide-ef-line overflow-y-auto">
                     @foreach ($preview['add_albums'] as $album)

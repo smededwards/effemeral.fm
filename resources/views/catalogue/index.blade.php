@@ -2,7 +2,7 @@
 
 @section('content')
     <header>
-        <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Catalogue / 05</p>
+        <p class="text-xs font-semibold tracking-[0.24em] text-ef-accent-strong uppercase">Catalogue / 05</p>
         <h1 class="mt-3 text-4xl font-semibold">Catalogue</h1>
         <p class="mt-3 max-w-2xl text-ef-muted">Choose a canonical artist or album to use as the starting point for
             discovery.</p>
@@ -16,7 +16,7 @@
         <div class="mt-3 flex flex-col gap-3 sm:flex-row">
             <input id="catalogue-search" class="block w-full rounded-md border-ef-line bg-ef-canvas text-ef-text"
                 type="search" name="q" value="{{ $search }}" placeholder="Search by artist or album" autofocus>
-            <button class="ef-button ef-button--primary ef-button--sm" type="submit">Search</button>
+            <button class="ef-button ef-button--primary" type="submit">Search</button>
         </div>
     </form>
 
@@ -85,7 +85,7 @@
                 <span>Include completed alongside other results</span>
             </label>
             <div class="sm:col-span-2 lg:col-span-3">
-                <button class="ef-button ef-button--primary ef-button--sm" type="submit">Apply Filters</button>
+                <button class="ef-button ef-button--primary" type="submit">Apply Filters</button>
             </div>
         </form>
     </section>
@@ -94,14 +94,14 @@
         <section class="rounded-xl border border-ef-line bg-ef-surface p-6" aria-labelledby="filtered-albums-heading">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-ef-line pb-4">
                 <div>
-                    <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Canonical catalogue
+                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Canonical catalogue
                     </p>
                     <h2 id="filtered-albums-heading" class="mt-2 text-2xl font-semibold">Matching albums</h2>
                 </div>
                 <div class="flex items-center gap-4">
                     <span class="text-sm text-ef-muted">{{ number_format($filteredAlbums->total()) }} matches</span>
-                        <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
-                            href="{{ route('catalogue.index', $search === '' ? [] : ['q' => $search], false) }}">{{ 'Clear Filters' }}</a>
+                    <a class="text-sm font-semibold text-ef-accent-strong hover:underline"
+                        href="{{ route('catalogue.index', $search === '' ? [] : ['q' => $search], false) }}">{{ 'Clear Filters' }}</a>
                 </div>
             </div>
             @if ($filteredAlbums->isNotEmpty())
@@ -152,15 +152,14 @@
                                         class="mt-1 block text-sm text-ef-muted">{{ $album->artists->flatMap->acceptedGenres->pluck('name')->unique()->implode(', ') ?: 'No genres recorded' }}
                                         · {{ $album->completion_summary }}</span>
                                     <span
-                                        class="mt-1 block text-xs font-semibold text-ef-accent-strong">{{ $album->completion_status }}</span>
+                                        class="mt-1 block text-xs font-semibold text-ef-accent-strong uppercase">{{ $album->completion_status }}</span>
                                 </label>
                                 <a class="self-center text-sm font-semibold text-ef-accent-strong hover:underline"
                                     href="{{ route('albums.show', $album, false) }}">View album</a>
                             </li>
                         @endforeach
                     </ul>
-                    <button class="ef-button ef-button--primary ef-button--sm mt-5" type="submit">Add Selected
-                        Albums</button>
+                    <button class="ef-button ef-button--primary mt-5" type="submit">Add Selected Albums</button>
                     <div class="mt-5">{{ $filteredAlbums->links() }}</div>
                 </form>
             @else
@@ -173,7 +172,7 @@
     @if ($selectedArtist)
         <section class="rounded-xl border border-ef-accent-line bg-ef-accent-wash/30 p-6"
             aria-labelledby="selected-artist-heading">
-            <p class="text-xs tracking-[0.04em] text-ef-accent-strong">Selected artist</p>
+            <p class="text-xs tracking-[0.2em] text-ef-accent-strong uppercase">Selected artist</p>
             <h2 id="selected-artist-heading" class="mt-2 text-2xl font-semibold">{{ $selectedArtist->name }}</h2>
             <p class="mt-2 text-sm text-ef-muted">{{ $selectedArtist->albums->count() }} canonical albums</p>
             @if ($selectedArtist->albums->isNotEmpty())
@@ -214,8 +213,7 @@
                     </label>
                     <x-recommendation-listening-dial id="artist-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
-                <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Generate
-                    Suggestions</button>
+                <button class="ef-button ef-button--primary mt-4" type="submit">Generate Suggestions</button>
             </form>
             <form class="mt-4" method="POST" action="{{ route('catalogue.discography', [], false) }}">
                 @csrf
@@ -224,7 +222,7 @@
                     <input class="mt-1" type="checkbox" name="include_non_albums" value="1">
                     <span>Include singles and other non-album releases</span>
                 </label>
-                <button class="ef-button ef-button--default ef-button--sm" type="submit">Generate Discography Draft</button>
+                <button class="ef-button ef-button--default" type="submit">Generate Discography Draft</button>
             </form>
         </section>
     @endif
@@ -232,7 +230,7 @@
     @if ($selectedAlbum)
         <section class="rounded-xl border border-ef-accent-line bg-ef-accent-wash/30 p-6"
             aria-labelledby="selected-album-heading">
-            <p class="text-xs tracking-[0.04em] text-ef-accent-strong">Selected album</p>
+            <p class="text-xs tracking-[0.2em] text-ef-accent-strong uppercase">Selected album</p>
             <h2 id="selected-album-heading" class="mt-2 text-2xl font-semibold">{{ $selectedAlbum->displayTitle() }}</h2>
             <p class="mt-2 flex flex-wrap gap-x-2 text-ef-muted">
                 @forelse ($selectedAlbum->artists as $artist)
@@ -273,8 +271,7 @@
                     </label>
                     <x-recommendation-listening-dial id="album-listening-window" :windows="$recommendationListeningWindows" />
                 </div>
-                <button class="ef-button ef-button--primary ef-button--sm mt-4" type="submit">Generate
-                    Suggestions</button>
+                <button class="ef-button ef-button--primary mt-4" type="submit">Generate Suggestions</button>
             </form>
         </section>
     @endif
@@ -326,7 +323,7 @@
         <section class="rounded-xl border border-ef-line bg-ef-surface p-6 sm:p-8" aria-labelledby="catalogue-artists">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-ef-line pb-5">
                 <div>
-                    <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Your Catalogue</p>
+                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Your Catalogue</p>
                     <h2 id="catalogue-artists" class="mt-2 text-2xl font-semibold">Artists</h2>
                 </div>
                 <div class="flex flex-wrap items-end gap-3">

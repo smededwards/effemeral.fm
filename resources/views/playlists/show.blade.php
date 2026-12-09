@@ -7,7 +7,7 @@
                 ['label' => 'Playlists', 'url' => route('playlists.index', [], false)],
                 ['label' => $albumPlaylist->name],
             ]" />
-            <p class="mt-5 text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Effemeral Playlist</p>
+            <p class="mt-5 text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Effemeral Playlist</p>
             <div class="mt-2" data-playlist-name-editor>
                 <h1 class="text-4xl font-semibold leading-tight tracking-[-0.04em]" data-playlist-name-display>
                     {{ $albumPlaylist->name }}</h1>
@@ -39,17 +39,18 @@
         <div class="flex flex-wrap items-center gap-4 sm:justify-end">
             <form method="POST" action="{{ route('album-playlists.pin', $albumPlaylist, false) }}">
                 @csrf
-                <button class="ef-button ef-button--link ef-button--sm" type="submit">
+                <button class="ef-button ef-button--ghost ef-button--sm" type="submit">
                     {{ $albumPlaylist->is_pinned ? 'Unpin' : 'Pin' }}
                 </button>
             </form>
             <form method="POST" action="{{ route('album-playlists.archive', $albumPlaylist, false) }}">
                 @csrf
-                <button class="ef-button ef-button--link ef-button--sm" type="submit">
+                <button class="ef-button ef-button--ghost ef-button--sm" type="submit">
                     {{ $albumPlaylist->archived_at ? 'Restore' : 'Archive' }}
                 </button>
             </form>
-            <button class="ef-button ef-button--link ef-button--sm" type="button" data-playlist-name-edit>Edit Name</button>
+            <button class="ef-button ef-button--ghost ef-button--sm" type="button" data-playlist-name-edit>Edit
+                Name</button>
             @if ($albumPlaylist->spotify_playlist_url)
                 <a class="font-semibold text-ef-accent-strong hover:underline"
                     href="{{ $albumPlaylist->spotify_playlist_url }}" target="_blank" rel="noreferrer">Open in Spotify</a>
@@ -72,21 +73,22 @@
 
     <section class="ef-card p-5 sm:p-6" aria-labelledby="playlist-workflow">
         <header class="border-b border-ef-line pb-5">
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Playlist</p>
-            <h2 id="playlist-workflow" class="mt-2 text-2xl font-semibold">Build playlist</h2>
-            <p class="mt-2 text-sm text-ef-muted">Add albums, set the order, and review the Spotify changes.</p>
+            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Playlist Workflow</p>
+            <h2 id="playlist-workflow" class="mt-2 text-2xl font-semibold">Build This Playlist</h2>
+            <p class="mt-2 text-sm text-ef-muted">Add albums, review the order, then prepare the Spotify sync.</p>
         </header>
 
         <section class="mt-5 border border-ef-accent-line bg-ef-accent-wash/20 p-4" aria-labelledby="related-albums">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Related albums</p>
+                    <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Discovery</p>
                     <h3 id="related-albums" class="mt-2 text-xl font-semibold">Find related albums</h3>
                     @if ($albumPlaylist->albums->isNotEmpty())
-                        <p class="mt-2 text-sm text-ef-muted">Find related albums using this playlist’s artists, styles,
-                            release years, and Spotify availability.</p>
+                        <p class="mt-2 text-sm text-ef-muted">Use this playlist’s artists, styles, release years, and
+                            Spotify availability to suggest albums for review.</p>
                     @else
-                        <p class="mt-2 text-sm text-ef-muted">Add an album first to find related albums.</p>
+                        <p class="mt-2 text-sm text-ef-muted">Add an album first so Effemeral has context for related
+                            suggestions.</p>
                     @endif
                 </div>
                 @if ($albumPlaylist->albums->isNotEmpty())
@@ -94,7 +96,8 @@
                         action="{{ route('album-playlists.discover', $albumPlaylist, false) }}">
                         @csrf
                         <x-recommendation-listening-dial id="playlist-listening-window" :windows="$recommendationListeningWindows" />
-                        <button class="ef-button ef-button--primary" type="submit">Suggest Related Albums</button>
+                        <button class="ef-button ef-button--primary ef-button--sm" type="submit">Suggest Related
+                            Albums</button>
                     </form>
                 @endif
             </div>
@@ -102,7 +105,7 @@
 
         <div class="grid gap-8 pt-6 xl:grid-cols-2">
             <div aria-labelledby="add-albums">
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Catalogue</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Catalogue</p>
                 <h3 id="add-albums" class="mt-2 text-xl font-semibold">Add Full Albums</h3>
                 <form id="album-suggestion-search" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end" method="GET"
                     action="{{ route('album-playlists.show', $albumPlaylist, false) }}">
@@ -126,7 +129,7 @@
                 @if ($search !== '')
                     <div
                         class="mt-4 flex flex-col gap-2 border-b border-ef-line pb-3 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="text-xs font-semibold tracking-[0.02em] text-ef-accent-strong">
+                        <p class="text-xs font-semibold tracking-[0.14em] text-ef-accent-strong uppercase">
                             {{ $artistSearch ? 'Artist discography' : 'Related albums' }}
                         </p>
                     </div>
@@ -146,7 +149,7 @@
                                     Albums</button>
                             </div>
                             <p class="mt-3 text-xs text-ef-muted">Showing up to 50 results. Duplicate editions are grouped
-                                with the preferred release.</p>
+                                with the original preferred. Refine your search for more focused results.</p>
                             <ul class="divide-y divide-ef-line">
                                 @foreach ($albums as $album)
                                     <li class="flex items-start gap-3 py-4">
@@ -180,7 +183,8 @@
                                 action="{{ route('album-playlists.show', $albumPlaylist, false) }}">
                                 <input type="hidden" name="q" value="{{ $search }}">
                                 <input type="hidden" name="spotify" value="1">
-                                <button class="ef-button ef-button--default ef-button--sm" type="submit">Search Spotify</button>
+                                <button class="ef-button ef-button--default ef-button--sm" type="submit">Search
+                                    Spotify</button>
                             </form>
                             <p class="mt-2 text-xs text-ef-muted">Spotify is searched only when the Effemeral catalogue
                                 has no matching album.</p>
@@ -189,8 +193,8 @@
 
                     @if ($spotifyAlbums->isNotEmpty())
                         <div class="mt-4 border border-ef-accent-line bg-ef-accent-wash/20 p-4">
-                            <p class="text-xs font-semibold tracking-[0.02em] text-ef-accent-strong">Spotify
-                                search</p>
+                            <p class="text-xs font-semibold tracking-[0.14em] text-ef-accent-strong uppercase">Spotify
+                                fallback</p>
                             <p class="mt-2 text-sm text-ef-muted">These albums were not found in Effemeral. Confirm the
                                 exact match before importing one into the catalogue.</p>
                             <ul class="mt-3 divide-y divide-ef-line">
@@ -210,7 +214,7 @@
                                             <input type="hidden" name="spotify_album_id"
                                                 value="{{ $spotifyAlbum['id'] }}">
                                             <button class="ef-button ef-button--primary ef-button--sm"
-                                                type="submit">{{ 'Import And Add' }}</button>
+                                                type="submit">Import And Add</button>
                                         </form>
                                     </li>
                                 @endforeach
@@ -226,8 +230,8 @@
                 aria-labelledby="spotify-sync">
                 <div class="flex flex-col gap-3 border-b border-ef-line pb-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Spotify</p>
-                        <h3 id="spotify-sync" class="mt-2 text-xl font-semibold">Spotify sync</h3>
+                        <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Spotify</p>
+                        <h3 id="spotify-sync" class="mt-2 text-xl font-semibold">Review and Sync</h3>
                         <p class="mt-2 text-sm text-ef-muted">Effemeral manages only the tracks it adds. Spotify playlist
                             tracks
                             outside that set stay in place.</p>
@@ -257,7 +261,8 @@
                                 data-confirm="Remove all albums from this playlist? The catalogue records will remain available.">
                                 @csrf
                                 @method('DELETE')
-                                <button class="ef-button ef-button--destructive ef-button--sm" type="submit">Remove All</button>
+                                <button class="ef-button ef-button--destructive ef-button--sm" type="submit">Remove
+                                    All</button>
                             </form>
                         </div>
                         <ul class="mt-3 divide-y divide-ef-line">
@@ -267,7 +272,7 @@
                                         href="{{ route('albums.show', $album, false) }}">{{ $album->displayTitle() }}</a>
                                     <div class="flex flex-wrap items-center gap-3">
                                         <a class="text-xs font-semibold text-ef-accent-strong hover:underline"
-                                            href="{{ route('albums.show', $album, false) }}">Review Album</a>
+                                            href="{{ route('albums.show', $album, false) }}">Review album</a>
                                         <form method="POST"
                                             action="{{ route('album-playlists.albums.destroy', [$albumPlaylist, $album], false) }}">
                                             @csrf
@@ -290,7 +295,7 @@
                             <form class="mt-3" method="POST"
                                 action="{{ route('album-playlists.spotify.recover', $albumPlaylist, false) }}">
                                 @csrf
-                                <button class="ef-button ef-button--warning ef-button--sm" type="submit">Reset Stale
+                                <button class="ef-button ef-button--default ef-button--sm" type="submit">Reset Stale
                                     Sync</button>
                             </form>
                         </div>
@@ -310,17 +315,12 @@
                                 · Private
                             @endif
                         </p>
-                        <div class="flex flex-wrap gap-3">
-                            <form method="POST"
-                                action="{{ route('album-playlists.spotify.preview', $albumPlaylist, false) }}">
-                                @csrf
-                                <input type="hidden" name="destination" value="linked">
-                                <button class="ef-button ef-button--primary" type="submit">Review Spotify Changes</button>
-                            </form>
-                            <a class="ef-button ef-button--default"
-                                href="{{ route('album-playlists.spotify.reconcile', $albumPlaylist, false) }}">Review
-                                Spotify Additions</a>
-                        </div>
+                        <form method="POST"
+                            action="{{ route('album-playlists.spotify.preview', $albumPlaylist, false) }}">
+                            @csrf
+                            <input type="hidden" name="destination" value="linked">
+                            <button class="ef-button ef-button--primary" type="submit">Review Spotify Changes</button>
+                        </form>
                     </div>
                     @if ($albumPlaylist->spotify_playlist_url)
                         <a class="mt-3 inline-block text-sm font-semibold text-ef-accent-strong hover:underline"
@@ -366,7 +366,7 @@
 
     <section class="border border-ef-line bg-ef-canvas p-5 sm:p-6" aria-labelledby="playlist-albums">
         <div class="border-b border-ef-line pb-4">
-            <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Album Order</p>
+            <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Album Order</p>
             <h2 id="playlist-albums" class="mt-2 text-2xl font-semibold">Albums in This Playlist</h2>
             <p class="mt-2 text-sm text-ef-muted">Drag albums to reorder them, or use the move buttons. Albums stay intact.
             </p>
@@ -406,7 +406,8 @@
                                 action="{{ route('album-playlists.albums.destroy', [$albumPlaylist, $album], false) }}">
                                 @csrf
                                 @method('DELETE')
-                                <button class="ef-button ef-button--destructive ef-button--sm" type="submit">Remove</button>
+                                <button class="ef-button ef-button--destructive ef-button--sm"
+                                    type="submit">Remove</button>
                             </form>
                         </div>
                     </li>

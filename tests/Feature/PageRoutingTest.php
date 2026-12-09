@@ -45,6 +45,7 @@ class PageRoutingTest extends TestCase
 
         $this->get(route('catalogue.index'))
             ->assertOk()
+            ->assertSee('text-ef-accent-strong uppercase', false)
             ->assertSee('Catalogue / 05');
 
         $this->get(route('dashboard'))

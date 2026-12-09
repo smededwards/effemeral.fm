@@ -3,7 +3,7 @@
 @section('content')
     <header class="border-b border-ef-line pb-8">
         <x-archive-breadcrumbs :items="[['label' => 'Catalogue', 'url' => route('catalogue.index', [], false)], ['label' => $artist->name]]" />
-        <p class="mt-5 text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Artist</p>
+        <p class="mt-5 text-xs font-semibold tracking-[0.2em] text-ef-accent-strong uppercase">Artist</p>
         <h1 class="mt-2 font-serif text-4xl font-semibold sm:text-5xl">{{ $artist->name }}</h1>
         <div class="archive-detail-meta mt-3">
             <span>{{ config('countries.' . $artist->country_code, 'Country not set') }}</span>
@@ -54,7 +54,8 @@
             @if ($artist->musicbrainz_mbid)
                 <form method="POST" action="{{ route('artists.musicbrainz-discography.store', $artist, false) }}">
                     @csrf
-                    <button class="ef-button ef-button--default ef-button--sm" type="submit">Refresh Album Metadata</button>
+                    <button class="ef-button ef-button--default ef-button--sm" type="submit">Refresh Album
+                        Metadata</button>
                 </form>
             @else
                 <p class="text-sm text-ef-muted">A MusicBrainz artist ID is needed before existing albums can be enriched.
@@ -93,9 +94,8 @@
                             action="{{ route('artists.genres.destroy', [$artist, $genre], false) }}">
                             @csrf
                             @method('DELETE')
-                            <button class="ef-button ef-button--destructive ef-button--icon" type="submit"
+                            <button class="px-2 text-ef-muted hover:text-red-300" type="submit"
                                 aria-label="Remove {{ $genre->name }}" title="Remove {{ $genre->name }}">×</button>
-                            </button>
                         </form>
                     </li>
                 @endforeach
@@ -108,7 +108,7 @@
     <section class="border border-ef-line bg-ef-canvas p-6 sm:p-8" aria-labelledby="artist-albums">
         <div class="flex flex-wrap items-end justify-between gap-3 border-b border-ef-line pb-5">
             <div>
-                <p class="text-xs font-semibold tracking-[0.04em] text-ef-accent-strong">Discography</p>
+                <p class="text-xs font-semibold tracking-[0.18em] text-ef-accent-strong uppercase">Discography</p>
                 <h2 id="artist-albums" class="mt-2 text-2xl font-semibold">Albums</h2>
             </div>
             <span class="text-sm text-ef-muted">{{ $artist->albums->count() }}
