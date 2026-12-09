@@ -56,7 +56,7 @@
         <form method="POST" action="{{ route('album-playlists.spotify.sync', $albumPlaylist, false) }}">
             @csrf
             <x-ui.button class="w-full sm:w-auto" variant="primary" type="submit"
-                @disabled(!$preview['sync_allowed'])>Confirm</x-ui.button>
+                :disabled="!$preview['sync_allowed']">Confirm</x-ui.button>
         </form>
     </div>
 
