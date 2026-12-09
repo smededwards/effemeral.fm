@@ -63,9 +63,8 @@
                         </div>
                         <form method="POST" action="{{ route('imports.spotify.playlists.retry', $playlist, false) }}">
                             @csrf
-                            <button
-                                class="ef-button ef-button--default ef-button--sm shrink-0"
-                                type="submit">Retry Playlist</button>
+                            <button class="ef-button ef-button--default ef-button--sm shrink-0" type="submit">Retry
+                                Playlist</button>
                         </form>
                     </li>
                 @endforeach
@@ -102,8 +101,7 @@
             </select>
             <button class="ef-button ef-button--primary" type="submit">Search</button>
             @if ($playlistSearch !== '')
-                <a class="ef-button ef-button--default"
-                    href="{{ route('spotify-playlists.index', [], false) }}">Clear</a>
+                <a class="ef-button ef-button--default" href="{{ route('spotify-playlists.index', [], false) }}">Clear</a>
             @endif
         </form>
         <ul class="mt-6 divide-y divide-ef-line">

@@ -33,8 +33,7 @@
                     @endforeach
                 </select>
             </label>
-            <button
-                class="ef-button ef-button--primary ef-button--sm" type="submit">Run Audit</button>
+            <button class="ef-button ef-button--primary ef-button--sm" type="submit">Run Audit</button>
         </div>
     </form>
 

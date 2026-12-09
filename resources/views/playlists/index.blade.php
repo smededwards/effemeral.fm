@@ -19,7 +19,8 @@
         </div>
         <form method="POST" action="{{ route('album-playlists.store', [], false) }}">
             @csrf
-            <button class="ef-button ef-button--primary" type="submit">Create Playlist <span aria-hidden="true">→</span></button>
+            <button class="ef-button ef-button--primary" type="submit">Create Playlist <span
+                    aria-hidden="true">→</span></button>
         </form>
     </section>
 

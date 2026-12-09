@@ -42,9 +42,12 @@
         <section class="border border-ef-line bg-ef-surface p-5" aria-labelledby="spotify-only-additions">
             <h2 id="spotify-only-additions" class="text-lg font-semibold">Spotify-only additions</h2>
             <p class="mt-2 text-sm text-ef-muted">
-                {{ $preview['unmanaged_count'] }} existing Spotify {{ $preview['unmanaged_count'] === 1 ? 'track was' : 'tracks were' }} added outside Effemeral. They will be kept in Spotify but are not added to this Effemeral playlist.
+                {{ $preview['unmanaged_count'] }} existing Spotify
+                {{ $preview['unmanaged_count'] === 1 ? 'track was' : 'tracks were' }} added outside Effemeral. They will be
+                kept in Spotify but are not added to this Effemeral playlist.
             </p>
-            <p class="mt-2 text-xs text-ef-muted">Add an album to Effemeral deliberately from the catalogue or its recommendation draft.</p>
+            <p class="mt-2 text-xs text-ef-muted">Add an album to Effemeral deliberately from the catalogue or its
+                recommendation draft.</p>
         </section>
     @endif
 
@@ -53,9 +56,8 @@
             href="{{ route('album-playlists.show', $albumPlaylist, false) }}">Cancel</a>
         <form method="POST" action="{{ route('album-playlists.spotify.sync', $albumPlaylist, false) }}">
             @csrf
-            <button
-                class="ef-button ef-button--primary w-full sm:w-auto"
-                type="submit" @disabled(!$preview['sync_allowed'])>Confirm</button>
+            <button class="ef-button ef-button--primary w-full sm:w-auto" type="submit"
+                @disabled(!$preview['sync_allowed'])>Confirm</button>
         </form>
     </div>
 
@@ -92,8 +94,7 @@
                     @foreach ($preview['incomplete_albums'] as $album)
                         <input type="hidden" name="album_ids[]" value="{{ $album['album_id'] }}">
                     @endforeach
-                    <button class="ef-button ef-button--destructive ef-button--sm"
-                        type="submit">Remove All</button>
+                    <button class="ef-button ef-button--destructive ef-button--sm" type="submit">Remove All</button>
                 </form>
             </div>
             <ul class="mt-4 divide-y divide-ef-line">
@@ -142,8 +143,7 @@
                                     action="{{ route('album-playlists.albums.move', [$albumPlaylist, $album['album_id']], false) }}">
                                     @csrf
                                     <input type="hidden" name="direction" value="{{ $direction }}">
-                                    <button
-                                        class="ef-button ef-button--default ef-button--sm"
+                                    <button class="ef-button ef-button--default ef-button--sm"
                                         type="submit">{{ $label }}</button>
                                 </form>
                             @endif
@@ -152,9 +152,7 @@
                             action="{{ route('album-playlists.albums.destroy', [$albumPlaylist, $album['album_id']], false) }}">
                             @csrf
                             @method('DELETE')
-                            <button
-                                class="ef-button ef-button--destructive ef-button--sm"
-                                type="submit">Remove</button>
+                            <button class="ef-button ef-button--destructive ef-button--sm" type="submit">Remove</button>
                         </form>
                     </div>
                 </li>
@@ -187,7 +185,8 @@
         <section class="border border-ef-line bg-ef-surface p-5 sm:p-6" aria-labelledby="tracks-to-remove">
             <h2 id="tracks-to-remove" class="text-xl font-semibold">Effemeral Tracks to Remove <span
                     class="text-ef-muted">({{ count($preview['remove_tracks']) }})</span></h2>
-            <p class="mt-2 text-xs text-ef-muted">Only tracks added by this Effemeral playlist are eligible for removal.</p>
+            <p class="mt-2 text-xs text-ef-muted">Only tracks added by this Effemeral playlist are eligible for removal.
+            </p>
             @if ($preview['remove_tracks'] !== [])
                 <ol class="mt-4 max-h-[32rem] divide-y divide-ef-line overflow-y-auto">
                     @foreach ($preview['remove_tracks'] as $track)

@@ -5,7 +5,8 @@
         <div>
             <p class="text-sm tracking-[0.3em] text-ef-accent-strong">Effemeral</p>
             <h1 class="mt-3 text-4xl font-semibold">Review Playlist Draft</h1>
-            <p class="mt-3 max-w-2xl text-ef-muted">These are new album suggestions for this playlist. Check the exact albums and Spotify tracks before syncing this draft.</p>
+            <p class="mt-3 max-w-2xl text-ef-muted">These are new album suggestions for this playlist. Check the exact albums
+                and Spotify tracks before syncing this draft.</p>
             <p class="mt-2 text-sm text-ef-accent-strong">
                 {{ 'Source: ' . ucfirst(str_replace('_', ' ', $recommendationRun->source)) }}</p>
         </div>
@@ -87,12 +88,12 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 id="effemeral-playlist-heading" class="text-xl font-medium">Effemeral playlist</h2>
-                    <p class="mt-1 text-sm text-ef-muted">Add the included suggestions to the playlist that generated this draft.</p>
+                    <p class="mt-1 text-sm text-ef-muted">Add the included suggestions to the playlist that generated this
+                        draft.</p>
                 </div>
                 <form method="POST" action="{{ route('recommendations.add-to-playlist', $recommendationRun, false) }}">
                     @csrf
-                    <button
-                        class="ef-button ef-button--primary" type="submit">Add Included Albums</button>
+                    <button class="ef-button ef-button--primary" type="submit">Add Included Albums</button>
                 </form>
             </div>
         </section>
@@ -105,8 +106,8 @@
             </p>
         </div>
         @if ($recommendationRun->spotify_playlist_url)
-            <a class="ef-button ef-button--primary mt-5"
-                href="{{ $recommendationRun->spotify_playlist_url }}" target="_blank" rel="noreferrer">Open Spotify
+            <a class="ef-button ef-button--primary mt-5" href="{{ $recommendationRun->spotify_playlist_url }}"
+                target="_blank" rel="noreferrer">Open Spotify
                 Playlist</a>
         @endif
         @if ($recommendationRun->status !== 'synced')
@@ -143,8 +144,7 @@
                     <input class="mt-1" type="checkbox" name="confirmed" value="1" required>
                     <span>I have reviewed the included albums and confirm this playlist should be updated.</span>
                 </label>
-                <button
-                    class="ef-button ef-button--primary w-fit" type="submit">Sync Included Albums</button>
+                <button class="ef-button ef-button--primary w-fit" type="submit">Sync Included Albums</button>
             </form>
         @endif
     </section>

@@ -19,8 +19,7 @@
                 type="search" name="library_search" value="{{ $librarySearch }}" placeholder="Search albums or artists">
             <button class="ef-button ef-button--primary" type="submit">Search Library</button>
             @if ($librarySearch !== '')
-                <a class="ef-button ef-button--default"
-                    href="{{ route('library.index', [], false) }}">Clear</a>
+                <a class="ef-button ef-button--default" href="{{ route('library.index', [], false) }}">Clear</a>
             @endif
         </form>
     </div>

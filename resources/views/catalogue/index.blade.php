@@ -85,7 +85,7 @@
                 <span>Include completed alongside other results</span>
             </label>
             <div class="sm:col-span-2 lg:col-span-3">
-                    <button class="ef-button ef-button--primary" type="submit">Apply Filters</button>
+                <button class="ef-button ef-button--primary" type="submit">Apply Filters</button>
             </div>
         </form>
     </section>
@@ -159,8 +159,7 @@
                             </li>
                         @endforeach
                     </ul>
-                    <button class="ef-button ef-button--primary mt-5"
-                        type="submit">Add Selected Albums</button>
+                    <button class="ef-button ef-button--primary mt-5" type="submit">Add Selected Albums</button>
                     <div class="mt-5">{{ $filteredAlbums->links() }}</div>
                 </form>
             @else
