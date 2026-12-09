@@ -32,16 +32,41 @@
     </head>
 
     <body class="min-h-screen bg-ef-canvas text-ef-text antialiased">
-        <div class="archive-app-shell min-h-screen border-t-2 border-ef-accent">
+        <div class="archive-app-shell min-h-screen border-t-2 border-ef-accent" data-sidebar>
             <a class="sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:not-sr-only focus:bg-ef-accent focus:px-4 focus:py-3 focus:text-ef-accent-ink"
                 href="#main-content">Skip to Main Content</a>
-            <header class="archive-sidebar" data-sidebar>
-                <button class="archive-sidebar-toggle ef-button ef-button--default ef-button--sm" type="button"
-                    data-sidebar-toggle aria-expanded="false" aria-controls="archive-sidebar-panel">
-                    <span aria-hidden="true">☰</span>
-                    <span>Menu</span>
-                </button>
-                <div id="archive-sidebar-panel" class="archive-sidebar-inner" data-sidebar-panel>
+            @php
+                $primaryNavigation = [
+                    [
+                        'route' => 'playlists.index',
+                        'active' => ['playlists.*', 'album-playlists.*'],
+                        'label' => 'Playlists',
+                    ],
+                    [
+                        'route' => 'catalogue.index',
+                        'active' => ['catalogue.*', 'artists.show', 'albums.show', 'genres.show'],
+                        'label' => 'Explore',
+                    ],
+                    ['route' => 'listening.index', 'active' => ['listening.*'], 'label' => 'Listening'],
+                    ['route' => 'library.index', 'active' => ['library.*'], 'label' => 'Library'],
+                    ['route' => 'settings.index', 'active' => ['settings.*'], 'label' => 'Settings'],
+                ];
+                $secondaryNavigation = [
+                    [
+                        'route' => 'recommendations.index',
+                        'active' => ['recommendations.*'],
+                        'label' => 'To Complete',
+                    ],
+                    [
+                        'route' => 'spotify-playlists.index',
+                        'active' => ['spotify-playlists.*'],
+                        'label' => 'Spotify Archive',
+                    ],
+                    ['route' => 'imports.index', 'active' => ['imports.*'], 'label' => 'Sources'],
+                ];
+            @endphp
+            <header class="archive-sidebar">
+                <div class="archive-sidebar-header">
                     <a class="flex w-fit shrink-0 items-center gap-3" href="{{ route('dashboard', [], false) }}">
                         <span
                             class="archive-mark inline-flex h-12 w-12 items-center justify-center border font-serif text-3xl leading-none text-ef-accent-strong"
@@ -53,37 +78,6 @@
                                 archive</span>
                         </span>
                     </a>
-                    @php
-                        $primaryNavigation = [
-                            ['route' => 'dashboard', 'active' => ['dashboard'], 'label' => 'Home'],
-                            [
-                                'route' => 'playlists.index',
-                                'active' => ['playlists.*', 'album-playlists.*'],
-                                'label' => 'Playlists',
-                            ],
-                            [
-                                'route' => 'catalogue.index',
-                                'active' => ['catalogue.*', 'artists.show', 'albums.show', 'genres.show'],
-                                'label' => 'Explore',
-                            ],
-                            ['route' => 'listening.index', 'active' => ['listening.*'], 'label' => 'Listening'],
-                        ];
-                        $secondaryNavigation = [
-                            ['route' => 'library.index', 'active' => ['library.*'], 'label' => 'Library'],
-                            [
-                                'route' => 'recommendations.index',
-                                'active' => ['recommendations.*'],
-                                'label' => 'To Complete',
-                            ],
-                            [
-                                'route' => 'spotify-playlists.index',
-                                'active' => ['spotify-playlists.*'],
-                                'label' => 'Spotify Archive',
-                            ],
-                            ['route' => 'imports.index', 'active' => ['imports.*'], 'label' => 'Sources'],
-                            ['route' => 'settings.index', 'active' => ['settings.*'], 'label' => 'Settings'],
-                        ];
-                    @endphp
                     <nav class="archive-navigation w-full lg:w-auto" aria-label="Main Navigation">
                         <ul
                             class="grid grid-cols-2 gap-px border border-ef-line bg-ef-line sm:grid-cols-4 lg:flex lg:flex-wrap lg:justify-end">
@@ -97,26 +91,33 @@
                             @endforeach
                         </ul>
                     </nav>
-                    <div class="archive-sidebar-secondary">
-                        <p class="archive-nav-label">More</p>
-                        <nav class="archive-support-navigation border-t border-ef-line pt-3 lg:border-t-0 lg:pt-0"
-                            aria-label="Supporting Navigation">
-                            <ul class="grid gap-px border border-ef-line bg-ef-line text-sm font-semibold">
-                                @foreach ($secondaryNavigation as $item)
-                                    @php($isActive = request()->routeIs(...$item['active']))
-                                    <li>
-                                        <a class="{{ $isActive ? 'text-ef-accent-strong' : 'text-ef-muted hover:text-ef-text' }}"
-                                            href="{{ route($item['route'], [], false) }}"
-                                            @if ($isActive) aria-current="page" @endif>{{ $item['label'] }}</a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </nav>
-                    </div>
+                    <button class="archive-sidebar-toggle ef-button ef-button--default ef-button--sm" type="button"
+                        data-sidebar-toggle aria-expanded="false" aria-controls="archive-sidebar-panel">
+                        <span aria-hidden="true">☰</span>
+                        <span>Menu</span>
+                    </button>
                 </div>
-                <button class="archive-sidebar-backdrop" type="button" data-sidebar-close tabindex="-1"
-                    aria-label="Close menu"></button>
             </header>
+
+            <footer id="archive-sidebar-panel" class="archive-sidebar-inner" data-sidebar-panel>
+                <button class="archive-sidebar-close ef-button ef-button--default ef-button--sm" type="button"
+                    data-sidebar-close aria-label="Close Menu">Close Menu</button>
+                <div class="archive-sidebar-secondary">
+                    <nav class="archive-support-navigation" aria-label="Supporting Navigation">
+                        <ul class="text-sm font-semibold">
+                            @foreach ($secondaryNavigation as $item)
+                                @php($isActive = request()->routeIs(...$item['active']))
+                                <li>
+                                    <a class="{{ $isActive ? 'text-ef-accent-strong' : 'text-ef-muted hover:text-ef-text' }}"
+                                        href="{{ route($item['route'], [], false) }}"
+                                        @if ($isActive) aria-current="page" @endif>{{ $item['label'] }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </nav>
+                </div>
+            </footer>
+            <button class="archive-sidebar-backdrop" type="button" tabindex="-1" aria-label="Close Menu"></button>
 
             <main id="main-content" class="archive-workspace page-enter" tabindex="-1">
                 @if (session('success'))

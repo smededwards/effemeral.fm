@@ -1,43 +1,54 @@
 @layer components {
     .archive-app-shell {
         display: grid;
-        grid-template-columns: 15rem minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
         min-height: 100vh;
     }
 
     .archive-sidebar {
-        border-right: 1px solid var(--ef-line);
+        grid-column: 1 / -1;
+        grid-row: 1;
+        border-bottom: 1px solid var(--ef-line);
         background: var(--ef-surface);
-        padding: 1.5rem 1rem;
+        padding: 1rem 1.5rem;
+    }
+
+    .archive-sidebar-header {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        justify-content: space-between;
+        max-width: 96rem;
+        margin: 0 auto;
     }
 
     .archive-sidebar-inner {
-        position: sticky;
-        top: 1.5rem;
+        grid-column: 1;
+        grid-row: 3;
         display: flex;
         flex-direction: column;
         gap: 2.5rem;
-        min-height: calc(100vh - 3rem);
+        min-height: 0;
+        border-top: 1px solid var(--ef-line);
+        background: var(--ef-surface);
+        padding: 1.5rem 1rem;
     }
 
     .archive-sidebar .archive-wordmark {
         font-size: 0.8125rem;
     }
 
-    .archive-sidebar .archive-support-navigation {
-        border-top: 1px solid var(--ef-line);
-        padding-top: 1.5rem;
-    }
-
     .archive-sidebar .archive-navigation ul {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        flex-wrap: wrap;
         gap: 0.25rem;
         border: 1px solid var(--ef-line);
         background: var(--ef-line);
     }
 
-    .archive-sidebar .archive-support-navigation ul {
+    .archive-support-navigation ul {
         display: grid;
         gap: 1px;
         border: 1px solid var(--ef-line);
@@ -53,7 +64,7 @@
         padding: 0.6rem 0.75rem;
         color: var(--ef-muted);
         font-size: 0.8125rem;
-        text-transform: none;
+        text-transform: uppercase;
     }
 
     .archive-sidebar .archive-navigation a:hover,
@@ -63,7 +74,7 @@
         color: var(--ef-text);
     }
 
-    .archive-sidebar .archive-support-navigation a {
+    .archive-support-navigation a {
         display: flex;
         min-height: 2.5rem;
         align-items: center;
@@ -71,37 +82,64 @@
         background: var(--ef-surface);
         padding: 0.6rem 0.75rem;
         text-align: left;
+        font-family: 'Noto Sans', sans-serif;
+        font-weight: 600;
         text-transform: none;
     }
 
-    .archive-sidebar .archive-support-navigation a:hover,
-    .archive-sidebar .archive-support-navigation a[aria-current='page'] {
+    .archive-support-navigation a:hover,
+    .archive-support-navigation a[aria-current='page'] {
         border-left-color: var(--ef-accent);
         background: var(--ef-accent-wash);
         color: var(--ef-text);
     }
 
-    .archive-nav-label {
-        color: var(--ef-muted);
-        font-size: 0.6875rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
+    .archive-sidebar-close {
+        display: none;
     }
 
     .archive-sidebar-secondary {
         display: flex;
         flex-direction: column;
-        align-items: stretch;
+        align-items: flex-end;
         gap: 0.75rem;
-        margin-top: auto;
-        width: 100%;
-        text-align: left;
+        width: min(96rem, 100%);
+        margin: 0 auto;
+        text-align: right;
     }
 
-    .archive-sidebar .archive-support-navigation,
-    .archive-sidebar .archive-support-navigation ul,
-    .archive-sidebar .archive-support-navigation a {
-        width: 100%;
+    .archive-support-navigation,
+    .archive-support-navigation ul,
+    .archive-support-navigation a {
+        width: auto;
+    }
+
+    .archive-support-navigation ul {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        gap: 0.25rem 1.25rem;
+        border: 0;
+        background: transparent;
+        white-space: nowrap;
+    }
+
+    .archive-support-navigation li {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .archive-support-navigation li + li::before {
+        color: var(--ef-line);
+        content: '/';
+    }
+
+    .archive-support-navigation a {
+        min-height: auto;
+        border-left: 0;
+        background: transparent;
+        padding: 0.25rem 0;
     }
 
     .archive-breadcrumbs {
@@ -191,6 +229,8 @@
     }
 
     .archive-workspace {
+        grid-column: 1;
+        grid-row: 2;
         min-width: 0;
         width: 100%;
         max-width: 96rem;

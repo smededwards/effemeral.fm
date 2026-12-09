@@ -32,7 +32,7 @@ The model is deliberately additive. Existing imported data is not removed by the
 
 The application runs in Docker with MySQL, Redis, a queue worker, and the shared Traefik proxy used by the other local projects.
 
-The local URL is https://app.effemeral.local.
+The local URL is <https://app.effemeral.local>.
 
 Start the shared proxy once:
 
