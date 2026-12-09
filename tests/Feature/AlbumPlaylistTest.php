@@ -91,7 +91,7 @@ class AlbumPlaylistTest extends TestCase
         $this->get(route('playlists.index'))
             ->assertOk()
             ->assertSee('Create an album playlist')
-            ->assertSee('Create playlist')
+            ->assertSee('Create Playlist')
             ->assertSee('Search by playlist name')
             ->assertSee('Browse Spotify archive')
             ->assertSee('Your library');
@@ -401,7 +401,7 @@ class AlbumPlaylistTest extends TestCase
             ->assertOk()
             ->assertSee('Spotify fallback')
             ->assertSee('Missing album')
-            ->assertSee('Import and add');
+            ->assertSee('Import And Add');
     }
 
     public function test_confirmed_spotify_album_is_imported_and_added_to_the_playlist(): void
@@ -461,7 +461,7 @@ class AlbumPlaylistTest extends TestCase
         $this->get(route('album-playlists.show', $playlist))
             ->assertOk()
             ->assertSee('Missing Spotify tracks')
-            ->assertSee('Review album')
+            ->assertSee('Review Album')
             ->assertSee(route('albums.show', $album, false), false)
             ->assertSee(route('album-playlists.albums.destroy', [$playlist, $album], false), false);
     }

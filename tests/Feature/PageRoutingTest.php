@@ -13,7 +13,7 @@ class PageRoutingTest extends TestCase
     {
         $this->get(route('imports.index'))
             ->assertOk()
-            ->assertSee('Queue full import')
+            ->assertSee('Queue Full Import')
             ->assertSee(route('imports.lastfm', [], false), false);
 
         $this->get(route('library.index'))
@@ -24,14 +24,14 @@ class PageRoutingTest extends TestCase
         $this->get(route('playlists.index'))
             ->assertOk()
             ->assertSee('Effemeral Playlists')
-            ->assertSee('Create playlist')
+            ->assertSee('Create Playlist')
             ->assertSee(route('spotify-playlists.index', [], false), false)
             ->assertDontSee('Import All Playlists');
 
         $this->get(route('spotify-playlists.index'))
             ->assertOk()
             ->assertSee('Spotify Playlist Archive')
-            ->assertSee('Import Spotify playlists');
+            ->assertSee('Import Spotify Playlists');
 
         $this->get(route('listening.index'))
             ->assertOk()
