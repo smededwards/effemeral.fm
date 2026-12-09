@@ -7,10 +7,11 @@ const initialiseSidebar = () => {
     const sidebar = document.querySelector('[data-sidebar]');
     const toggle = sidebar?.querySelector('[data-sidebar-toggle]');
     const panel = sidebar?.querySelector('[data-sidebar-panel]');
-    const closeButton = sidebar?.querySelector('[data-sidebar-close]');
+    const closeButtons = sidebar?.querySelectorAll('[data-sidebar-close]');
+    const backdrop = sidebar?.querySelector('.archive-sidebar-backdrop');
     const mobileQuery = window.matchMedia('(max-width: 39.999rem)');
 
-    if (!sidebar || !toggle || !panel || !closeButton) {
+    if (!sidebar || !toggle || !panel || !backdrop || !closeButtons?.length) {
         return;
     }
 
@@ -21,11 +22,13 @@ const initialiseSidebar = () => {
         toggle.setAttribute('aria-expanded', String(open));
         panel.setAttribute('aria-hidden', String(mobileQuery.matches && !open));
         panel.inert = mobileQuery.matches && !open;
-        closeButton.tabIndex = open ? 0 : -1;
+        closeButtons.forEach((button) => {
+            button.tabIndex = open ? 0 : -1;
+        });
         document.body.style.overflow = open ? 'hidden' : '';
 
         if (open) {
-            panel.querySelector('a')?.focus();
+            panel.querySelector('[data-sidebar-close], a')?.focus();
         } else if (restoreFocus && mobileQuery.matches) {
             toggle.focus();
         }
@@ -44,7 +47,11 @@ const initialiseSidebar = () => {
         setOpen(sidebar.dataset.sidebarOpen !== 'true');
     });
 
-    closeButton.addEventListener('click', () => setOpen(false));
+    closeButtons.forEach((button) => {
+        button.addEventListener('click', () => setOpen(false));
+    });
+
+    backdrop.addEventListener('click', () => setOpen(false));
 
     panel.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => setOpen(false));

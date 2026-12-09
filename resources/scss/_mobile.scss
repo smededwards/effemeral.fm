@@ -18,14 +18,14 @@
     .archive-sidebar-inner {
         position: fixed;
         z-index: 50;
-        inset: 0 auto 0 0;
+        inset: 0;
         display: flex;
         visibility: hidden;
-        width: min(18rem, calc(100vw - 2rem));
+        width: 100%;
         min-height: 100dvh;
         overflow-y: auto;
-        transform: translateX(-100%);
-        border-right: 1px solid var(--ef-line);
+        transform: translateY(-100%);
+        border: 0;
         background: var(--ef-surface);
         box-shadow: var(--ef-shadow);
         opacity: 0;
@@ -33,10 +33,15 @@
         transition: transform 180ms ease, opacity 180ms ease, visibility 180ms ease;
     }
 
-    .archive-sidebar[data-sidebar-open='true'] .archive-sidebar-inner {
+    .archive-app-shell[data-sidebar-open='true'] .archive-sidebar-inner {
         visibility: visible;
-        transform: translateX(0);
+        transform: translateY(0);
         opacity: 1;
+    }
+
+    .archive-sidebar-close {
+        display: inline-flex;
+        align-self: flex-start;
     }
 
     .archive-sidebar-backdrop {
@@ -52,14 +57,14 @@
         transition: opacity 180ms ease, visibility 180ms ease;
     }
 
-    .archive-sidebar[data-sidebar-open='true'] .archive-sidebar-backdrop {
+    .archive-app-shell[data-sidebar-open='true'] .archive-sidebar-backdrop {
         visibility: visible;
         opacity: 1;
         pointer-events: auto;
     }
 
     .archive-sidebar .archive-navigation ul,
-    .archive-sidebar .archive-support-navigation ul {
+    .archive-support-navigation ul {
         flex-direction: column;
         align-items: stretch;
         gap: 0.25rem;
@@ -67,13 +72,14 @@
     }
 
     .archive-sidebar .archive-navigation a,
-    .archive-sidebar .archive-support-navigation a {
+    .archive-support-navigation a {
         width: 100%;
         justify-content: flex-start;
         border-left: 2px solid transparent;
         border-bottom: 0;
         padding-inline: 0.75rem;
         text-align: left;
+        text-transform: uppercase;
     }
 
     .archive-sidebar .archive-navigation a[aria-current='page'] {
@@ -81,13 +87,39 @@
         border-bottom-color: transparent;
     }
 
-    .archive-sidebar .archive-support-navigation {
-        border-top: 1px solid var(--ef-line);
-        padding-top: 1rem;
+    .archive-support-navigation {
+        width: 100%;
+    }
+
+    .archive-support-navigation ul {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.75rem;
+        border: 0;
+        background: transparent;
+    }
+
+    .archive-support-navigation li {
+        gap: 0.5rem;
+    }
+
+    .archive-support-navigation a {
+        width: auto;
+        min-height: auto;
+        border-left: 0;
+        background: transparent;
+        padding: 0.25rem 0;
+        text-transform: none;
     }
 
     .archive-sidebar-secondary {
+        width: 100%;
         margin-top: auto;
+        align-items: flex-end;
+        text-align: right;
     }
 }
 

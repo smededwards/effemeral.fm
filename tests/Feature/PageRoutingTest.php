@@ -51,16 +51,28 @@ class PageRoutingTest extends TestCase
         $this->get(route('dashboard'))
             ->assertOk()
             ->assertSee('aria-hidden="true">♪</span>', false)
-            ->assertSee('>Home</a>', false)
             ->assertSee('>Playlists</a>', false)
             ->assertSee('>Explore</a>', false)
             ->assertSee('>Listening</a>', false)
+            ->assertSee('>Library</a>', false)
+            ->assertSee('>Settings</a>', false)
+            ->assertSeeInOrder([
+                'aria-label="Main Navigation"',
+                '>Playlists</a>',
+                '>Explore</a>',
+                '>Listening</a>',
+                '>Library</a>',
+                '>Settings</a>',
+                'aria-label="Supporting Navigation"',
+                '>To Complete</a>',
+            ], false)
             ->assertSee('>Spotify Archive</a>', false)
             ->assertSee('>Sources</a>', false)
-            ->assertSee('>Settings</a>', false)
             ->assertSee('data-sidebar-toggle', false)
             ->assertSee('aria-controls="archive-sidebar-panel"', false)
             ->assertSee('data-sidebar-panel', false)
+            ->assertSee('data-sidebar-close', false)
+            ->assertSee('>Close Menu</button>', false)
             ->assertSee('<link rel="manifest" href="/site.webmanifest">', false)
             ->assertSee('href="/favicon-32x32.png"', false);
 
