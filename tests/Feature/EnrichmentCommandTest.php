@@ -25,6 +25,23 @@ class EnrichmentCommandTest extends TestCase
     /**
      * Enrich only the missing Spotify tracks for an existing album.
      */
+    public function test_resuming_spotify_enrichment_keeps_the_artist_filter(): void
+    {
+        $artist = Artist::query()->create(['name' => 'Target', 'normalised_name' => 'target']);
+        $target = Album::query()->create(['title' => 'Target album', 'normalised_title' => 'target album', 'spotify_id' => 'target']);
+        $target->artists()->attach($artist);
+        Album::query()->create(['title' => 'Other album', 'normalised_title' => 'other album', 'spotify_id' => 'other']);
+        SpotifyAlbumEnrichmentRun::query()->create([
+            'scope' => 'all', 'artist_id' => $artist->id, 'status' => 'paused',
+            'requested_limit' => 10, 'pause_every' => 3, 'pause_seconds' => 0,
+        ]);
+
+        $this->assertSame(0, Artisan::call('albums:enrich-spotify', ['--resume' => true, '--dry-run' => true]));
+        $output = Artisan::output();
+        $this->assertStringContainsString('Listed 1 eligible albums.', $output);
+        $this->assertStringContainsString($target->id.' ', $output);
+    }
+
     public function test_spotify_album_enrichment_command_fills_missing_tracks(): void
     {
         config()->set('services.spotify.access_token', 'test-token');

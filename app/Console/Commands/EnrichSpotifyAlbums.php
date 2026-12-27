@@ -127,6 +127,7 @@ class EnrichSpotifyAlbums extends Command
         return new SpotifyAlbumEnrichmentRun([
             'scope' => $scope,
             'spotify_playlist_id' => $playlistId,
+            'artist_id' => $this->option('artist-id') !== null ? (int) $this->option('artist-id') : null,
             'status' => 'queued',
             'requested_limit' => max(1, (int) $this->option('limit')),
             'pause_every' => max(1, (int) $this->option('pause-every')),
@@ -240,7 +241,7 @@ class EnrichSpotifyAlbums extends Command
     {
         $query = Album::query()
             ->whereNotNull('spotify_id')
-            ->when($this->option('artist-id'), fn ($builder, $artistId) => $builder->whereHas(
+            ->when($run->artist_id, fn ($builder, $artistId) => $builder->whereHas(
                 'artists',
                 fn ($artistQuery) => $artistQuery->whereKey((int) $artistId),
             ))
