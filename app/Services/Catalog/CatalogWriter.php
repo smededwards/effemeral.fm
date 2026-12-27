@@ -52,9 +52,13 @@ class CatalogWriter
             : null);
         $album ??= Album::query()
             ->where('normalised_title', $normalisedTitle)
+            ->where(fn ($query) => $query->whereNull('spotify_id')->orWhere('spotify_id', $albumData['id'] ?? null))
             ->whereHas('artists', fn ($query) => $query->where('normalised_name', $primaryArtist))
             ->first();
         $album ??= new Album;
+        if ($album->spotify_id !== null && isset($albumData['id']) && $album->spotify_id !== $albumData['id']) {
+            throw new \RuntimeException('The selected album already has a different Spotify identity.');
+        }
         $releaseDate = $this->releaseDateNormalizer->normalize($albumData['release_date'] ?? null);
         $album->fill([
             'title' => $title,
@@ -82,10 +86,13 @@ class CatalogWriter
                 ? Artist::query()->where('spotify_id', $artistData['id'])->first()
                 : null;
             $artist ??= Artist::query()->firstOrNew(['normalised_name' => Artist::normaliseName($artistData['name'])]);
+            if ($artist->spotify_id !== null && isset($artistData['id']) && $artist->spotify_id !== $artistData['id']) {
+                throw new \RuntimeException('An artist with this name has a different Spotify identity.');
+            }
             $artist->fill([
                 'name' => $artistData['name'],
                 'normalised_name' => Artist::normaliseName($artistData['name']),
-                'spotify_id' => $artistData['id'] ?? null,
+                'spotify_id' => $artistData['id'] ?? $artist->spotify_id,
             ]);
             $artist->save();
             $this->identityWriter->syncArtist($artist);
@@ -231,10 +238,13 @@ class CatalogWriter
             ? Artist::query()->where('lastfm_mbid', $data['artist_mbid'])->first()
             : null;
         $artist ??= Artist::query()->firstOrNew(['normalised_name' => Artist::normaliseName($artistName)]);
+        if ($artist->lastfm_mbid !== null && ! empty($data['artist_mbid']) && $artist->lastfm_mbid !== $data['artist_mbid']) {
+            throw new \RuntimeException('An artist with this name has a different Last.fm identity.');
+        }
         $artist->fill([
             'name' => $artistName,
             'normalised_name' => Artist::normaliseName($artistName),
-            'lastfm_mbid' => $data['artist_mbid'] ?? null,
+            'lastfm_mbid' => $data['artist_mbid'] ?? $artist->lastfm_mbid,
         ]);
         $artist->save();
         $this->identityWriter->syncArtist($artist);
@@ -251,13 +261,14 @@ class CatalogWriter
             : null;
         $album ??= Album::query()
             ->where('normalised_title', $normalisedAlbumName)
+            ->where(fn ($query) => $query->whereNull('lastfm_mbid')->orWhere('lastfm_mbid', $data['album_mbid'] ?? null))
             ->whereHas('artists', fn ($query) => $query->where('normalised_name', $artist->normalised_name))
             ->first();
         $album ??= new Album;
         $album->fill([
             'title' => $albumName,
             'normalised_title' => $normalisedAlbumName,
-            'lastfm_mbid' => $data['album_mbid'] ?? null,
+            'lastfm_mbid' => $data['album_mbid'] ?? $album->lastfm_mbid,
         ]);
         $album->save();
         $this->identityWriter->syncAlbum($album);

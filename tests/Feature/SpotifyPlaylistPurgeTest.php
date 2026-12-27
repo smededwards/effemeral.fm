@@ -17,6 +17,25 @@ class SpotifyPlaylistPurgeTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_purge_keeps_albums_with_tracks_used_by_another_release(): void
+    {
+        $artist = Artist::query()->create(['name' => 'Artist', 'normalised_name' => 'artist']);
+        $album = $this->createAlbum('External', $artist);
+        $other = $this->createAlbum('Other', $artist);
+        $track = $album->tracks()->create(['title' => 'Track', 'normalised_title' => 'track']);
+        $other->releaseTracks()->attach($track->id, ['disc_number' => 1, 'track_number' => 1]);
+        $playlist = $this->createPlaylist('Foreign', 'other-user');
+        SpotifyPlaylistItem::query()->create([
+            'spotify_playlist_id' => $playlist->id, 'album_id' => $album->id,
+            'spotify_track_id' => 'track', 'position' => 0,
+        ]);
+
+        app(SpotifyPlaylistPurgeService::class)->purge('smededwards');
+
+        $this->assertDatabaseHas('albums', ['id' => $album->id]);
+        $this->assertDatabaseHas('tracks', ['id' => $track->id]);
+    }
+
     public function test_purge_removes_unapproved_playlists_and_unique_albums(): void
     {
         config()->set('services.spotify.import_allowed_owners', ['trusted-user']);
