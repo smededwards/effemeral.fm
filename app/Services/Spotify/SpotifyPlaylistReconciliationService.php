@@ -4,7 +4,6 @@ namespace App\Services\Spotify;
 
 use App\Models\Album;
 use App\Models\AlbumPlaylist;
-use App\Models\SpotifyPlaylist;
 use App\Services\Playlists\SpotifyAlbumSearchService;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -36,7 +35,7 @@ class SpotifyPlaylistReconciliationService
                 ?? $albumPlaylist->spotify_managed_track_uris
                 ?? [],
         );
-        $this->assertPlaylistAllowed($playlistId, $snapshot['remote_playlist']);
+        $this->assertPlaylistAllowed($snapshot['remote_playlist']);
 
         $tracks = collect($snapshot['unmanaged_track_details']);
         $candidates = $tracks
@@ -141,12 +140,8 @@ class SpotifyPlaylistReconciliationService
     /**
      * @param  array<string, mixed>|null  $remotePlaylist  The remote playlist metadata.
      */
-    private function assertPlaylistAllowed(string $playlistId, ?array $remotePlaylist): void
+    private function assertPlaylistAllowed(?array $remotePlaylist): void
     {
-        if (SpotifyPlaylist::query()->where('spotify_playlist_id', $playlistId)->exists()) {
-            return;
-        }
-
         if ($remotePlaylist === null || ! $this->importPolicy->allowsPlaylist(
             $remotePlaylist,
             $this->importPolicy->ownerId($this->client),

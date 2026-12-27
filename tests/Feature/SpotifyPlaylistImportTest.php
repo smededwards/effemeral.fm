@@ -444,9 +444,33 @@ class SpotifyPlaylistImportTest extends TestCase
         ]);
         $this->assertDatabaseHas('spotify_playlist_import_runs', [
             'id' => $run->id,
-            'status' => 'completed',
+            'status' => 'failed',
             'error' => 'Updated playlist: Spotify returned HTTP 500',
         ]);
+    }
+
+    public function test_changed_snapshot_is_only_saved_after_items_are_imported(): void
+    {
+        $playlist = SpotifyPlaylist::query()->create([
+            'spotify_playlist_id' => 'playlist-id',
+            'name' => 'Playlist',
+            'owner_id' => 'owner-id',
+            'snapshot_id' => 'old',
+            'last_synced_at' => now(),
+        ]);
+        $run = SpotifyPlaylistImportRun::query()->create(['source' => 'spotify', 'status' => 'queued']);
+        config()->set('services.spotify.access_token', 'test-token');
+        Http::fake(fn ($request) => str_contains($request->url(), '/me/playlists')
+            ? Http::response(['items' => [[
+                'id' => 'playlist-id', 'name' => 'Playlist', 'snapshot_id' => 'new',
+                'owner' => ['id' => 'owner-id'],
+            ]], 'total' => 1, 'next' => null])
+            : Http::response([], 500));
+
+        (new ImportSpotifyPlaylists($run->id))->handle(app(SpotifyClient::class));
+
+        $this->assertSame('old', $playlist->fresh()->snapshot_id);
+        $this->assertSame('failed', $run->fresh()->status);
     }
 
     public function test_a_failed_playlist_can_be_retried_individually(): void
