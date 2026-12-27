@@ -15,6 +15,29 @@ class CatalogWriterTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_same_title_different_spotify_albums_keep_their_identities(): void
+    {
+        $writer = app(CatalogWriter::class);
+        $data = ['name' => 'Same title', 'artists' => [['id' => 'artist', 'name' => 'Artist']]];
+        $first = $writer->spotifyAlbum($data + ['id' => 'first']);
+        $second = $writer->spotifyAlbum($data + ['id' => 'second']);
+
+        $this->assertNotSame($first->id, $second->id);
+        $this->assertSame('first', $first->fresh()->spotify_id);
+        $this->assertSame('second', $second->fresh()->spotify_id);
+    }
+
+    public function test_missing_lastfm_ids_do_not_clear_existing_identities(): void
+    {
+        $writer = app(CatalogWriter::class);
+        $data = ['artist_name' => 'Artist', 'album_name' => 'Album', 'track_name' => 'Track'];
+        $writer->lastFmScrobble($data + ['artist_mbid' => 'artist-mbid', 'album_mbid' => 'album-mbid']);
+        $writer->lastFmScrobble($data);
+
+        $this->assertDatabaseHas('artists', ['lastfm_mbid' => 'artist-mbid']);
+        $this->assertDatabaseHas('albums', ['lastfm_mbid' => 'album-mbid']);
+    }
+
     public function test_spotify_track_enrichment_updates_an_existing_track_without_creating_a_duplicate(): void
     {
         $album = Album::query()->create([

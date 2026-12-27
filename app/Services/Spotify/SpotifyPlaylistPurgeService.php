@@ -96,6 +96,11 @@ class SpotifyPlaylistPurgeService
         $protected = $protected->merge(DB::table('spotify_liked_tracks')->whereIn('album_id', $albumIds)->pluck('album_id'));
         $protected = $protected->merge(DB::table('album_playlist_items')->whereIn('album_id', $albumIds)->pluck('album_id'));
         $protected = $protected->merge(DB::table('albums')->whereIn('id', $albumIds)->whereNotNull('lastfm_mbid')->pluck('id'));
+        $protected = $protected->merge(DB::table('tracks as tracks')
+            ->join('album_track_releases as releases', 'releases.track_id', '=', 'tracks.id')
+            ->whereIn('tracks.album_id', $albumIds)
+            ->whereColumn('releases.album_id', '<>', 'tracks.album_id')
+            ->pluck('tracks.album_id'));
         $protected = $protected->merge(DB::table('tracks')->whereIn('album_id', $albumIds)->whereNotNull('lastfm_mbid')->pluck('album_id'));
 
         return $protected->unique();
