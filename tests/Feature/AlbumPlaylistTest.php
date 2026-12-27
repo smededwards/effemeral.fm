@@ -9,8 +9,10 @@ use App\Models\Genre;
 use App\Models\RecommendationRun;
 use App\Models\SpotifyPlaylist;
 use App\Services\Spotify\AlbumPlaylistSyncService;
+use App\Services\Spotify\SpotifyApiTransport;
 use App\Services\Spotify\SpotifyClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -778,12 +780,12 @@ class AlbumPlaylistTest extends TestCase
     public function test_spotify_writes_are_not_retried_after_a_server_error(): void
     {
         config(['services.spotify.access_token' => 'test-token']);
-        \Illuminate\Support\Facades\Http::fake(fn () => \Illuminate\Support\Facades\Http::response([], 503));
+        Http::fake(fn () => Http::response([], 503));
 
-        $response = app(\App\Services\Spotify\SpotifyApiTransport::class)->post('/playlists/test/items', ['uris' => ['spotify:track:test']]);
+        $response = app(SpotifyApiTransport::class)->post('/playlists/test/items', ['uris' => ['spotify:track:test']]);
 
         $this->assertSame(503, $response->status());
-        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        Http::assertSentCount(1);
     }
 
     public function test_sync_adds_before_removing_and_reorders_after_membership_changes(): void
