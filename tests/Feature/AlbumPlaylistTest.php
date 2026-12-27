@@ -18,6 +18,17 @@ class AlbumPlaylistTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_albums_with_only_local_tracks_cannot_be_added(): void
+    {
+        $playlist = AlbumPlaylist::query()->create(['name' => 'Test']);
+        $album = $this->createAlbum('Local');
+        $album->tracks()->create(['title' => 'Local track', 'normalised_title' => 'local track']);
+
+        $this->post(route('album-playlists.albums.store', $playlist), ['album_id' => $album->id])
+            ->assertSessionHas('error', 'Only albums with Spotify tracks can be added to a playlist.');
+        $this->assertFalse($playlist->albums()->exists());
+    }
+
     public function test_user_can_create_and_rename_a_persistent_album_playlist(): void
     {
         $this->post(route('album-playlists.store'), ['name' => '  Heavy Rotation  '])

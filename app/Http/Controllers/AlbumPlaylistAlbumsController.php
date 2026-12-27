@@ -46,7 +46,7 @@ class AlbumPlaylistAlbumsController extends Controller
             return back()->with('error', 'That album is already in this playlist.');
         }
 
-        if (! Album::query()->whereKey($validated['album_id'])->whereHas('releaseTracks')->exists()) {
+        if (! Album::query()->whereKey($validated['album_id'])->withSpotifyTracks()->exists()) {
             return back()->with('error', 'Only albums with Spotify tracks can be added to a playlist.');
         }
 
@@ -113,7 +113,7 @@ class AlbumPlaylistAlbumsController extends Controller
 
         $playableAlbumCount = Album::query()
             ->whereKey($validated['album_ids'])
-            ->whereHas('releaseTracks')
+            ->withSpotifyTracks()
             ->count();
 
         if ($playableAlbumCount !== count($validated['album_ids'])) {
