@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Album;
 use App\Models\AlbumPlaylist;
-use App\Models\SpotifyPlaylist;
 use App\Models\SpotifyConnection;
+use App\Models\SpotifyPlaylist;
 use App\Services\Spotify\SpotifyClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
