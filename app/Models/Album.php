@@ -34,9 +34,6 @@ class Album extends Model
     }
 
     /**
-     * Limit enrichment to albums grounded in Last.fm or Spotify data.
-     */
-    /**
      * Limit results to albums with at least one usable Spotify track.
      *
      * @param  Builder<Album>  $query
@@ -52,6 +49,9 @@ class Album extends Model
         });
     }
 
+    /**
+     * Limit enrichment to albums grounded in Last.fm or Spotify data.
+     */
     public function scopeWithSourceEvidence(Builder $query): Builder
     {
         return $query

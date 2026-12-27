@@ -23,6 +23,15 @@ class AlbumPlaylistTest extends TestCase
         $playlist = AlbumPlaylist::query()->create(['name' => 'Test']);
         $album = $this->createAlbum('Local');
         $album->tracks()->create(['title' => 'Local track', 'normalised_title' => 'local track']);
+        $spotifyAlbum = $this->createAlbum('Spotify');
+        $spotifyAlbum->tracks()->create([
+            'title' => 'Spotify track',
+            'normalised_title' => 'spotify track',
+            'spotify_id' => 'spotify-track-id',
+        ]);
+
+        $this->assertTrue(Album::query()->whereKey($spotifyAlbum->id)->withSpotifyTracks()->exists());
+        $this->assertFalse(Album::query()->whereKey($album->id)->withSpotifyTracks()->exists());
 
         $this->post(route('album-playlists.albums.store', $playlist), ['album_id' => $album->id])
             ->assertSessionHas('error', 'Only albums with Spotify tracks can be added to a playlist.');
