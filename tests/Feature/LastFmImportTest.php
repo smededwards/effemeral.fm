@@ -9,7 +9,9 @@ use App\Models\LastFmImportRun;
 use App\Models\Scrobble;
 use App\Services\Catalog\CatalogWriter;
 use App\Services\LastFm\LastFmClient;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Mockery;
@@ -18,6 +20,31 @@ use Tests\TestCase;
 class LastFmImportTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_recent_track_pages_keep_the_same_page_size_until_the_limit(): void
+    {
+        Http::fake(function (Request $request) {
+            parse_str(parse_url($request->url(), PHP_URL_QUERY), $query);
+            $this->assertSame('200', (string) $query['limit']);
+
+            return Http::response(['recenttracks' => [
+                '@attr' => ['totalPages' => 2],
+                'track' => array_fill(0, 200, ['name' => 'Track']),
+            ]]);
+        });
+        $count = 0;
+        app(LastFmClient::class)->eachRecentTrack(
+            CarbonImmutable::parse('2026-01-01'),
+            CarbonImmutable::parse('2026-12-31'),
+            250,
+            function () use (&$count): void {
+                $count++;
+            },
+        );
+
+        $this->assertSame(250, $count);
+        Http::assertSentCount(2);
+    }
 
     public function test_an_import_can_be_queued_from_the_dashboard(): void
     {

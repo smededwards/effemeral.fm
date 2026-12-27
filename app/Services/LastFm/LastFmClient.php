@@ -58,7 +58,7 @@ class LastFmClient
         $page = 1;
 
         do {
-            $pageLimit = $limit === null ? 200 : min(200, $limit - $fetched);
+            $pageLimit = $limit === null ? 200 : min(200, $limit);
             if ($pageLimit < 1) {
                 break;
             }
@@ -91,6 +91,9 @@ class LastFmClient
             $pageTracks = array_values(array_filter($pageTracks, fn (mixed $track): bool => is_array($track)));
 
             foreach ($pageTracks as $track) {
+                if ($limit !== null && $fetched >= $limit) {
+                    break;
+                }
                 $trackHandler($track);
                 $fetched++;
             }

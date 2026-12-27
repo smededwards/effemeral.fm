@@ -3,6 +3,7 @@
 namespace App\Services\MusicBrainz;
 
 use App\Models\Artist;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use RuntimeException;
@@ -12,8 +13,6 @@ use RuntimeException;
  */
 class MusicBrainzClient
 {
-    private bool $hasRequested = false;
-
     /**
      * Resolve an artist's origin metadata without guessing ambiguous matches.
      *
@@ -196,11 +195,16 @@ class MusicBrainzClient
     private function get(string $path, array $query): ?array
     {
         for ($attempt = 1; $attempt <= 3; $attempt++) {
-            if ($this->hasRequested) {
-                // MusicBrainz requires requests to be spaced even when the previous response failed.
-                Sleep::for((int) config('services.musicbrainz.min_request_interval_ms', 1500))->milliseconds();
-            }
-            $this->hasRequested = true;
+            // Reserve request slots across workers sharing the cache.
+            Cache::lock('musicbrainz:request-slot', 10)->block(10, function (): void {
+                $interval = max(0, (int) config('services.musicbrainz.min_request_interval_ms', 1500));
+                $next = (int) Cache::get('musicbrainz:next-request-ms', 0);
+                $now = (int) floor(microtime(true) * 1000);
+                if ($next > $now) {
+                    Sleep::for($next - $now)->milliseconds();
+                }
+                Cache::put('musicbrainz:next-request-ms', max($now, $next) + $interval, 60);
+            });
 
             $endpoint = rtrim((string) config('services.musicbrainz.endpoint'), '/').'/';
             $response = Http::baseUrl($endpoint)
