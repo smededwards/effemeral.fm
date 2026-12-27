@@ -41,7 +41,7 @@ class AlbumSuggestionService
         $albumQuery = Album::query()
             ->with('artists')
             ->withCount('releaseTracks as tracks_count')
-            ->whereHas('releaseTracks')
+            ->withSpotifyTracks()
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($albumQuery) use ($search): void {
                     $albumQuery->where('title', 'like', '%'.$search.'%')

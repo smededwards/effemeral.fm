@@ -34,6 +34,22 @@ class Album extends Model
     }
 
     /**
+     * Limit results to albums with at least one usable Spotify track.
+     *
+     * @param  Builder<Album>  $query
+     * @return Builder<Album>
+     */
+    public function scopeWithSpotifyTracks(Builder $query): Builder
+    {
+        return $query->whereHas('releaseTracks', function (Builder $tracks): void {
+            $tracks->where('tracks.spotify_uri', 'like', 'spotify:track:%')
+                ->orWhere(function (Builder $query): void {
+                    $query->whereNotNull('tracks.spotify_id')->where('tracks.spotify_id', '<>', '');
+                });
+        });
+    }
+
+    /**
      * Limit enrichment to albums grounded in Last.fm or Spotify data.
      */
     public function scopeWithSourceEvidence(Builder $query): Builder
