@@ -775,6 +775,49 @@ class AlbumPlaylistTest extends TestCase
         $this->assertSame('synced', $playlist->fresh()->spotify_sync_status);
     }
 
+    public function test_spotify_writes_are_not_retried_after_a_server_error(): void
+    {
+        config(['services.spotify.access_token' => 'test-token']);
+        \Illuminate\Support\Facades\Http::fake(fn () => \Illuminate\Support\Facades\Http::response([], 503));
+
+        $response = app(\App\Services\Spotify\SpotifyApiTransport::class)->post('/playlists/test/items', ['uris' => ['spotify:track:test']]);
+
+        $this->assertSame(503, $response->status());
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+    }
+
+    public function test_sync_adds_before_removing_and_reorders_after_membership_changes(): void
+    {
+        $old = $this->createAlbumWithTrack('Old', 'spotify:track:old');
+        $kept = $this->createAlbumWithTrack('Kept', 'spotify:track:kept');
+        $new = $this->createAlbumWithTrack('New', 'spotify:track:new');
+        foreach ([$old, $kept, $new] as $album) {
+            $album->update(['total_tracks' => 1]);
+        }
+        $playlist = AlbumPlaylist::query()->create([
+            'name' => 'Test',
+            'spotify_playlist_id' => 'remote',
+            'spotify_managed_track_uris' => ['spotify:track:old', 'spotify:track:kept'],
+            'spotify_sync_status' => 'synced',
+        ]);
+        $playlist->albums()->attach($new->id, ['position' => 1]);
+        $playlist->albums()->attach($kept->id, ['position' => 2]);
+
+        $client = $this->mock(SpotifyClient::class);
+        $client->shouldReceive('playlistDetails')->andReturn(['name' => 'Test', 'snapshot_id' => 's1']);
+        $client->shouldReceive('playlistItems')->andReturn(
+            [['track' => ['uri' => 'spotify:track:old']], ['track' => ['uri' => 'spotify:track:kept']]],
+            [['track' => ['uri' => 'spotify:track:kept']], ['track' => ['uri' => 'spotify:track:new']]],
+        );
+        $client->shouldReceive('addPlaylistItems')->once()->with('remote', ['spotify:track:new'])->ordered();
+        $client->shouldReceive('removePlaylistItems')->once()->with('remote', ['spotify:track:old'], null)->ordered()->andReturn('s2');
+        $client->shouldReceive('reorderPlaylistItem')->once()->with('remote', 1, 0, 's1')->ordered()->andReturn('s3');
+
+        $service = app(AlbumPlaylistSyncService::class);
+        $service->sync($playlist, $service->preview($playlist, 'linked'));
+        $this->assertSame('synced', $playlist->fresh()->spotify_sync_status);
+    }
+
     public function test_spotify_sync_preview_preserves_current_track_order_for_confirmation(): void
     {
         $album = $this->createAlbumWithTrack('Complete Album', 'spotify:track:complete');
