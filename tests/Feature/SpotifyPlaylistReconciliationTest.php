@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Album;
 use App\Models\AlbumPlaylist;
 use App\Models\SpotifyPlaylist;
+use App\Models\SpotifyConnection;
 use App\Services\Spotify\SpotifyClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -147,6 +148,11 @@ class SpotifyPlaylistReconciliationTest extends TestCase
 
     private function linkedPlaylist(): AlbumPlaylist
     {
+        SpotifyConnection::query()->create([
+            'spotify_user_id' => 'owner-id',
+            'access_token' => 'test-token',
+            'refresh_token' => 'test-refresh',
+        ]);
         SpotifyPlaylist::query()->create([
             'spotify_playlist_id' => 'linked-playlist',
             'name' => 'Linked playlist',

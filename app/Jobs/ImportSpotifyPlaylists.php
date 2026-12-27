@@ -149,7 +149,6 @@ class ImportSpotifyPlaylists implements ShouldQueue
                         'public' => $playlistData['public'] ?? null,
                         'collaborative' => $playlistData['collaborative'] ?? false,
                         'tracks_total' => data_get($playlistData, 'items.total', data_get($playlistData, 'tracks.total', 0)),
-                        'snapshot_id' => $playlistData['snapshot_id'] ?? null,
                         'last_import_attempted_at' => now(),
                     ]);
                     $playlist->save();
@@ -220,6 +219,7 @@ class ImportSpotifyPlaylists implements ShouldQueue
                         });
 
                         $playlist->update([
+                            'snapshot_id' => $playlistData['snapshot_id'] ?? null,
                             'last_synced_at' => now(),
                             'last_import_error' => null,
                         ]);
@@ -257,7 +257,8 @@ class ImportSpotifyPlaylists implements ShouldQueue
                 && (! $this->onlyNew || $run->requested_limit === null || $imported < $run->requested_limit));
 
             $run->update([
-                'status' => 'completed',
+                'status' => $errors === [] ? 'completed' : 'failed',
+                'next_offset' => $errors === [] ? $offset : 0,
                 'fetched_count' => $fetched,
                 'imported_count' => $imported,
                 'updated_count' => $updated,
