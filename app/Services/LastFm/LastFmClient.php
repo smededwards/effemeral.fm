@@ -17,28 +17,6 @@ class LastFmClient
     private float $lastRequestAt = 0.0;
 
     /**
-     * @return list<array<string, mixed>>
-     */
-    /**
-     * Fetch recent tracks in one bounded result set.
-     *
-     * @param  CarbonImmutable  $from  Start of the requested range.
-     * @param  CarbonImmutable  $to  End of the requested range.
-     * @param  int|null  $limit  Maximum number of scrobbles to return.
-     * @return list<array<string, mixed>> The Last.fm track payloads.
-     */
-    public function recentTracks(CarbonImmutable $from, CarbonImmutable $to, ?int $limit = null): array
-    {
-        $tracks = [];
-
-        $this->eachRecentTrack($from, $to, $limit, function (array $track) use (&$tracks): void {
-            $tracks[] = $track;
-        });
-
-        return $tracks;
-    }
-
-    /**
      * Stream recent tracks page by page so full imports stay memory-safe.
      *
      * @param  CarbonImmutable  $from  Start of the requested range.

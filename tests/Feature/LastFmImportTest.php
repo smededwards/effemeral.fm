@@ -251,10 +251,11 @@ class LastFmImportTest extends TestCase
             ]);
         });
 
-        app(LastFmClient::class)->recentTracks(
+        app(LastFmClient::class)->eachRecentTrack(
             now()->subDay()->toImmutable(),
             now()->toImmutable(),
             1,
+            function (array $track): void {},
         );
 
         $this->assertSame(2, $attempts);
