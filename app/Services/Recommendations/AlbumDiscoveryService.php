@@ -37,7 +37,7 @@ class AlbumDiscoveryService
         $contextArtistIds = $this->contextArtistIds($context);
         $contextGenres = $this->contextGenres($context);
         $heardTrackIds = $this->heardTrackIds($window);
-        $albums = Album::query()
+        $query = Album::query()
             ->with(['artists.acceptedGenres', 'releaseTracks'])
             ->where('release_date', 'like', $year.'%')
             ->whereHas('releaseTracks')
@@ -52,66 +52,71 @@ class AlbumDiscoveryService
                                     ->orWhereIn('album_type', ['album', 'ep']);
                             });
                     });
-            })
-            ->get();
-        $savedAlbums = SpotifySavedAlbum::query()
-            ->whereIn('spotify_album_id', $albums->pluck('spotify_id')->filter())
-            ->get()
-            ->keyBy('spotify_album_id');
+            });
+        $best = collect();
+        $query->chunkById(200, function ($albums) use ($contextGenres, $genre, $heardTrackIds, $year, &$best): void {
+            $savedAlbums = SpotifySavedAlbum::query()
+                ->whereIn('spotify_album_id', $albums->pluck('spotify_id')->filter())
+                ->get()
+                ->keyBy('spotify_album_id');
 
-        return $albums
-            ->map(function (Album $album) use ($contextGenres, $genre, $heardTrackIds, $savedAlbums, $year): ?array {
-                /** @var EloquentCollection<int, Artist> $artists */
-                $artists = $album->getRelation('artists');
-                /** @var EloquentCollection<int, Track> $tracks */
-                $tracks = $album->getRelation('releaseTracks');
-                $albumGenres = $artists->flatMap(fn (Artist $artist) => $artist->acceptedGenres->pluck('normalised_name'))
-                    ->unique()
-                    ->values();
+            $ranked = $albums
+                ->map(function (Album $album) use ($contextGenres, $genre, $heardTrackIds, $savedAlbums, $year): ?array {
+                    /** @var EloquentCollection<int, Artist> $artists */
+                    $artists = $album->getRelation('artists');
+                    /** @var EloquentCollection<int, Track> $tracks */
+                    $tracks = $album->getRelation('releaseTracks');
+                    $albumGenres = $artists->flatMap(fn (Artist $artist) => $artist->acceptedGenres->pluck('normalised_name'))
+                        ->unique()
+                        ->values();
 
-                if (! $albumGenres->contains($genre)) {
-                    return null;
-                }
+                    if (! $albumGenres->contains($genre)) {
+                        return null;
+                    }
 
-                $savedAlbum = $savedAlbums->get($album->spotify_id);
-                $heard = $tracks->filter(fn (Track $track): bool => $heardTrackIds->has($track->id))->count();
-                if ($savedAlbum?->completion_override === true
-                    || ($album->total_tracks !== null && $tracks->count() !== $album->total_tracks)
-                    || ($savedAlbum?->completion_override !== false && $heard === $tracks->count())) {
-                    return null;
-                }
+                    $savedAlbum = $savedAlbums->get($album->spotify_id);
+                    $heard = $tracks->filter(fn (Track $track): bool => $heardTrackIds->has($track->id))->count();
+                    if ($savedAlbum?->completion_override === true
+                        || ($album->total_tracks !== null && $tracks->count() !== $album->total_tracks)
+                        || ($savedAlbum?->completion_override !== false && $heard === $tracks->count())) {
+                        return null;
+                    }
 
-                $percentage = (int) floor(($heard / $tracks->count()) * 100);
-                $spotifyTracks = $tracks->filter(fn (Track $track): bool => $this->hasSpotifyIdentity($track))->count();
-                $contextGenreMatch = $albumGenres
-                    ->intersect($contextGenres)
-                    ->reject(fn (string $name): bool => $name === $genre)
-                    ->isNotEmpty();
-                $score = 50 + ($contextGenreMatch ? 10 : 0) + 20 + max(0, 20 - (int) floor($percentage / 5));
-                $score += $spotifyTracks === $tracks->count() ? 10 : ($spotifyTracks > 0 ? 5 : 0);
+                    $percentage = (int) floor(($heard / $tracks->count()) * 100);
+                    $spotifyTracks = $tracks->filter(fn (Track $track): bool => $this->hasSpotifyIdentity($track))->count();
+                    $contextGenreMatch = $albumGenres
+                        ->intersect($contextGenres)
+                        ->reject(fn (string $name): bool => $name === $genre)
+                        ->isNotEmpty();
+                    $score = 50 + ($contextGenreMatch ? 10 : 0) + 20 + max(0, 20 - (int) floor($percentage / 5));
+                    $score += $spotifyTracks === $tracks->count() ? 10 : ($spotifyTracks > 0 ? 5 : 0);
 
-                return [
-                    'album' => $album,
-                    'saved_album' => $savedAlbum,
-                    'heard' => $heard,
-                    'total' => $tracks->count(),
-                    'percentage' => $percentage,
-                    'score' => $score,
-                    'match_reason' => $this->matchReason(
-                        $genre,
-                        $year,
-                        $heard,
-                        $tracks->count(),
-                        $spotifyTracks,
-                        $contextGenreMatch,
-                        $score,
-                    ),
-                ];
-            })
-            ->filter()
-            ->sortBy(fn (array $candidate): string => sprintf('%03d-%s', 100 - $candidate['score'], $candidate['album']->title))
-            ->take(10)
-            ->values();
+                    return [
+                        'album' => $album,
+                        'saved_album' => $savedAlbum,
+                        'heard' => $heard,
+                        'total' => $tracks->count(),
+                        'percentage' => $percentage,
+                        'score' => $score,
+                        'match_reason' => $this->matchReason(
+                            $genre,
+                            $year,
+                            $heard,
+                            $tracks->count(),
+                            $spotifyTracks,
+                            $contextGenreMatch,
+                            $score,
+                        ),
+                    ];
+                })
+                ->filter();
+            $best = $best->concat($ranked)
+                ->sortBy(fn (array $candidate): string => sprintf('%03d-%s', 100 - $candidate['score'], $candidate['album']->title))
+                ->take(10)
+                ->values();
+        });
+
+        return $best;
     }
 
     /**
@@ -154,7 +159,7 @@ class AlbumDiscoveryService
         }
 
         $heardTrackIds = $this->heardTrackIds($window);
-        $albums = Album::query()
+        $query = Album::query()
             ->with(['artists.acceptedGenres', 'releaseTracks'])
             ->whereHas('releaseTracks')
             ->whereHas('artists.acceptedGenres', fn ($query) => $query->whereIn('genres.normalised_name', $contextGenres->all()))
@@ -169,69 +174,74 @@ class AlbumDiscoveryService
                                     ->orWhereIn('album_type', ['album', 'ep']);
                             });
                     });
-            })
-            ->get();
-        $savedAlbums = SpotifySavedAlbum::query()
-            ->whereIn('spotify_album_id', $albums->pluck('spotify_id')->filter())
-            ->get()
-            ->keyBy('spotify_album_id');
+            });
+        $best = collect();
+        $query->chunkById(200, function ($albums) use ($contextArtistIds, $contextGenres, $contextYears, $heardTrackIds, &$best): void {
+            $savedAlbums = SpotifySavedAlbum::query()
+                ->whereIn('spotify_album_id', $albums->pluck('spotify_id')->filter())
+                ->get()
+                ->keyBy('spotify_album_id');
 
-        return $albums
-            ->map(function (Album $album) use ($contextArtistIds, $contextGenres, $contextYears, $heardTrackIds, $savedAlbums): ?array {
-                /** @var EloquentCollection<int, Artist> $artists */
-                $artists = $album->getRelation('artists');
-                /** @var EloquentCollection<int, Track> $tracks */
-                $tracks = $album->getRelation('releaseTracks');
-                $albumGenres = $artists->flatMap(fn (Artist $artist) => $artist->acceptedGenres->pluck('normalised_name'))
-                    ->unique()
-                    ->values();
-                $styleMatches = $albumGenres->intersect($contextGenres)->values();
+            $ranked = $albums
+                ->map(function (Album $album) use ($contextArtistIds, $contextGenres, $contextYears, $heardTrackIds, $savedAlbums): ?array {
+                    /** @var EloquentCollection<int, Artist> $artists */
+                    $artists = $album->getRelation('artists');
+                    /** @var EloquentCollection<int, Track> $tracks */
+                    $tracks = $album->getRelation('releaseTracks');
+                    $albumGenres = $artists->flatMap(fn (Artist $artist) => $artist->acceptedGenres->pluck('normalised_name'))
+                        ->unique()
+                        ->values();
+                    $styleMatches = $albumGenres->intersect($contextGenres)->values();
 
-                if ($styleMatches->isEmpty()) {
-                    return null;
-                }
+                    if ($styleMatches->isEmpty()) {
+                        return null;
+                    }
 
-                $savedAlbum = $savedAlbums->get($album->spotify_id);
-                $heard = $tracks->filter(fn (Track $track): bool => $heardTrackIds->has($track->id))->count();
-                if ($savedAlbum?->completion_override === true
-                    || ($album->total_tracks !== null && $tracks->count() !== $album->total_tracks)
-                    || ($savedAlbum?->completion_override !== false && $heard === $tracks->count())) {
-                    return null;
-                }
+                    $savedAlbum = $savedAlbums->get($album->spotify_id);
+                    $heard = $tracks->filter(fn (Track $track): bool => $heardTrackIds->has($track->id))->count();
+                    if ($savedAlbum?->completion_override === true
+                        || ($album->total_tracks !== null && $tracks->count() !== $album->total_tracks)
+                        || ($savedAlbum?->completion_override !== false && $heard === $tracks->count())) {
+                        return null;
+                    }
 
-                $percentage = (int) floor(($heard / $tracks->count()) * 100);
-                $spotifyTracks = $tracks->filter(fn (Track $track): bool => $this->hasSpotifyIdentity($track))->count();
-                $artistMatch = $artists->pluck('id')->intersect($contextArtistIds)->isNotEmpty();
-                $year = $this->releaseYear($album);
-                $yearFit = $this->playlistYearFit($year, $contextYears);
-                $score = 40 + min(20, $styleMatches->count() * 10)
-                    + ($artistMatch ? 15 : 0)
-                    + $yearFit
-                    + max(0, 20 - (int) floor($percentage / 5));
-                $score += $spotifyTracks === $tracks->count() ? 10 : ($spotifyTracks > 0 ? 5 : 0);
+                    $percentage = (int) floor(($heard / $tracks->count()) * 100);
+                    $spotifyTracks = $tracks->filter(fn (Track $track): bool => $this->hasSpotifyIdentity($track))->count();
+                    $artistMatch = $artists->pluck('id')->intersect($contextArtistIds)->isNotEmpty();
+                    $year = $this->releaseYear($album);
+                    $yearFit = $this->playlistYearFit($year, $contextYears);
+                    $score = 40 + min(20, $styleMatches->count() * 10)
+                        + ($artistMatch ? 15 : 0)
+                        + $yearFit
+                        + max(0, 20 - (int) floor($percentage / 5));
+                    $score += $spotifyTracks === $tracks->count() ? 10 : ($spotifyTracks > 0 ? 5 : 0);
 
-                return [
-                    'album' => $album,
-                    'saved_album' => $savedAlbum,
-                    'heard' => $heard,
-                    'total' => $tracks->count(),
-                    'percentage' => $percentage,
-                    'score' => $score,
-                    'match_reason' => $this->playlistMatchReason(
-                        $styleMatches,
-                        $artistMatch,
-                        $year,
-                        $heard,
-                        $tracks->count(),
-                        $spotifyTracks,
-                        $score,
-                    ),
-                ];
-            })
-            ->filter()
-            ->sortBy(fn (array $candidate): string => sprintf('%03d-%s', 200 - $candidate['score'], $candidate['album']->title))
-            ->take(10)
-            ->values();
+                    return [
+                        'album' => $album,
+                        'saved_album' => $savedAlbum,
+                        'heard' => $heard,
+                        'total' => $tracks->count(),
+                        'percentage' => $percentage,
+                        'score' => $score,
+                        'match_reason' => $this->playlistMatchReason(
+                            $styleMatches,
+                            $artistMatch,
+                            $year,
+                            $heard,
+                            $tracks->count(),
+                            $spotifyTracks,
+                            $score,
+                        ),
+                    ];
+                })
+                ->filter();
+            $best = $best->concat($ranked)
+                ->sortBy(fn (array $candidate): string => sprintf('%03d-%s', 200 - $candidate['score'], $candidate['album']->title))
+                ->take(10)
+                ->values();
+        });
+
+        return $best;
     }
 
     /**
@@ -338,6 +348,7 @@ class AlbumDiscoveryService
         return Scrobble::query()
             ->whereNotNull('track_id')
             ->when($this->listeningWindow->cutoff($window), fn ($query, $cutoff) => $query->where('listened_at', '>=', $cutoff))
+            ->distinct()
             ->pluck('track_id')
             ->flip();
     }

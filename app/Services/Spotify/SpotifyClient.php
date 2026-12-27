@@ -12,42 +12,6 @@ class SpotifyClient
     public function __construct(private SpotifyApiTransport $transport) {}
 
     /**
-     * @return list<array<string, mixed>>
-     */
-    /**
-     * Fetch saved albums, optionally capped at the requested item count.
-     *
-     * @param  int|null  $limit  The maximum number of albums to return.
-     * @return list<array<string, mixed>> The Spotify saved-album payloads.
-     */
-    public function savedAlbums(?int $limit = null): array
-    {
-        $albums = [];
-        $offset = 0;
-
-        do {
-            $pageLimit = $limit === null ? 50 : min(50, $limit - count($albums));
-            $response = $this->transport->get('/me/albums', [
-                'limit' => $pageLimit,
-                'offset' => $offset,
-            ]);
-
-            if ($response->failed()) {
-                throw new RuntimeException($this->transport->errorMessage($response));
-            }
-
-            $payload = $response->json();
-            $pageItems = data_get($payload, 'items', []);
-            $pageItems = is_array($pageItems) ? array_values($pageItems) : [];
-            $items = array_values(array_filter($pageItems, fn (mixed $item): bool => is_array($item) && is_array($item['album'] ?? null)));
-            $albums = array_merge($albums, $items);
-            $offset += count($pageItems);
-        } while (($limit === null || count($albums) < $limit) && data_get($payload, 'next') !== null && $pageItems !== []);
-
-        return $limit === null ? $albums : array_slice($albums, 0, $limit);
-    }
-
-    /**
      * Fetch one resumable saved-album page and its next offset.
      *
      * @param  int  $offset  The first Spotify item to request.
@@ -89,17 +53,6 @@ class SpotifyClient
             $limit,
             fn (array $item): bool => is_array($item['track'] ?? null) && isset($item['track']['id']),
         );
-    }
-
-    /**
-     * Fetch imported Spotify playlists, optionally capped at the requested count.
-     *
-     * @param  int|null  $limit  The maximum number of playlists to return.
-     * @return list<array<string, mixed>> The Spotify playlist payloads.
-     */
-    public function playlists(?int $limit = null): array
-    {
-        return $this->paginate('/me/playlists', $limit, fn (array $item): bool => isset($item['id']));
     }
 
     /**

@@ -377,14 +377,14 @@ class SpotifyPlaylistImportTest extends TestCase
         });
 
         try {
-            app(SpotifyClient::class)->savedAlbums(1);
+            app(SpotifyClient::class)->savedAlbumsPage(0, 1);
             $this->fail('Expected Spotify quota exhaustion to stop the request.');
         } catch (SpotifyRateLimitException $exception) {
             $this->assertSame('Spotify quota has been exceeded. Try again later.', $exception->getMessage());
         }
 
         try {
-            app(SpotifyClient::class)->savedAlbums(1);
+            app(SpotifyClient::class)->savedAlbumsPage(0, 1);
             $this->fail('Expected the Spotify cooldown to stop the follow-up request.');
         } catch (SpotifyRateLimitException $exception) {
             $this->assertStringContainsString('cooldown is active', $exception->getMessage());

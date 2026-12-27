@@ -62,7 +62,7 @@ class SpotifyAuthenticationTest extends TestCase
             '*' => Http::response(['next' => null, 'items' => []]),
         ]);
 
-        app(SpotifyClient::class)->savedAlbums(1);
+        app(SpotifyClient::class)->savedAlbumsPage(0, 1);
 
         Http::assertSent(fn ($request): bool => str_starts_with($request->url(), config('services.spotify.api_endpoint').'/me/albums') && $request->header('Authorization') === ['Bearer new-token']);
         $this->assertSame('new-token', SpotifyConnection::query()->firstOrFail()->access_token);
@@ -84,7 +84,7 @@ class SpotifyAuthenticationTest extends TestCase
                 : Http::response(['next' => null, 'items' => []]);
         });
 
-        app(SpotifyClient::class)->savedAlbums(1);
+        app(SpotifyClient::class)->savedAlbumsPage(0, 1);
 
         $this->assertSame(2, $attempts);
     }
@@ -133,7 +133,10 @@ class SpotifyAuthenticationTest extends TestCase
             ]);
         });
 
-        $playlists = app(SpotifyClient::class)->playlists();
+        $client = app(SpotifyClient::class);
+        $first = $client->playlistsPage();
+        $second = $client->playlistsPage($first['next_offset']);
+        $playlists = [...$first['items'], ...$second['items']];
 
         $this->assertSame(['first-playlist', 'second-playlist'], array_column($playlists, 'id'));
         Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/me/playlists?limit=50&offset=2'));
