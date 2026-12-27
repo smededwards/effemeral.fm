@@ -32,7 +32,7 @@ class SpotifyApiTransport
      */
     public function get(string $path, array $query): Response
     {
-        return $this->sendWithRateLimit(fn (): Response => $this->request()->get($path, $query));
+        return $this->sendWithRateLimit(fn (): Response => $this->request(retry: true)->get($path, $query));
     }
 
     /**
@@ -78,17 +78,19 @@ class SpotifyApiTransport
             : 'Spotify returned HTTP '.$response->status();
     }
 
-    private function request(): PendingRequest
+    private function request(bool $retry = false): PendingRequest
     {
-        return Http::baseUrl(config('services.spotify.api_endpoint'))
+        $request = Http::baseUrl(config('services.spotify.api_endpoint'))
             ->withToken($this->accessToken())
             ->acceptJson()
-            ->timeout(15)
-            ->retry(3, 1000, function (Throwable $exception): bool {
-                return $exception instanceof RequestException
-                    ? $exception->response->status() !== 429
-                    : true;
-            }, throw: false);
+            ->timeout(15);
+
+        // A failed write may already have reached Spotify.
+        return $retry ? $request->retry(3, 1000, function (Throwable $exception): bool {
+            return $exception instanceof RequestException
+                ? $exception->response->status() !== 429
+                : true;
+        }, throw: false) : $request;
     }
 
     /**

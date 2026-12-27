@@ -208,21 +208,27 @@ class AlbumPlaylistSyncService
                 $this->assertPreviewStillCurrent($albumPlaylist, $preview, $destination, $targetPlaylistId);
             }
 
+            if ($preview['add_uris'] !== []) {
+                $this->client->addPlaylistItems($targetPlaylistId, $preview['add_uris']);
+                $snapshotId = null;
+            }
+
             if ($destination !== 'new' && $preview['remove_uris'] !== []) {
                 $snapshotId = $this->client->removePlaylistItems($targetPlaylistId, $preview['remove_uris'], $snapshotId);
             }
 
-            if ($preview['add_uris'] !== []) {
-                $this->client->addPlaylistItems($targetPlaylistId, $preview['add_uris']);
-            }
+            if ($destination !== 'new') {
+                $currentUris = $preview['current_uris'];
+                if ($preview['remove_uris'] !== [] || $preview['add_uris'] !== []) {
+                    $snapshot = $this->snapshotService->capture($targetPlaylistId, $preview['managed_uris']);
+                    $currentUris = $snapshot['current_uris'];
+                    $snapshotId = $snapshot['remote_playlist']['snapshot_id'] ?? null;
+                    if (array_diff($preview['desired_uris'], $currentUris) !== []) {
+                        throw new RuntimeException('Spotify did not retain every requested track. Review the playlist before retrying.');
+                    }
+                }
 
-            if ($destination !== 'new' && $preview['remove_uris'] === [] && $preview['add_uris'] === []) {
-                $this->syncManagedOrder(
-                    $targetPlaylistId,
-                    $preview['current_uris'],
-                    $preview['desired_uris'],
-                    $snapshotId,
-                );
+                $this->syncManagedOrder($targetPlaylistId, $currentUris, $preview['desired_uris'], $snapshotId);
             }
 
             if ($destination !== 'new' && $preview['remote_name'] !== $albumPlaylist->name) {

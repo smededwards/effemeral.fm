@@ -687,7 +687,7 @@ class DashboardTest extends TestCase
 
             $addCalls++;
 
-            return $addCalls <= 4
+            return $addCalls === 1
                 ? Http::response([], 500)
                 : Http::response(['snapshot_id' => 'snapshot-id'], 201);
         });
